@@ -1,3 +1,3 @@
 function demo(){
-    console.log( 1 + 1);
+    console.log(`Toán chò`);
 }
