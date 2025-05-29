@@ -50,8 +50,12 @@
 						<li><a href="#"><i class="fa fa-map-marker"></i> FPT</a></li>
 					</ul>
 					<ul class="header-links pull-right">
-						
+                                            <form action="profile" method="post">
 						<li><a href="#"><i class="fa fa-user-o"></i> Tài khoản của tôi</a></li>
+                                            </form>
+                                            <form>
+                                                <li><a href="#"><i class="fa fa-user-o"></i> Logout</a></li>
+                                            </form>
 					</ul>
 				</div>
 			</div>

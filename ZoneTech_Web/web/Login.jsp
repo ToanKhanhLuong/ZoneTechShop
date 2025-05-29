@@ -29,36 +29,41 @@
                         <img src="https://mdbcdn.b-cdn.net/img/Photos/new-templates/bootstrap-login-form/draw2.svg"
                              class="img-fluid" alt="Phone image">
                     </div>
+                    
+<!--                    Error message-->
                     <div class="col-md-7 col-lg-5 col-xl-5 offset-xl-1">
-                        <form>
+                        
+                        
+<!--                        Login with user_id + password-->
+                        <form action="LoginControl" method="POST">
                             <!-- Email input -->
-                            <div  class="form-outline mb-4">
-                                <label class="form-label" for="form1Example13">Email address:</label>
-                                <input type="email" id="form1Example13" class="form-control form-control-lg" />
-
+                            <div class="form-outline mb-4">
+                                <label class="form-label" for="email">Email address:</label>
+                                <input type="email" id="email" name="email" class="form-control form-control-lg" required />
+                                <a style="color: red">
+                            ${mess}
+                        </a>
                             </div>
 
                             <!-- Password input -->
-                            <div  class="form-outline mb-4">
-                                <label class="form-label" for="form1Example23">Password</label>
-                                <input type="password" id="form1Example23" class="form-control form-control-lg" />
-
+                            <div class="form-outline mb-4">
+                                <label class="form-label" for="password">Password</label>
+                                <input type="password" id="password" name="password" class="form-control form-control-lg" required />
                             </div>
 
                             <div class="d-flex justify-content-around align-items-center mb-4">
                                 <!-- Checkbox -->
                                 <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" value="" id="form1Example3" checked />
-                                    <label class="form-check-label" for="form1Example3"> Remember me </label>
+                                    <input class="form-check-input" type="checkbox" value="" id="remember" name="remember" />
+                                    <label class="form-check-label" for="remember">Remember me</label>
                                 </div>
                                 <a href="#!">Forgot password?</a>
                             </div>
 
                             <!-- Submit button -->
                             <div class="d-flex gap-3 mb-4">
-                                <button type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-primary btn-lg flex-grow-1 px-4">Sign in</button>
-                                <a data-mdb-ripple-init class="btn btn-primary btn-lg flex-grow-1 px-4" style="background-color: #DB4437" href="#!"
-                                   role="button">
+                                <button type="submit" class="btn btn-primary btn-lg flex-grow-1 px-4">Sign in</button>
+                                <a href="google-login" class="btn btn-primary btn-lg flex-grow-1 px-4" style="background-color: #DB4437">
                                     <i class="fab fa-google me-2"></i>Continue with Google
                                 </a>
                             </div>
@@ -67,8 +72,7 @@
                                 <p class="text-center fw-bold mx-3 mb-0 text-muted">OR</p>
                             </div>
 
-                            <button type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary btn-lg btn-block w-100">Register</button>
-
+                            <a href="register" class="btn btn-outline-primary btn-lg btn-block w-100">Register</a>
                         </form>
                     </div>
                 </div>
