@@ -2189,44 +2189,67 @@ textarea.input {
   }
 }
 
-/* Dropdown submenu mặc định ẩn */
+/* Navigation Dropdown Styles */
+.main-nav {
+    position: relative;
+}
+
+.main-nav .dropdown {
+    position: relative;
+}
+
 .main-nav .dropdown .submenu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background: white;
-  border: 1px solid #ddd;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(10px);
-  transition: all 0.3s ease;
-  z-index: 999;
-  list-style: none;
-  padding: 0;
-  min-width: 180px;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 200px;
+    background: #fff;
+    border: 1px solid #E4E7ED;
+    border-radius: 4px;
+    padding: 10px 0;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.main-nav .dropdown .submenu li {
+    display: block;
+    margin: 0;
+    padding: 0;
 }
 
 .main-nav .dropdown .submenu li a {
-  display: block;
-  padding: 10px 15px;
-  color: #333;
-  text-decoration: none;
+    display: block;
+    padding: 8px 20px;
+    color: #2B2D42;
+    font-size: 14px;
+    transition: all 0.3s ease;
 }
 
 .main-nav .dropdown .submenu li a:hover {
-  background-color: #f5f5f5;
+    background: #F5F5F5;
+    color: #D10024;
 }
 
-/* Khi hover vào li.dropdown thì hiện submenu */
 .main-nav .dropdown:hover .submenu {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
-/* Đảm bảo li.dropdown có position: relative */
-.main-nav .dropdown {
-  position: relative;
+/* Nested Submenu Styles */
+.main-nav .dropdown .submenu .submenu {
+    top: 0;
+    left: 100%;
+    margin-left: 5px;
+}
+
+.main-nav .dropdown .submenu .dropdown:hover .submenu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
