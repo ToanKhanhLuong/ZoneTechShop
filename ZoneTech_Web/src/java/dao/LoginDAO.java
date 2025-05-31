@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package dao;
 
 import dal.DBContext;
@@ -10,29 +6,24 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/**
- *
- * @author admin
- */
 public class LoginDAO extends DBContext {
 
-    //Login with user account
-    public account login(String email, String password) {
-        String query = "SELECT * FROM Users WHERE email = ? AND password = ?";
+    // Lấy tài khoản theo email (không check password ở đây nữa)
+    public account getAccountByEmail(String email) {
+        String query = "SELECT * FROM Users WHERE email = ?";
         PreparedStatement ps = null;
         ResultSet rs = null;
-        
+
         try {
             ps = connection.prepareStatement(query);
             ps.setString(1, email);
-            ps.setString(2, password);
             rs = ps.executeQuery();
-            
+
             if (rs.next()) {
                 return new account(
                     rs.getInt("user_id"),
                     rs.getString("phone"),
-                    rs.getString("password"),
+                    rs.getString("password"),     // hashed password
                     rs.getString("address"),
                     rs.getString("email"),
                     rs.getString("name"),
@@ -41,7 +32,7 @@ public class LoginDAO extends DBContext {
                 );
             }
         } catch (SQLException e) {
-            System.out.println("Error in login: " + e.getMessage());
+            System.out.println("Error in getAccountByEmail: " + e.getMessage());
         } finally {
             try {
                 if (rs != null) rs.close();
@@ -53,13 +44,43 @@ public class LoginDAO extends DBContext {
         return null;
     }
 
+    // Register new account
+    public boolean registerAccount(account acc) {
+        String query = "INSERT INTO Users (name, email, password, role_ID) VALUES (?, ?, ?, ?)";
+        PreparedStatement ps = null;
+        
+        try {
+            ps = connection.prepareStatement(query);
+            ps.setString(1, acc.getName());
+            ps.setString(2, acc.getEmail());
+            ps.setString(3, acc.getPassword()); // This is already hashed
+            ps.setInt(4, acc.getRole_id());
+            
+            int result = ps.executeUpdate();
+            return result > 0;
+            
+        } catch (SQLException e) {
+            System.out.println("Error in registerAccount: " + e.getMessage());
+            return false;
+        } finally {
+            try {
+                if (ps != null) ps.close();
+            } catch (SQLException e) {
+                System.out.println("Error closing resources: " + e.getMessage());
+            }
+        }
+    }
+
+    // Test method
     public static void main(String[] args) {
         LoginDAO dao = new LoginDAO();
-        account a = dao.login("admin@example.com", "hashedpassword1");
-        if (a != null) {
-            System.out.println(a.toString());
+        account acc = dao.getAccountByEmail("admin@example.com");
+
+        if (acc != null) {
+            System.out.println("Account found: " + acc.getEmail());
+            System.out.println("Hashed password: " + acc.getPassword());
         } else {
-            System.out.println("Login failed - account not found");
+            System.out.println("No account found with given email.");
         }
     }
 }

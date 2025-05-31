@@ -72,7 +72,7 @@
                                 <p class="text-center fw-bold mx-3 mb-0 text-muted">OR</p>
                             </div>
 
-                            <a href="register" class="btn btn-outline-primary btn-lg btn-block w-100">Register</a>
+                            <a href="Register.jsp" class="btn btn-outline-primary btn-lg btn-block w-100">Register</a>
                         </form>
                     </div>
                 </div>
