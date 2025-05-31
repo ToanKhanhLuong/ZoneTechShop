@@ -4,11 +4,11 @@
  */
 package dao;
 
-import com.sun.jdi.connect.spi.Connection;
 import dal.DBContext;
 import entity.account;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 
 /**
  *
@@ -16,43 +16,50 @@ import java.sql.ResultSet;
  */
 public class LoginDAO extends DBContext {
 
-    Connection conn = null;
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-
     //Login with user account
     public account login(String email, String password) {
-        String query = "SELECT * \n"
-                + "FROM Users\n"
-                + "WHERE email = ?\n"
-                + "  AND password = ?";
+        String query = "SELECT * FROM Users WHERE email = ? AND password = ?";
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        
         try {
             ps = connection.prepareStatement(query);
             ps.setString(1, email);
             ps.setString(2, password);
             rs = ps.executeQuery();
-            while (rs.next()) {
-                return new account(rs.getInt(1),
-                        rs.getString(2),
-                        rs.getString(3),
-                        rs.getString(4),
-                        rs.getString(5),
-                        rs.getString(6),
-                        rs.getInt(7));
+            
+            if (rs.next()) {
+                return new account(
+                    rs.getInt("user_id"),
+                    rs.getString("phone"),
+                    rs.getString("password"),
+                    rs.getString("address"),
+                    rs.getString("email"),
+                    rs.getString("name"),
+                    rs.getString("profileUser"),
+                    rs.getInt("role_ID")
+                );
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
+            System.out.println("Error in login: " + e.getMessage());
+        } finally {
+            try {
+                if (rs != null) rs.close();
+                if (ps != null) ps.close();
+            } catch (SQLException e) {
+                System.out.println("Error closing resources: " + e.getMessage());
+            }
         }
-
         return null;
     }
+
     public static void main(String[] args) {
-//        LoginDAO dao = new LoginDAO();
-////        List<Product> list = dao.getProductByCID("1");
-////
-////        for (Product p : list) {
-////            System.out.println(p.toString());
-////        }
-//        account a = dao.login("admin@example.com","123456");
-//        System.out.println(a.toString());
+        LoginDAO dao = new LoginDAO();
+        account a = dao.login("admin@example.com", "hashedpassword1");
+        if (a != null) {
+            System.out.println(a.toString());
+        } else {
+            System.out.println("Login failed - account not found");
+        }
     }
 }

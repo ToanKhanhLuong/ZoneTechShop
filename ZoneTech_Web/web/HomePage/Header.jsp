@@ -3,8 +3,11 @@
     Created on : May 29, 2025, 4:41:46 PM
     Author     : admin
 --%>
-
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<head>
+    
+</head>
 <!-- HEADER -->
 <header>
     <!-- TOP HEADER -->
@@ -16,7 +19,20 @@
                 <li><a href="#"><i class="fa fa-map-marker"></i> FPT</a></li>
             </ul>
             <ul class="header-links pull-right">
-                <li><a href="#"><i class="fa fa-user-o"></i> Tài khoản của tôi</a></li>
+                <c:if test="${sessionScope.acc != null}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="Profile/Profile.jsp">Hello ${sessionScope.acc.name}</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="LogoutControl">Logout</a>
+                    </li>
+                </c:if> 
+                    <c:if test="${sessionScope.acc == null}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="Login.jsp">Login</a>
+                    </li>
+                </c:if>
             </ul>
         </div>
     </div>
@@ -32,7 +48,7 @@
                 <div class="col-md-3">
                     <div class="header-logo">
                         <a href="#" class="logo">
-                            <img src="./img/logo.png" alt="">
+                            <img src="/img/logo.png" alt="">
                         </a>
                     </div>
                 </div>
@@ -73,7 +89,7 @@
                                 <div class="cart-list">
                                     <div class="product-widget">
                                         <div class="product-img">
-                                            <img src="./img/product01.png" alt="">
+                                            <img src="/img/product01.png" alt="">
                                         </div>
                                         <div class="product-body">
                                             <h3 class="product-name"><a href="#">product name goes here</a></h3>
@@ -84,7 +100,7 @@
 
                                     <div class="product-widget">
                                         <div class="product-img">
-                                            <img src="./img/product02.png" alt="">
+                                            <img src="/img/product02.png" alt="">
                                         </div>
                                         <div class="product-body">
                                             <h3 class="product-name"><a href="#">product name goes here</a></h3>

@@ -15,15 +15,17 @@ public class account {
     private String address;
     private String email;
     private String name;
+    private String avatar;
     private int role_id;
 
-    public account(int user_id, String phone, String password, String address, String email, String name, int role_id) {
+    public account(int user_id, String phone, String password, String address, String email, String name, String avatar, int role_id) {
         this.user_id = user_id;
         this.phone = phone;
         this.password = password;
         this.address = address;
         this.email = email;
         this.name = name;
+        this.avatar = avatar;
         this.role_id = role_id;
     }
 
@@ -75,6 +77,14 @@ public class account {
         this.name = name;
     }
 
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
+    }
+
     public int getRole_id() {
         return role_id;
     }
@@ -85,8 +95,11 @@ public class account {
 
     @Override
     public String toString() {
-        return "account{" + "user_id=" + user_id + ", phone=" + phone + ", password=" + password + ", address=" + address + ", email=" + email + ", name=" + name + ", role_id=" + role_id + '}';
+        return "account{" + "user_id=" + user_id + ", phone=" + phone + ", password=" + password + ", address=" + address + ", email=" + email + ", name=" + name + ", avatar=" + avatar + ", role_id=" + role_id + '}';
     }
+    
+
+    
     
     
 }
