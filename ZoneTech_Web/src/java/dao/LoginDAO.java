@@ -71,16 +71,44 @@ public class LoginDAO extends DBContext {
         }
     }
 
+    public boolean updateProfile(account acc) {
+        String query = "UPDATE Users SET name = ?, phone = ?, password = ?, address = ?, profileUser = ? WHERE user_id = ?";
+        PreparedStatement ps = null;
+        
+        try {
+            ps = connection.prepareStatement(query);
+            ps.setString(1, acc.getName());
+            ps.setString(2, acc.getPhone());
+            ps.setString(3, acc.getPassword());
+            ps.setString(4, acc.getAddress());
+            ps.setString(5, acc.getAvatar());
+            ps.setInt(6, acc.getUser_id());
+            
+            int result = ps.executeUpdate();
+            return result > 0;
+            
+        } catch (SQLException e) {
+            System.out.println("Error in updateProfile: " + e.getMessage());
+            return false;
+        } finally {
+            try {
+                if (ps != null) ps.close();
+            } catch (SQLException e) {
+                System.out.println("Error closing resources: " + e.getMessage());
+            }
+        }
+    }
+
     // Test method
     public static void main(String[] args) {
         LoginDAO dao = new LoginDAO();
         account acc = dao.getAccountByEmail("admin@example.com");
-
-        if (acc != null) {
-            System.out.println("Account found: " + acc.getEmail());
-            System.out.println("Hashed password: " + acc.getPassword());
-        } else {
-            System.out.println("No account found with given email.");
-        }
+        System.out.println(acc.toString());
+//        if (acc != null) {
+//            System.out.println("Account found: " + acc.getEmail());
+//            System.out.println("Hashed password: " + acc.getPassword());
+//        } else {
+//            System.out.println("No account found with given email.");
+//        }
     }
 }

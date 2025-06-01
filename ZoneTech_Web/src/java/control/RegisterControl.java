@@ -41,7 +41,7 @@ public class RegisterControl extends HttpServlet {
             email,
             username,
             "", // avatar
-            2  // role_id (2 for normal user)
+            1  // role_id (1 for normal user)
         );
         
         LoginDAO dao = new LoginDAO();

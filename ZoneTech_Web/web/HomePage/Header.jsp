@@ -21,7 +21,7 @@
             <ul class="header-links pull-right">
                 <c:if test="${sessionScope.acc != null}">
                     <li class="nav-item">
-                        <a class="nav-link" href="Profile/Profile.jsp">Hello ${sessionScope.acc.name}</a>
+                        <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
                     </li>
 
                     <li class="nav-item">
