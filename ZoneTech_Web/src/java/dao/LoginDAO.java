@@ -46,27 +46,36 @@ public class LoginDAO extends DBContext {
 
     // Register new account
     public boolean registerAccount(account acc) {
-        String query = "INSERT INTO Users (name, email, password, role_ID) VALUES (?, ?, ?, ?)";
+        String query = "INSERT INTO Users (name, email, password, phone, address, profileUser, role_ID) VALUES (?, ?, ?, ?, ?, ?, ?)";
         PreparedStatement ps = null;
         
         try {
+            System.out.println("Attempting to register account with email: " + acc.getEmail());
             ps = connection.prepareStatement(query);
             ps.setString(1, acc.getName());
             ps.setString(2, acc.getEmail());
             ps.setString(3, acc.getPassword()); // This is already hashed
-            ps.setInt(4, acc.getRole_id());
+            ps.setString(4, acc.getPhone());
+            ps.setString(5, acc.getAddress());
+            ps.setString(6, acc.getAvatar());
+            ps.setInt(7, acc.getRole_id());
             
+            System.out.println("Executing SQL query...");
             int result = ps.executeUpdate();
+            System.out.println("Query executed. Result: " + result);
             return result > 0;
             
         } catch (SQLException e) {
-            System.out.println("Error in registerAccount: " + e.getMessage());
+            System.err.println("SQL Error in registerAccount: " + e.getMessage());
+            System.err.println("SQL State: " + e.getSQLState());
+            System.err.println("Error Code: " + e.getErrorCode());
+            e.printStackTrace();
             return false;
         } finally {
             try {
                 if (ps != null) ps.close();
             } catch (SQLException e) {
-                System.out.println("Error closing resources: " + e.getMessage());
+                System.err.println("Error closing PreparedStatement: " + e.getMessage());
             }
         }
     }

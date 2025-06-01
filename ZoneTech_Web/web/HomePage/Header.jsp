@@ -6,7 +6,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <head>
-    
+
 </head>
 <!-- HEADER -->
 <header>
@@ -19,7 +19,10 @@
                 <li><a href="#"><i class="fa fa-map-marker"></i> FPT</a></li>
             </ul>
             <ul class="header-links pull-right">
-                <c:if test="${sessionScope.acc != null}">
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 1}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="AdminConsole.jsp">Admin Console</a>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
                     </li>
@@ -28,7 +31,54 @@
                         <a class="nav-link" href="LogoutControl">Logout</a>
                     </li>
                 </c:if> 
-                    <c:if test="${sessionScope.acc == null}">
+
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 2}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="Manager.jsp">Manager Console</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="LogoutControl">Logout</a>
+                    </li>
+                </c:if> 
+
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 3}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="LogoutControl">Logout</a>
+                    </li>
+                </c:if> 
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 4}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="ShipperConsole.jsp">Shipper Console</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="LogoutControl">Logout</a>
+                    </li>
+                </c:if> 
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 5}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="SaleManagement.jsp">Sale Console</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="LogoutControl">Logout</a>
+                    </li>
+                </c:if> 
+                <c:if test="${sessionScope.acc == null}">
                     <li class="nav-item">
                         <a class="nav-link" href="Login.jsp">Login</a>
                     </li>

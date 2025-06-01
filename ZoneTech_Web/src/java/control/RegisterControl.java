@@ -17,40 +17,66 @@ public class RegisterControl extends HttpServlet {
     throws ServletException, IOException {
         response.setContentType("text/html;charset=UTF-8");
         
-        String username = request.getParameter("username");
-        String email = request.getParameter("email");
-        String password = request.getParameter("password");
-        String confirmPassword = request.getParameter("confirmPassword");
-        
-        // Validate password match
-        if (!password.equals(confirmPassword)) {
-            request.setAttribute("mess", "Passwords do not match!");
-            request.getRequestDispatcher("Register.jsp").forward(request, response);
-            return;
-        }
-        
-        // Hash password using BCrypt
-        String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
-        
-        // Create new account with hashed password
-        account newAccount = new account(
-            0, // user_id will be auto-generated
-            "", // phone
-            hashedPassword,
-            "", // address
-            email,
-            username,
-            "", // avatar
-            1  // role_id (1 for normal user)
-        );
-        
-        LoginDAO dao = new LoginDAO();
-        boolean success = dao.registerAccount(newAccount);
-        
-        if (success) {
-            response.sendRedirect("Login.jsp");
-        } else {
-            request.setAttribute("mess", "Registration failed! Email may already exist.");
+        try {
+            String username = request.getParameter("username");
+            String email = request.getParameter("email");
+            String password = request.getParameter("password");
+            String confirmPassword = request.getParameter("confirmPassword");
+
+            // Add logging for received parameters
+            System.out.println("Register attempt:");
+            System.out.println("Username: " + username);
+            System.out.println("Email: " + email);
+            System.out.println("Password: " + password); // Be cautious in production
+            System.out.println("Confirm Password: " + confirmPassword); // Be cautious in production
+
+            // Validate password match
+            if (!password.equals(confirmPassword)) {
+                System.out.println("Passwords do not match.");
+                request.setAttribute("mess", "Passwords do not match!");
+                request.getRequestDispatcher("Register.jsp").forward(request, response);
+                return;
+            }
+            System.out.println("Passwords match.");
+
+            // Hash password using BCrypt
+            String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+
+            // Log the generated hash
+            System.out.println("Generated BCrypt hash: " + hashedPassword);
+
+            // Create new account with hashed password
+            account newAccount = new account(
+                0, // user_id will be auto-generated
+                "", // phone
+                hashedPassword,
+                "", // address
+                email,
+                username,
+                "", // avatar
+                3  
+            );
+
+            System.out.println("Account object created: " + newAccount.getEmail());
+
+            LoginDAO dao = new LoginDAO();
+            System.out.println("Calling registerAccount DAO method...");
+            boolean success = dao.registerAccount(newAccount);
+            System.out.println("registerAccount returned: " + success);
+
+            if (success) {
+                System.out.println("Registration successful. Redirecting to Login.jsp");
+                response.sendRedirect("Login.jsp");
+            } else {
+                System.out.println("Registration failed via DAO. Email might exist.");
+                request.setAttribute("mess", "Registration failed! Email may already exist.");
+                request.getRequestDispatcher("Register.jsp").forward(request, response);
+            }
+        } catch (Exception e) {
+            // Catch any unexpected exceptions and log them
+            System.err.println("An unexpected error occurred during registration:");
+            e.printStackTrace();
+            request.setAttribute("mess", "An unexpected error occurred. Please try again.");
             request.getRequestDispatcher("Register.jsp").forward(request, response);
         }
     }
@@ -71,4 +97,5 @@ public class RegisterControl extends HttpServlet {
     public String getServletInfo() {
         return "Short description";
     }
+   
 } 
