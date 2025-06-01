@@ -29,20 +29,20 @@
                         <img src="https://mdbcdn.b-cdn.net/img/Photos/new-templates/bootstrap-login-form/draw2.svg"
                              class="img-fluid" alt="Phone image">
                     </div>
-                    
-<!--                    Error message-->
+
+                    <!--                    Error message-->
                     <div class="col-md-7 col-lg-5 col-xl-5 offset-xl-1">
-                        
-                        
-<!--                        Login with user_id + password-->
+
+
+                        <!--                        Login with user_id + password-->
                         <form action="LoginControl" method="POST">
                             <!-- Email input -->
                             <div class="form-outline mb-4">
                                 <label class="form-label" for="email">Email address:</label>
                                 <input type="email" id="email" name="email" class="form-control form-control-lg" required />
                                 <a style="color: red">
-                            ${mess}
-                        </a>
+                                    ${mess}
+                                </a>
                             </div>
 
                             <!-- Password input -->
@@ -63,9 +63,12 @@
                             <!-- Submit button -->
                             <div class="d-flex gap-3 mb-4">
                                 <button type="submit" class="btn btn-primary btn-lg flex-grow-1 px-4">Sign in</button>
-                                <a href="google-login" class="btn btn-primary btn-lg flex-grow-1 px-4" style="background-color: #DB4437">
+                                <a class="btn btn-primary btn-lg flex-grow-1 px-4" style="background-color: #DB4437"
+                                   href="https://accounts.google.com/o/oauth2/auth?client_id=232698013044-v74r2vag33o2c2jtv2636thsakksvns4.apps.googleusercontent.com&redirect_uri=http://localhost:9999/ZoneTech_Web/GoogleLoginHandler&response_type=code&scope=email%20profile%20openid&access_type=offline&prompt=consent">
                                     <i class="fab fa-google me-2"></i>Continue with Google
                                 </a>
+
+
                             </div>
 
                             <div class="divider d-flex align-items-center my-4">

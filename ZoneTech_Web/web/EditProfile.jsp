@@ -141,14 +141,17 @@
                                 <label class="form-label">Email:</label>
                                 <input type="email" class="form-control" value="${sessionScope.acc.email}" readonly />
 
-                                <label class="form-label">Old Password: </label>
-                                <input type="password" name="oldPassword" class="form-control" />
+                                <!-- Ẩn đổi mật khẩu nếu đăng nhập bằng Google -->
+                                <c:if test="${not sessionScope.isGoogleAccount}">
+                                    <label class="form-label">Old Password:</label>
+                                    <input type="password" name="oldPassword" class="form-control" />
 
-                                <label class="form-label">New Password: </label>
-                                <input type="password" name="newPassword" class="form-control" />
+                                    <label class="form-label">New Password:</label>
+                                    <input type="password" name="newPassword" class="form-control" />
 
-                                <label class="form-label">Confirm Password: </label>
-                                <input type="password" name="confirmPassword" class="form-control" />
+                                    <label class="form-label">Confirm Password:</label>
+                                    <input type="password" name="confirmPassword" class="form-control" />
+                                </c:if>
 
                                 <label class="form-label">Phone:</label>
                                 <input type="text" name="phone" class="form-control" value="${sessionScope.acc.phone}" />
@@ -157,8 +160,17 @@
                                 <input type="text" name="address" class="form-control" value="${sessionScope.acc.address}" />
                             </div>
                         </div>
+
+                        <!-- Nếu là Google Account thì thêm ghi chú -->
+                        <c:if test="${sessionScope.isGoogleAccount}">
+                            <p class="text-muted mt-3" style="font-style: italic; color: #888;">
+                                *You are logged in with Google. Password change is not available.
+                            </p>
+                        </c:if>
+
                         <button type="submit" class="btn btn-danger btn-save">Update Profile</button>
                     </div>
+
                 </div>
             </form>
         </div>
@@ -168,7 +180,7 @@
             function previewImage(input) {
                 if (input.files && input.files[0]) {
                     var reader = new FileReader();
-                    reader.onload = function(e) {
+                    reader.onload = function (e) {
                         document.getElementById('avatar-preview').src = e.target.result;
                     }
                     reader.readAsDataURL(input.files[0]);
