@@ -5,6 +5,7 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html>
     <head>
@@ -18,104 +19,12 @@
                 <ul class="main-nav nav navbar-nav">
                     <li class="active"><a href="#">Home</a></li>
 
-                    <li class="dropdown">
-                        <a href="#">PC Gaming</a>
-                        <ul class="submenu">
-                            <li class="dropdown">
-                                <a href="#">PC Văn Phòng</a>
-                                <ul class="submenu">
-                                    <li><a href="#"><img src="images/macbook-air-m1.png" style="width:20px; margin-right:8px;">MacBook Air</a></li>
-                                    <li><a href="#"><img src="images/macbook-pro-13.png" style="width:20px; margin-right:8px;">MacBook Pro 13"</a></li>
-                                    <li><a href="#"><img src="images/macbook-pro-16.png" style="width:20px; margin-right:8px;">MacBook Pro 16"</a></li>
-                                </ul>
-                            </li>
-                            <li class="dropdown">
-                                <a href="#">Pc Core Ultra</a>
-                                <ul class="submenu">
-                                    <li><a href="#"><img src="images/macbook-air-m1.png" style="width:20px; margin-right:8px;">MacBook Air M1 (2020)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m2-2022.png" style="width:20px; margin-right:8px;">MacBook Air M2 (2022)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m2-2023.png" style="width:20px; margin-right:8px;">MacBook Air M2 (2023)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m3.png" style="width:20px; margin-right:8px;">MacBook Air M3 (2024)</a></li>
-                                    <li><a href="#"><img src="images/macbook-pro-13-m2.png" style="width:20px; margin-right:8px;">MacBook Pro 13" (M2 – 2022)</a></li>
-                                    <li><a href="#"><img src="images/macbook-pro-16-m3.png" style="width:20px; margin-right:8px;">MacBook Pro 16" (M3 – 2024)</a></li>
-                                </ul>
-                            </li>
-                            <li class="dropdown">
-                                <a href="#">PC AMD</a>
-                                <ul class="submenu">
-                                    <li><a href="#"><img src="images/macbook-air-m1.png" style="width:20px; margin-right:8px;">MacBook Air M1 (2020)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m2-2022.png" style="width:20px; margin-right:8px;">MacBook Air M2 (2022)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m2-2023.png" style="width:20px; margin-right:8px;">MacBook Air M2 (2023)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m3.png" style="width:20px; margin-right:8px;">MacBook Air M3 (2024)</a></li>
-                                    <li><a href="#"><img src="images/macbook-pro-13-m2.png" style="width:20px; margin-right:8px;">MacBook Pro 13" (M2 – 2022)</a></li>
-                                    <li><a href="#"><img src="images/macbook-pro-16-m3.png" style="width:20px; margin-right:8px;">MacBook Pro 16" (M3 – 2024)</a></li>
-                                </ul>
-                            </li>
-                            <li class="dropdown">
-                                <a href="#">PC Workstation</a>
-                                <ul class="submenu">
-                                    <li><a href="#"><img src="images/macbook-air-m1.png" style="width:20px; margin-right:8px;">MacBook Air M1 (2020)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m2-2022.png" style="width:20px; margin-right:8px;">MacBook Air M2 (2022)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m2-2023.png" style="width:20px; margin-right:8px;">MacBook Air M2 (2023)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m3.png" style="width:20px; margin-right:8px;">MacBook Air M3 (2024)</a></li>
-                                    <li><a href="#"><img src="images/macbook-pro-13-m2.png" style="width:20px; margin-right:8px;">MacBook Pro 13" (M2 – 2022)</a></li>
-                                    <li><a href="#"><img src="images/macbook-pro-16-m3.png" style="width:20px; margin-right:8px;">MacBook Pro 16" (M3 – 2024)</a></li>
-                                </ul>
-                            </li>
-                        </ul>
-                    </li>
+                    <%-- Loop through categories and create navigation links --%>
+                    <c:forEach var="category" items="${requestScope.categoryList}">
+                        <li><a href="category?id=${category.category_id}">${category.name}</a></li>
+                    </c:forEach>
 
-                    <li class="dropdown">
-                        <a href="#">Laptop</a>
-                        <ul class="submenu">
-                            <li class="dropdown">
-                                <a href="#">MacBook</a>
-                                <ul class="submenu">
-                                    <li><a href="#"><img src="images/macbook-air-m1.png" style="width:20px; margin-right:8px;">MacBook Air M1 (2020)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m2-2022.png" style="width:20px; margin-right:8px;">MacBook Air M2 (2022)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m2-2023.png" style="width:20px; margin-right:8px;">MacBook Air M2 (2023)</a></li>
-                                    <li><a href="#"><img src="images/macbook-air-m3.png" style="width:20px; margin-right:8px;">MacBook Air M3 (2024)</a></li>
-                                    <li><a href="#"><img src="images/macbook-pro-13-m2.png" style="width:20px; margin-right:8px;">MacBook Pro 13" (M2 – 2022)</a></li>
-                                    <li><a href="#"><img src="images/macbook-pro-16-m3.png" style="width:20px; margin-right:8px;">MacBook Pro 16" (M3 – 2024)</a></li>
-                                </ul>
-                            </li>
-
-                            <li class="dropdown">
-                                <a href="#">Asus</a>
-                                <ul class="submenu">
-                                    <li><a href="#"><img src="images/asus-1.png" style="width:20px; margin-right:8px;">Asus Zenbook</a></li>
-                                    <li><a href="#"><img src="images/asus-2.png" style="width:20px; margin-right:8px;">Asus ROG</a></li>
-                                </ul>
-                            </li>
-
-                            <li class="dropdown">
-                                <a href="#">Dell</a>
-                                <ul class="submenu">
-                                    <li><a href="#"><img src="images/dell-1.png" style="width:20px; margin-right:8px;">Dell XPS 13</a></li>
-                                    <li><a href="#"><img src="images/dell-2.png" style="width:20px; margin-right:8px;">Dell G15 Gaming</a></li>
-                                </ul>
-                            </li>
-
-                            <li class="dropdown">
-                                <a href="#">Lenovo</a>
-                                <ul class="submenu">
-                                    <li><a href="#"><img src="images/lenovo-1.png" style="width:20px; margin-right:8px;">Lenovo ThinkPad</a></li>
-                                    <li><a href="#"><img src="images/lenovo-2.png" style="width:20px; margin-right:8px;">Lenovo Legion 5</a></li>
-                                </ul>
-                            </li>
-
-                            <li class="dropdown">
-                                <a href="#">Acer</a>
-                                <ul class="submenu">
-                                    <li><a href="#"><img src="images/acer-1.png" style="width:20px; margin-right:8px;">Acer Swift 3</a></li>
-                                    <li><a href="#"><img src="images/acer-2.png" style="width:20px; margin-right:8px;">Acer Nitro 5</a></li>
-                                </ul>
-                            </li>
-                        </ul>
-                    </li>
-
-
-                    <li class="dropdown">
+<!--                    <li class="dropdown">
                         <a href="#">Buil PC Theo Yêu Cầu</a>
                         <ul class="submenu">
                             <li class="dropdown">
@@ -194,10 +103,10 @@
                                 </ul>
                             </li>
                         </ul>
-                    </li>
+                    </li>-->
 
 
-                    <li class="dropdown">
+<!--                    <li class="dropdown">
                         <a href="#">Gear Gaming</a>
                         <ul class="submenu">
                             <li class="dropdown">
@@ -238,10 +147,10 @@
 
 
                         </ul>
-                    </li>
+                    </li>-->
 
 
-                    <li class="dropdown">
+<!--                    <li class="dropdown">
                         <a href="#">Máy chơi game</a>
                         <ul class="submenu">
                             <li class="dropdown">
@@ -330,7 +239,7 @@
                             </li>
 
                         </ul>
-                    </li>
+                    </li>-->
 
 
 

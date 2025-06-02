@@ -5,6 +5,16 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ page import="dao.CategoryDAO" %>
+<%@ page import="entity.Category" %>
+<%@ page import="java.util.List" %>
+
+<% 
+    CategoryDAO categoryDAO = new CategoryDAO();
+    List<Category> categoryList = categoryDAO.getAllCategories();
+    request.setAttribute("categoryList", categoryList);
+%>
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -28,7 +38,7 @@
         <link type="text/css" rel="stylesheet" href="css/nouislider.min.css"/>
 
         <!-- Font Awesome Icon -->
-        <link rel="stylesheet" href="css/font-awesome.min.css">
+        <link rel="stylesheet" href="css/font-awesome.min.css"> 
 
         <!-- Custom stlylesheet -->
         <link type="text/css" rel="stylesheet" href="css/style.css"/>
