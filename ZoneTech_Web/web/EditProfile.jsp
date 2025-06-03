@@ -135,22 +135,38 @@
                     <div class="col-md-8 profile-right">
                         <div class="row">
                             <div class="col-md-12">
+                                <!-- Error message display -->
+                                <c:if test="${not empty mess}">
+                                    <div class="alert alert-danger" role="alert">
+                                        ${mess}
+                                    </div>
+                                </c:if>
+
                                 <label class="form-label">Name:</label>
                                 <input type="text" name="name" class="form-control" value="${sessionScope.acc.name}" />
 
                                 <label class="form-label">Email:</label>
                                 <input type="email" class="form-control" value="${sessionScope.acc.email}" readonly />
 
-                                <!-- Ẩn đổi mật khẩu nếu đăng nhập bằng Google -->
+                                <!-- Password change section -->
                                 <c:if test="${not sessionScope.isGoogleAccount}">
-                                    <label class="form-label">Old Password:</label>
-                                    <input type="password" name="oldPassword" class="form-control" />
+                                    <div class="password-change-section mt-4">
+                                        
+                                        <div class="form-group">
+                                            <label class="form-label">Old Password:</label>
+                                            <input type="password" name="oldPassword" class="form-control" />
+                                        </div>
 
-                                    <label class="form-label">New Password:</label>
-                                    <input type="password" name="newPassword" class="form-control" />
+                                        <div class="form-group">
+                                            <label class="form-label">New Password:</label>
+                                            <input type="password" name="newPassword" class="form-control" />
+                                        </div>
 
-                                    <label class="form-label">Confirm Password:</label>
-                                    <input type="password" name="confirmPassword" class="form-control" />
+                                        <div class="form-group">
+                                            <label class="form-label">Confirm Password:</label>
+                                            <input type="password" name="confirmPassword" class="form-control" />
+                                        </div>
+                                    </div>
                                 </c:if>
 
                                 <label class="form-label">Phone:</label>

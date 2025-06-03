@@ -39,7 +39,7 @@
                                             <!-- product -->
                                             <div class="product">
                                                 <div class="product-img">
-                                                    <img src="<c:out value='${(product.mainImage != null) ? product.mainImage.imageUrl : "#"}'/>" alt="<c:out value='${product.name}'/>">
+                                                    <img src="<c:out value='${(product.mainImage.image_url != null) ? product.mainImage.image_url : "#"}'/>" alt="<c:out value='${product.name}'/>">
                                                     <div class="product-label">
                                                         <%-- Add sale/new labels based on product data if available --%>
                                                     </div>

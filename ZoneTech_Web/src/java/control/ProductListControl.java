@@ -19,6 +19,7 @@ public class ProductListControl extends HttpServlet {
         
         // Get products for category ID 1 (PC Gaming)
         ProductDAO productDAO = new ProductDAO();
+        
         List<Product> pcGamingProducts = productDAO.getProductsByCategoryId(1);
         
         // Set the product list as a request attribute
