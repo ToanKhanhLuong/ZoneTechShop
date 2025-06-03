@@ -14,9 +14,9 @@
     <div id="top-header">
         <div class="container">
             <ul class="header-links pull-left">
-                <li><a href="#"><i class="fa fa-phone"></i> 0337152569</a></li>
-                <li><a href="#"><i class="fa fa-envelope-o"></i> zonetech@.com</a></li>
-                <li><a href="#"><i class="fa fa-map-marker"></i> FPT</a></li>
+                <li><a href="ContactUs.jsp"><i class="fa fa-phone"></i> 0337152569</a></li>
+                <li><a href="ContactUs.jsp"><i class="fa fa-envelope-o"></i> zonetech@.com</a></li>
+                <li><a href="ContactUs.jsp"><i class="fa fa-map-marker"></i> FPT</a></li>
                     <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 3}">
                     <li class="nav-item">
                         <a class="nav-link" href="FeedbackWeb.jsp">Feedback</a>
