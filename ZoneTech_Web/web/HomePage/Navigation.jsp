@@ -19,12 +19,9 @@
                 <ul class="main-nav nav navbar-nav">
                     <li class="active"><a href="#">Home</a></li>
 
-                    <%-- Loop through categories and create navigation links --%>
-                    <c:forEach var="category" items="${requestScope.categoryList}">
-                        <li><a href="category?id=${category.category_id}">${category.name}</a></li>
-                    </c:forEach>
+                   
 
-<!--                    <li class="dropdown">
+                    <li class="dropdown">
                         <a href="#">Buil PC Theo Yêu Cầu</a>
                         <ul class="submenu">
                             <li class="dropdown">
@@ -103,10 +100,10 @@
                                 </ul>
                             </li>
                         </ul>
-                    </li>-->
+                    </li>
 
 
-<!--                    <li class="dropdown">
+                    <li class="dropdown">
                         <a href="#">Gear Gaming</a>
                         <ul class="submenu">
                             <li class="dropdown">
@@ -147,10 +144,10 @@
 
 
                         </ul>
-                    </li>-->
+                    </li>
 
 
-<!--                    <li class="dropdown">
+                    <li class="dropdown">
                         <a href="#">Máy chơi game</a>
                         <ul class="submenu">
                             <li class="dropdown">
@@ -239,7 +236,7 @@
                             </li>
 
                         </ul>
-                    </li>-->
+                    </li>
 
 
 

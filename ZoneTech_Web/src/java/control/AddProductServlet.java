@@ -1,0 +1,151 @@
+package control;
+
+import dao.BrandDAO;
+import dao.CategoryDAO;
+import dao.ProductDAO;
+import dao.ProductImageDAO;
+import dao.ProductVariantDAO;
+import dao.SupplierDAO;
+import entity.Product;
+import entity.ProductImage;
+import entity.ProductVariant;
+import java.io.IOException;
+import java.sql.Date;
+import java.util.ArrayList;
+import java.util.List;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.annotation.MultipartConfig;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Part;
+import java.io.File;
+import java.nio.file.Paths;
+import java.util.Collection;
+import java.util.UUID;
+
+@WebServlet(name = "AddProductServlet", urlPatterns = {"/add-product"})
+@MultipartConfig(
+    fileSizeThreshold = 1024 * 1024, // 1 MB
+    maxFileSize = 1024 * 1024 * 10,  // 10 MB
+    maxRequestSize = 1024 * 1024 * 50 // 50 MB
+)
+public class AddProductServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        // Load danh sách categories, brands, suppliers cho form
+        CategoryDAO categoryDAO = new CategoryDAO();
+        BrandDAO brandDAO = new BrandDAO();
+        SupplierDAO supplierDAO = new SupplierDAO();
+        
+        request.setAttribute("categories", categoryDAO.getAllCategories());
+        request.setAttribute("brands", brandDAO.getAllBrands());
+        request.setAttribute("suppliers", supplierDAO.getAllSuppliers());
+        
+        request.getRequestDispatcher("AddProduct.jsp").forward(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        try {
+            // Lấy dữ liệu cơ bản của sản phẩm
+            String name = getParameter(request, "name");
+            String description = getParameter(request, "description");
+            double price = Double.parseDouble(getParameter(request, "price"));
+            int stock = Integer.parseInt(getParameter(request, "stock"));
+            int categoryId = Integer.parseInt(getParameter(request, "categoryId"));
+            int brandId = Integer.parseInt(getParameter(request, "brandId"));
+            int supplierId = Integer.parseInt(getParameter(request, "supplierId"));
+            Date manufactureDate = Date.valueOf(getParameter(request, "manufactureDate"));
+            int warrantyPeriod = Integer.parseInt(getParameter(request, "warrantyPeriod"));
+            String origin = getParameter(request, "origin");
+
+            // Tạo đối tượng Product
+            Product product = new Product();
+            product.setName(name);
+            product.setDescription(description);
+            product.setPrice(price);
+            product.setStock(stock);
+            product.setCategoryId(categoryId);
+            product.setBrandId(brandId);
+            product.setSupplierId(supplierId);
+            product.setManufactureDate(manufactureDate);
+            product.setWarrantyPeriod(warrantyPeriod);
+            product.setOrigin(origin);
+
+            // Xử lý variants
+            List<ProductVariant> variants = new ArrayList<>();
+            String[] specs = request.getParameterValues("specs[]");
+            String[] variantPrices = request.getParameterValues("variantPrices[]");
+            String[] variantStocks = request.getParameterValues("variantStocks[]");
+            
+            if (specs != null && variantPrices != null && variantStocks != null) {
+                for (int i = 0; i < specs.length; i++) {
+                    if (specs[i] != null && !specs[i].trim().isEmpty()) {
+                        ProductVariant variant = new ProductVariant();
+                        variant.setSpec(specs[i].trim());
+                        variant.setPrice(Double.parseDouble(variantPrices[i].trim()));
+                        variant.setStock(Integer.parseInt(variantStocks[i].trim()));
+                        variants.add(variant);
+                    }
+                }
+            }
+
+            // Xử lý images
+            List<ProductImage> images = new ArrayList<>();
+            String uploadPath = getServletContext().getRealPath("") + File.separator + "uploads";
+            File uploadDir = new File(uploadPath);
+            if (!uploadDir.exists()) uploadDir.mkdir();
+
+            Collection<Part> fileParts = request.getParts();
+            int mainImageIndex = Integer.parseInt(getParameter(request, "mainImage"));
+            int currentImageIndex = 0;
+
+            for (Part part : fileParts) {
+                if (part.getName().equals("images[]") && part.getSize() > 0) {
+                    String fileName = Paths.get(part.getSubmittedFileName()).getFileName().toString();
+                    String uniqueFileName = UUID.randomUUID().toString() + "_" + fileName;
+                    String filePath = uploadPath + File.separator + uniqueFileName;
+                    part.write(filePath);
+
+                    ProductImage image = new ProductImage();
+                    image.setImageUrl("uploads/" + uniqueFileName);
+                    image.setIsMain(currentImageIndex == mainImageIndex);
+                    images.add(image);
+                    currentImageIndex++;
+                }
+            }
+
+            // Lưu vào database
+            ProductDAO productDAO = new ProductDAO();
+            ProductImageDAO imageDAO = new ProductImageDAO();
+            ProductVariantDAO variantDAO = new ProductVariantDAO();
+
+            if (productDAO.addProductWithImagesAndVariants(product, images, variants)) {
+                response.sendRedirect("manager-product");
+            } else {
+                request.setAttribute("errorMessage", "Failed to add product. Please try again.");
+                doGet(request, response);
+            }
+        } catch (NumberFormatException e) {
+            request.setAttribute("errorMessage", "Invalid number format. Please check your input.");
+            doGet(request, response);
+        } catch (IllegalArgumentException e) {
+            request.setAttribute("errorMessage", "Invalid date format. Please check your input.");
+            doGet(request, response);
+        } catch (Exception e) {
+            request.setAttribute("errorMessage", "An error occurred: " + e.getMessage());
+            doGet(request, response);
+        }
+    }
+
+    private String getParameter(HttpServletRequest request, String paramName) {
+        String value = request.getParameter(paramName);
+        return value != null ? value.trim() : "";
+    }
+} 

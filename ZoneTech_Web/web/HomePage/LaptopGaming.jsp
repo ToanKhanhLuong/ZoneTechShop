@@ -27,7 +27,7 @@
                     <!-- /section title -->
 
                     <!-- Products tab & slick -->
-                    <div class="col-md-12">
+                    <div  class="col-md-12">
                         <div class="row">
                             <div class="products-tabs">
                                 <!-- tab -->

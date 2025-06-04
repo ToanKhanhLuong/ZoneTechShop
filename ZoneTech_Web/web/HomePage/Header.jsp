@@ -107,6 +107,9 @@
         <div class="container">
             <!-- row -->
             <div class="row">
+                <li class="nav-item">
+                        <a class="nav-link" href="manager-product">Manager</a>
+                    </li>
                 <!-- LOGO -->
                 <div class="col-md-3">
                     <div class="header-logo">
