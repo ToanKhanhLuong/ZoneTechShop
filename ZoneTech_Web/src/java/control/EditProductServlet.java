@@ -6,30 +6,33 @@ import dao.ProductDAO;
 import dao.ProductImageDAO;
 import dao.ProductVariantDAO;
 import dao.SupplierDAO;
+import entity.Brand;
+import entity.Category;
 import entity.Product;
 import entity.ProductImage;
 import entity.ProductVariant;
+import entity.Supplier;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.sql.Date;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.annotation.MultipartConfig;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
-import java.nio.file.Paths;
-import java.util.Collection;
-import java.util.UUID;
 
 @WebServlet(name = "EditProductServlet", urlPatterns = {"/edit-product"})
 @MultipartConfig(
     fileSizeThreshold = 1024 * 1024, // 1 MB
-    maxFileSize = 1024 * 1024 * 10,  // 10 MB
-    maxRequestSize = 1024 * 1024 * 50 // 50 MB
+    maxFileSize = 1024 * 1024 * 10, // 10 MB
+    maxRequestSize = 1024 * 1024 * 100 // 100 MB
 )
 public class EditProductServlet extends HttpServlet {
     
@@ -83,8 +86,18 @@ public class EditProductServlet extends HttpServlet {
             String origin = request.getParameter("origin");
             
             // Create Product object
-            Product product = new Product(productId, name, description, price, stock,
-                    categoryId, brandId, supplierId, manufactureDate, warrantyPeriod, origin);
+            Product product = new Product();
+            product.setProduct_id(productId);
+            product.setName(name);
+            product.setDescription(description);
+            product.setPrice(price);
+            product.setStock(stock);
+            product.setCategory_id(categoryId);
+            product.setBrand_id(brandId);
+            product.setSupplier_id(supplierId);
+            product.setManufacture_date(manufactureDate);
+            product.setWarranty_period(warrantyPeriod);
+            product.setOrigin(origin);
             
             // Handle existing images
             List<ProductImage> images = new ArrayList<>();
@@ -95,10 +108,12 @@ public class EditProductServlet extends HttpServlet {
             // Process existing images
             if (existingImageIds != null) {
                 for (String imageId : existingImageIds) {
-                    ProductImage image = new ProductImage();
-                    image.setImageId(Integer.parseInt(imageId));
-                    image.setProductId(productId);
-                    image.setIsMain(currentImageIndex == mainImageIndex);
+                    ProductImage image = new ProductImage(
+                        Integer.parseInt(imageId),
+                        productId,
+                        null, // image_url will be set later
+                        currentImageIndex == mainImageIndex
+                    );
                     images.add(image);
                     currentImageIndex++;
                 }
@@ -117,10 +132,12 @@ public class EditProductServlet extends HttpServlet {
                     String filePath = uploadPath + File.separator + uniqueFileName;
                     part.write(filePath);
                     
-                    ProductImage image = new ProductImage();
-                    image.setProductId(productId);
-                    image.setImageUrl("uploads/" + uniqueFileName);
-                    image.setIsMain(currentImageIndex == mainImageIndex);
+                    ProductImage image = new ProductImage(
+                        0, // new image, no ID yet
+                        productId,
+                        "uploads/" + uniqueFileName,
+                        currentImageIndex == mainImageIndex
+                    );
                     images.add(image);
                     currentImageIndex++;
                 }

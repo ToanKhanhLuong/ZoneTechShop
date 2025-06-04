@@ -35,7 +35,7 @@ public class BrandDAO extends DBContext {
         BrandDAO dao = new BrandDAO();
         List<Brand> brands = dao.getAllBrands();
         for (Brand brand : brands) {
-            System.out.println(brand.getBrandId() + ": " + brand.getName() + " - " + brand.getDescription());
+            System.out.println(brand.getBrand_id() + ": " + brand.getName() + " - " + brand.getDescription());
         }
     }
 } 

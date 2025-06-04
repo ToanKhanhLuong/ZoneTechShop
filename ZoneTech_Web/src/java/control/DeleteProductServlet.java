@@ -29,7 +29,7 @@ public class DeleteProductServlet extends HttpServlet {
             // Xóa các file ảnh vật lý
             String uploadPath = getServletContext().getRealPath("") + File.separator;
             for (ProductImage image : images) {
-                File imageFile = new File(uploadPath + image.getImageUrl());
+                File imageFile = new File(uploadPath + image.getImage_url());
                 if (imageFile.exists()) {
                     imageFile.delete();
                 }

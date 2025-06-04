@@ -35,7 +35,7 @@
 <!--                    2.Quyền Manager-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 2}">
                     <li class="nav-item">
-                        <a class="nav-link" href="Manager.jsp">Manager Console</a>
+                        <a class="nav-link" href="manager-product">Manager Console</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>

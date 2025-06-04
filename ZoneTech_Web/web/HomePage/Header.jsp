@@ -45,7 +45,7 @@
                 <!--                    2.Quyền Manager-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 2}">
                     <li class="nav-item">
-                        <a class="nav-link" href="Manager.jsp">Manager Console</a>
+                        <a class="nav-link" href="manager-product">Manager Console</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
@@ -55,6 +55,7 @@
                         <a class="nav-link" href="LogoutControl">Logout</a>
                     </li>
                 </c:if> 
+                    
                 <!--                    Quyền Customer-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 3}">
                     <li class="nav-item">
@@ -107,9 +108,7 @@
         <div class="container">
             <!-- row -->
             <div class="row">
-                <li class="nav-item">
-                        <a class="nav-link" href="manager-product">Manager</a>
-                    </li>
+                
                 <!-- LOGO -->
                 <div class="col-md-3">
                     <div class="header-logo">

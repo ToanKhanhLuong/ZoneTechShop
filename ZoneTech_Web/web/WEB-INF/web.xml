@@ -3,6 +3,20 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
          xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd">
     
+    <welcome-file-list>
+        <welcome-file>HomePage.jsp</welcome-file>
+    </welcome-file-list>
+    
+    <error-page>
+        <error-code>404</error-code>
+        <location>/error.jsp</location>
+    </error-page>
+    
+    <error-page>
+        <error-code>500</error-code>
+        <location>/error.jsp</location>
+    </error-page>
+    
     <servlet>
         <servlet-name>FeedbackWebControl</servlet-name>
         <servlet-class>control.FeedbackWebControl</servlet-class>
@@ -11,6 +25,16 @@
     <servlet-mapping>
         <servlet-name>FeedbackWebControl</servlet-name>
         <url-pattern>/FeedbackWebControl</url-pattern>
+    </servlet-mapping>
+    
+    <servlet>
+        <servlet-name>ManagerProductServlet</servlet-name>
+        <servlet-class>control.ManagerProductServlet</servlet-class>
+    </servlet>
+    
+    <servlet-mapping>
+        <servlet-name>ManagerProductServlet</servlet-name>
+        <url-pattern>/manager-product</url-pattern>
     </servlet-mapping>
     
 </web-app> 

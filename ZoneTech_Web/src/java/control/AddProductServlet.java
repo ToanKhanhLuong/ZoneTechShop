@@ -29,7 +29,7 @@ import java.util.UUID;
 @MultipartConfig(
     fileSizeThreshold = 1024 * 1024, // 1 MB
     maxFileSize = 1024 * 1024 * 10,  // 10 MB
-    maxRequestSize = 1024 * 1024 * 50 // 50 MB
+    maxRequestSize = 1024 * 1024 * 100 // 100 MB
 )
 public class AddProductServlet extends HttpServlet {
 
@@ -58,11 +58,11 @@ public class AddProductServlet extends HttpServlet {
             String description = getParameter(request, "description");
             double price = Double.parseDouble(getParameter(request, "price"));
             int stock = Integer.parseInt(getParameter(request, "stock"));
-            int categoryId = Integer.parseInt(getParameter(request, "categoryId"));
-            int brandId = Integer.parseInt(getParameter(request, "brandId"));
-            int supplierId = Integer.parseInt(getParameter(request, "supplierId"));
-            Date manufactureDate = Date.valueOf(getParameter(request, "manufactureDate"));
-            int warrantyPeriod = Integer.parseInt(getParameter(request, "warrantyPeriod"));
+            int category_id = Integer.parseInt(getParameter(request, "categoryId"));
+            int brand_id = Integer.parseInt(getParameter(request, "brandId"));
+            int supplier_id = Integer.parseInt(getParameter(request, "supplierId"));
+            Date manufacture_date = Date.valueOf(getParameter(request, "manufactureDate"));
+            int warranty_period = Integer.parseInt(getParameter(request, "warrantyPeriod"));
             String origin = getParameter(request, "origin");
 
             // Tạo đối tượng Product
@@ -71,11 +71,11 @@ public class AddProductServlet extends HttpServlet {
             product.setDescription(description);
             product.setPrice(price);
             product.setStock(stock);
-            product.setCategoryId(categoryId);
-            product.setBrandId(brandId);
-            product.setSupplierId(supplierId);
-            product.setManufactureDate(manufactureDate);
-            product.setWarrantyPeriod(warrantyPeriod);
+            product.setCategory_id(category_id);
+            product.setBrand_id(brand_id);
+            product.setSupplier_id(supplier_id);
+            product.setManufacture_date(manufacture_date);
+            product.setWarranty_period(warranty_period);
             product.setOrigin(origin);
 
             // Xử lý variants
@@ -113,9 +113,12 @@ public class AddProductServlet extends HttpServlet {
                     String filePath = uploadPath + File.separator + uniqueFileName;
                     part.write(filePath);
 
-                    ProductImage image = new ProductImage();
-                    image.setImageUrl("uploads/" + uniqueFileName);
-                    image.setIsMain(currentImageIndex == mainImageIndex);
+                    ProductImage image = new ProductImage(
+                        0, // new image, no ID yet
+                        0, // product_id will be set after product is created
+                        "uploads/" + uniqueFileName,
+                        currentImageIndex == mainImageIndex
+                    );
                     images.add(image);
                     currentImageIndex++;
                 }
@@ -123,10 +126,9 @@ public class AddProductServlet extends HttpServlet {
 
             // Lưu vào database
             ProductDAO productDAO = new ProductDAO();
-            ProductImageDAO imageDAO = new ProductImageDAO();
-            ProductVariantDAO variantDAO = new ProductVariantDAO();
+            boolean success = productDAO.addProductWithImagesAndVariants(product, images, variants);
 
-            if (productDAO.addProductWithImagesAndVariants(product, images, variants)) {
+            if (success) {
                 response.sendRedirect("manager-product");
             } else {
                 request.setAttribute("errorMessage", "Failed to add product. Please try again.");

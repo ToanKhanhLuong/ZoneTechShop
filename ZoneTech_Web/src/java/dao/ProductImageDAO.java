@@ -37,9 +37,9 @@ public class ProductImageDAO extends DBContext {
         String query = "INSERT INTO ProductImage (product_id, image_url, is_main) VALUES (?, ?, ?)";
         
         try (PreparedStatement ps = connection.prepareStatement(query)) {
-            ps.setInt(1, image.getProductId());
-            ps.setString(2, image.getImageUrl());
-            ps.setBoolean(3, image.isIsMain());
+            ps.setInt(1, image.getProduct_id());
+            ps.setString(2, image.getImage_url());
+            ps.setBoolean(3, image.isIs_main());
             
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -52,10 +52,10 @@ public class ProductImageDAO extends DBContext {
         String query = "UPDATE ProductImage SET product_id=?, image_url=?, is_main=? WHERE image_id=?";
         
         try (PreparedStatement ps = connection.prepareStatement(query)) {
-            ps.setInt(1, image.getProductId());
-            ps.setString(2, image.getImageUrl());
-            ps.setBoolean(3, image.isIsMain());
-            ps.setInt(4, image.getImageId());
+            ps.setInt(1, image.getProduct_id());
+            ps.setString(2, image.getImage_url());
+            ps.setBoolean(3, image.isIs_main());
+            ps.setInt(4, image.getImage_id());
             
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -102,8 +102,8 @@ public class ProductImageDAO extends DBContext {
         ProductImageDAO dao = new ProductImageDAO();
         List<ProductImage> images = dao.getImagesByProductId(1); // Test with product ID 1
         for (ProductImage image : images) {
-            System.out.println(image.getImageId() + ": " + image.getImageUrl() + 
-                    " - Is Main: " + image.isIsMain());
+            System.out.println(image.getImage_id() + ": " + image.getImage_url() + 
+                    " - Is Main: " + image.isIs_main());
         }
     }
 } 

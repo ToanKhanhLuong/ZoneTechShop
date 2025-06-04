@@ -5,6 +5,7 @@ import entity.Brand;
 import entity.Category;
 import entity.Product;
 import entity.ProductImage;
+import entity.ProductVariant;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -43,13 +44,13 @@ public class ProductDAO extends DBContext {
                         rs.getInt("stock"),
                         category.getCategory_id(),
                         brand.getBrand_id(),
+                        0, // supplier_id
                         null, // manufacture_date
-                        null, // warranty_period
+                        0, // warranty_period
                         null, // origin
                         category, // category object
                         brand, // brand object
                         mainImage // main image object
-                        // Note: ProductVariants and Feedbacks are not included in this initial query
                     );
                     productList.add(product);
                 }
@@ -90,8 +91,9 @@ public class ProductDAO extends DBContext {
                         rs.getInt("stock"),
                         category.getCategory_id(),
                         brand.getBrand_id(),
+                        0, // supplier_id
                         null, // manufacture_date
-                        null, // warranty_period
+                        0, // warranty_period
                         null, // origin
                         category, // category object
                         brand, // brand object
@@ -139,8 +141,9 @@ public class ProductDAO extends DBContext {
                             rs.getInt("stock"),
                             category.getCategory_id(),
                             brand.getBrand_id(),
+                            0, // supplier_id
                             null, // manufacture_date
-                            null, // warranty_period
+                            0, // warranty_period
                             null, // origin
                             category, // category object
                             brand, // brand object
@@ -192,11 +195,11 @@ public class ProductDAO extends DBContext {
             productPs.setString(2, product.getDescription());
             productPs.setDouble(3, product.getPrice());
             productPs.setInt(4, product.getStock());
-            productPs.setInt(5, product.getCategoryId());
-            productPs.setInt(6, product.getBrandId());
-            productPs.setInt(7, product.getSupplierId());
-            productPs.setDate(8, product.getManufactureDate());
-            productPs.setInt(9, product.getWarrantyPeriod());
+            productPs.setInt(5, product.getCategory_id());
+            productPs.setInt(6, product.getBrand_id());
+            productPs.setInt(7, product.getSupplier_id());
+            productPs.setDate(8, product.getManufacture_date());
+            productPs.setInt(9, product.getWarranty_period());
             productPs.setString(10, product.getOrigin());
             
             int affectedRows = productPs.executeUpdate();
@@ -222,8 +225,8 @@ public class ProductDAO extends DBContext {
                 
                 for (ProductImage image : images) {
                     imagePs.setInt(1, productId);
-                    imagePs.setString(2, image.getImageUrl());
-                    imagePs.setBoolean(3, image.isIsMain());
+                    imagePs.setString(2, image.getImage_url());
+                    imagePs.setBoolean(3, image.isIs_main());
                     imagePs.addBatch();
                 }
                 imagePs.executeBatch();
@@ -333,13 +336,13 @@ public class ProductDAO extends DBContext {
             productPs.setString(2, product.getDescription());
             productPs.setDouble(3, product.getPrice());
             productPs.setInt(4, product.getStock());
-            productPs.setInt(5, product.getCategoryId());
-            productPs.setInt(6, product.getBrandId());
-            productPs.setInt(7, product.getSupplierId());
-            productPs.setDate(8, product.getManufactureDate());
-            productPs.setInt(9, product.getWarrantyPeriod());
+            productPs.setInt(5, product.getCategory_id());
+            productPs.setInt(6, product.getBrand_id());
+            productPs.setInt(7, product.getSupplier_id());
+            productPs.setDate(8, product.getManufacture_date());
+            productPs.setInt(9, product.getWarranty_period());
             productPs.setString(10, product.getOrigin());
-            productPs.setInt(11, product.getProductId());
+            productPs.setInt(11, product.getProduct_id());
             
             int affectedRows = productPs.executeUpdate();
             if (affectedRows == 0) {
@@ -350,13 +353,13 @@ public class ProductDAO extends DBContext {
             // Delete all existing variants
             String deleteVariantsQuery = "DELETE FROM ProductVariant WHERE product_id = ?";
             PreparedStatement deleteVariantsPs = connection.prepareStatement(deleteVariantsQuery);
-            deleteVariantsPs.setInt(1, product.getProductId());
+            deleteVariantsPs.setInt(1, product.getProduct_id());
             deleteVariantsPs.executeUpdate();
             
             // Delete all existing images
             String deleteImagesQuery = "DELETE FROM ProductImage WHERE product_id = ?";
             PreparedStatement deleteImagesPs = connection.prepareStatement(deleteImagesQuery);
-            deleteImagesPs.setInt(1, product.getProductId());
+            deleteImagesPs.setInt(1, product.getProduct_id());
             deleteImagesPs.executeUpdate();
             
             // Add new images
@@ -365,9 +368,9 @@ public class ProductDAO extends DBContext {
                 PreparedStatement imagePs = connection.prepareStatement(imageQuery);
                 
                 for (ProductImage image : images) {
-                    imagePs.setInt(1, product.getProductId());
-                    imagePs.setString(2, image.getImageUrl());
-                    imagePs.setBoolean(3, image.isIsMain());
+                    imagePs.setInt(1, product.getProduct_id());
+                    imagePs.setString(2, image.getImage_url());
+                    imagePs.setBoolean(3, image.isIs_main());
                     imagePs.addBatch();
                 }
                 imagePs.executeBatch();
@@ -379,7 +382,7 @@ public class ProductDAO extends DBContext {
                 PreparedStatement variantPs = connection.prepareStatement(variantQuery);
                 
                 for (ProductVariant variant : variants) {
-                    variantPs.setInt(1, product.getProductId());
+                    variantPs.setInt(1, product.getProduct_id());
                     variantPs.setString(2, variant.getSpec());
                     variantPs.setInt(3, variant.getStock());
                     variantPs.setDouble(4, variant.getPrice());
@@ -412,12 +415,107 @@ public class ProductDAO extends DBContext {
         }
     }
 
+    public List<Product> getAllProducts() {
+        List<Product> productList = new ArrayList<>();
+        String query = "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
+                      "c.category_id, c.name AS category_name, " +
+                      "b.brand_id, b.name AS brand_name, " +
+                      "pi.image_url " +
+                      "FROM Product p " +
+                      "JOIN Category c ON p.category_id = c.category_id " +
+                      "JOIN Brand b ON p.brand_id = b.brand_id " +
+                      "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1";
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
+                    Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
+
+                    Product product = new Product(
+                        rs.getInt("product_id"),
+                        rs.getString("name"),
+                        rs.getString("description"),
+                        rs.getDouble("price"),
+                        rs.getInt("stock"),
+                        category.getCategory_id(),
+                        brand.getBrand_id(),
+                        0, // supplier_id
+                        null, // manufacture_date
+                        0, // warranty_period
+                        null, // origin
+                        category, // category object
+                        brand, // brand object
+                        mainImage // main image object
+                    );
+                    productList.add(product);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getAllProducts: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return productList;
+    }
+
+    public boolean deleteProduct(int productId) {
+        try {
+            connection.setAutoCommit(false);
+            
+            // Delete product variants first
+            String deleteVariantsQuery = "DELETE FROM ProductVariant WHERE product_id = ?";
+            PreparedStatement deleteVariantsPs = connection.prepareStatement(deleteVariantsQuery);
+            deleteVariantsPs.setInt(1, productId);
+            deleteVariantsPs.executeUpdate();
+            
+            // Delete product images
+            String deleteImagesQuery = "DELETE FROM ProductImage WHERE product_id = ?";
+            PreparedStatement deleteImagesPs = connection.prepareStatement(deleteImagesQuery);
+            deleteImagesPs.setInt(1, productId);
+            deleteImagesPs.executeUpdate();
+            
+            // Finally delete the product
+            String deleteProductQuery = "DELETE FROM Product WHERE product_id = ?";
+            PreparedStatement deleteProductPs = connection.prepareStatement(deleteProductQuery);
+            deleteProductPs.setInt(1, productId);
+            int affectedRows = deleteProductPs.executeUpdate();
+            
+            if (affectedRows > 0) {
+                connection.commit();
+                return true;
+            } else {
+                connection.rollback();
+                return false;
+            }
+            
+        } catch (SQLException e) {
+            try {
+                if (connection != null) {
+                    connection.rollback();
+                }
+            } catch (SQLException ex) {
+                System.out.println("Error rolling back transaction: " + ex.getMessage());
+            }
+            System.out.println("Error in deleteProduct: " + e.getMessage());
+            return false;
+        } finally {
+            try {
+                if (connection != null) {
+                    connection.setAutoCommit(true);
+                }
+            } catch (SQLException e) {
+                System.out.println("Error resetting auto-commit: " + e.getMessage());
+            }
+        }
+    }
+
     // Test method
     public static void main(String[] args) {
         ProductDAO dao = new ProductDAO();
         List<Product> products = dao.getAllProducts();
         for (Product product : products) {
-            System.out.println(product.getProductId() + ": " + product.getName() + 
+            System.out.println(product.getProduct_id() + ": " + product.getName() + 
                     " - Price: " + product.getPrice() + 
                     " - Stock: " + product.getStock());
         }
