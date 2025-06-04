@@ -107,6 +107,77 @@ public class ProductDAO extends DBContext {
         return productList;
     }
 
+    // Method to get a single product by ID with all its details
+    public Product getProductById(int productId) {
+        // SQL query to join Product, Category, Brand, and all ProductImages
+        String query = "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
+                       "c.category_id, c.name AS category_name, " +
+                       "b.brand_id, b.name AS brand_name, " +
+                       "pi.image_id, pi.image_url, pi.is_main " +
+                       "FROM Product p " +
+                       "JOIN Category c ON p.category_id = c.category_id " +
+                       "JOIN Brand b ON p.brand_id = b.brand_id " +
+                       "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id " +
+                       "WHERE p.product_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setInt(1, productId);
+            try (ResultSet rs = ps.executeQuery()) {
+                Product product = null;
+                List<ProductImage> images = new ArrayList<>();
+                
+                while (rs.next()) {
+                    if (product == null) {
+                        Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
+                        Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
+                        
+                        product = new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("name"),
+                            rs.getString("description"),
+                            rs.getDouble("price"),
+                            rs.getInt("stock"),
+                            category.getCategory_id(),
+                            brand.getBrand_id(),
+                            null, // manufacture_date
+                            null, // warranty_period
+                            null, // origin
+                            category, // category object
+                            brand, // brand object
+                            null // main image will be set after processing all images
+                        );
+                    }
+                    
+                    // Add image to the list
+                    if (rs.getString("image_url") != null) {
+                        ProductImage image = new ProductImage(
+                            rs.getInt("image_id"),
+                            rs.getInt("product_id"),
+                            rs.getString("image_url"),
+                            rs.getBoolean("is_main")
+                        );
+                        images.add(image);
+                        
+                        // If this is the main image, set it in the product
+                        if (image.isIs_main()) {
+                            product.setMainImage(image);
+                        }
+                    }
+                }
+                
+                if (product != null) {
+                    product.setImages(images);
+                }
+                
+                return product;
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getProductById: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     // You can add methods here later to get ProductVariants and Feedbacks for a specific product
 
     public static void main(String[] args) {

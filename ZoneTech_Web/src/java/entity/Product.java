@@ -1,6 +1,6 @@
 package entity;
 
-import java.util.Date;
+import java.util.List;
 
 public class Product {
     private int product_id;
@@ -18,6 +18,7 @@ public class Product {
     private Category category;
     private Brand brand;
     private ProductImage mainImage;
+    private List<ProductImage> images;
 
     // Constructor
     public Product(int product_id, String name, String description, double price, int stock, int category_id, int brand_id, String manufacture_date, String warranty_period, String origin, Category category, Brand brand, ProductImage mainImage) {
@@ -141,6 +142,14 @@ public class Product {
         this.mainImage = mainImage;
     }
 
+    public List<ProductImage> getImages() {
+        return images;
+    }
+
+    public void setImages(List<ProductImage> images) {
+        this.images = images;
+    }
+
     @Override
     public String toString() {
         return "Product{" +
@@ -157,6 +166,7 @@ public class Product {
                ", category=" + category +
                ", brand=" + brand +
                ", mainImage=" + mainImage +
+               ", images=" + images +
                '}';
     }
 } 

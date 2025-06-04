@@ -46,7 +46,7 @@
                                                 </div>
                                                 <div class="product-body">
                                                     <p class="product-category"><c:out value='${product.category.name}'/></p>
-                                                    <h3 class="product-name"><a href="#"><c:out value='${product.name}'/></a></h3>
+                                                    <h3 class="product-name"><a href="DetailProductControl?product_id=${product.product_id}"><c:out value='${product.name}'/></a></h3>
                                                     <h4 class="product-price"><c:out value='${product.price}'/> <del class="product-old-price"></del></h4>
                                                     <div class="product-rating">
                                                         <%-- Add product rating based on feedback data if available --%>
