@@ -1,0 +1,100 @@
+<%-- 
+    Document   : HomePage
+    Created on : May 29, 2025, 4:38:25 PM
+    Author     : admin
+--%>
+
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ page import="dao.CategoryDAO" %>
+<%@ page import="entity.Category" %>
+<%@ page import="java.util.List" %>
+
+<% 
+    CategoryDAO categoryDAO = new CategoryDAO();
+    List<Category> categoryList = categoryDAO.getAllCategories();
+    request.setAttribute("categoryList", categoryList);
+%>
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <title>ZoneTech</title>
+
+        <!-- Google font -->
+        <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,700" rel="stylesheet">
+
+        <!-- Bootstrap -->
+        <link type="text/css" rel="stylesheet" href="css/bootstrap.min.css"/>
+
+        <!-- Slick -->
+        <link type="text/css" rel="stylesheet" href="css/slick.css"/>
+        <link type="text/css" rel="stylesheet" href="css/slick-theme.css"/>
+
+        <!-- nouislider -->
+        <link type="text/css" rel="stylesheet" href="css/nouislider.min.css"/>
+
+        <!-- Font Awesome Icon -->
+        <link rel="stylesheet" href="css/font-awesome.min.css"> 
+
+        <!-- Custom stlylesheet -->
+        <link type="text/css" rel="stylesheet" href="css/style.css"/>
+
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    </head>
+    <body>
+        <!-- HEADER -->
+        <jsp:include page="HomePage/Header.jsp"/>
+        <!-- /HEADER -->
+
+        <!-- Rest of your content -->
+
+        <!-- /NAVIGATION -->
+        <jsp:include page="HomePage/Navigation.jsp"/>
+        <!-- /NAVIGATION -->
+
+        <!-- SECTION -->
+        <jsp:include page="HomePage/Section.jsp"/>
+        <!-- /SECTION -->
+        <jsp:include page="HomePage/NewProduct.jsp"/>
+        <!-- /SECTION -->
+
+        <!-- HOT DEAL SECTION -->
+        <jsp:include page="HomePage/HotDeal.jsp"/>
+        <!-- /HOT DEAL SECTION -->
+
+
+<!--        PC gaming-->
+        <jsp:include page="HomePage/PcGaming.jsp"/>
+        
+<!--        PC Văn Phòng-->
+       <jsp:include page="HomePage/PcVanPhong.jsp"/>
+
+<!--        Laptop Gaming-->
+       <jsp:include page="HomePage/LaptopGaming.jsp"/>
+       
+        <!-- Section Gaming Gear -->
+        <jsp:include page="HomePage/GamingGear.jsp"/>
+        <!-- /SECTION -->
+
+        <!-- NEWSLETTER -->
+        <jsp:include page="HomePage/NewSletter.jsp"/>
+        <!-- /NEWSLETTER -->
+
+        <!-- FOOTER -->
+        <jsp:include page="HomePage/Footer.jsp"/>
+       <!-- /FOOTER -->
+
+        <!-- jQuery Plugins -->
+        <script src="js/jquery.min.js"></script>
+        <script src="js/bootstrap.min.js"></script>
+        <script src="js/slick.min.js"></script>
+        <script src="js/nouislider.min.js"></script>
+        <script src="js/jquery.zoom.min.js"></script>
+        <script src="js/main.js"></script>
+
+    </body>
+</html>
