@@ -1,45 +1,48 @@
 package entity;
 
 public class Brand {
-    private int brandId;
+    private int brand_id;
     private String name;
     private String description;
-    
-    public Brand() {
-    }
-    
-    public Brand(int brandId, String name, String description) {
-        this.brandId = brandId;
+
+    // Constructor
+    public Brand(int brand_id, String name, String description) {
+        this.brand_id = brand_id;
         this.name = name;
         this.description = description;
     }
-    
-    public int getBrandId() {
-        return brandId;
+
+    // Getters and Setters
+    public int getBrand_id() {
+        return brand_id;
     }
-    
-    public void setBrandId(int brandId) {
-        this.brandId = brandId;
+
+    public void setBrand_id(int brand_id) {
+        this.brand_id = brand_id;
     }
-    
+
     public String getName() {
         return name;
     }
-    
+
     public void setName(String name) {
         this.name = name;
     }
-    
+
     public String getDescription() {
         return description;
     }
-    
+
     public void setDescription(String description) {
         this.description = description;
     }
-    
+
     @Override
     public String toString() {
-        return "Brand{" + "brandId=" + brandId + ", name=" + name + ", description=" + description + '}';
+        return "Brand{" +
+               "brand_id=" + brand_id +
+               ", name='" + name + '\'' +
+               ", description='" + description + '\'' +
+               '}';
     }
 } 

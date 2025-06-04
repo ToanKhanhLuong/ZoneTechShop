@@ -1,69 +1,59 @@
 package entity;
 
 public class ProductImage {
-    private int imageId;
-    private int productId;
-    private String imageUrl;
-    private boolean isMain;
-    
-    // Reference to Product entity
-    private Product product;
-    
-    public ProductImage() {
+    private int image_id;
+    private int product_id;
+    private String image_url;
+    private boolean is_main;
+
+    // Constructor
+    public ProductImage(int image_id, int product_id, String image_url, boolean is_main) {
+        this.image_id = image_id;
+        this.product_id = product_id;
+        this.image_url = image_url;
+        this.is_main = is_main;
     }
-    
-    public ProductImage(int imageId, int productId, String imageUrl, boolean isMain) {
-        this.imageId = imageId;
-        this.productId = productId;
-        this.imageUrl = imageUrl;
-        this.isMain = isMain;
+
+    // Getters and Setters
+    public int getImage_id() {
+        return image_id;
     }
-    
-    public int getImageId() {
-        return imageId;
+
+    public void setImage_id(int image_id) {
+        this.image_id = image_id;
     }
-    
-    public void setImageId(int imageId) {
-        this.imageId = imageId;
+
+    public int getProduct_id() {
+        return product_id;
     }
-    
-    public int getProductId() {
-        return productId;
+
+    public void setProduct_id(int product_id) {
+        this.product_id = product_id;
     }
-    
-    public void setProductId(int productId) {
-        this.productId = productId;
+
+    public String getImage_url() {
+        return image_url;
     }
-    
-    public String getImageUrl() {
-        return imageUrl;
+
+    public void setImage_url(String image_url) {
+        this.image_url = image_url;
     }
-    
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
+
+    public boolean isIs_main() {
+        return is_main;
     }
-    
-    public boolean isIsMain() {
-        return isMain;
+
+    public void setIs_main(boolean is_main) {
+        this.is_main = is_main;
     }
-    
-    public void setIsMain(boolean isMain) {
-        this.isMain = isMain;
-    }
-    
-    public Product getProduct() {
-        return product;
-    }
-    
-    public void setProduct(Product product) {
-        this.product = product;
-    }
-    
+
     @Override
     public String toString() {
-        return "ProductImage{" + "imageId=" + imageId + 
-               ", productId=" + productId + 
-               ", imageUrl=" + imageUrl + 
-               ", isMain=" + isMain + '}';
+        return "ProductImage{" +
+               "image_id=" + image_id +
+               ", product_id=" + product_id +
+               ", image_url='" + image_url + '\'' +
+               ", is_main=" + is_main +
+               '}';
     }
 } 

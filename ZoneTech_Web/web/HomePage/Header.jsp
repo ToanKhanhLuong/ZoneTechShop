@@ -14,12 +14,22 @@
     <div id="top-header">
         <div class="container">
             <ul class="header-links pull-left">
-                <li><a href="#"><i class="fa fa-phone"></i> 0337152569</a></li>
-                <li><a href="#"><i class="fa fa-envelope-o"></i> zonetech@.com</a></li>
-                <li><a href="#"><i class="fa fa-map-marker"></i> FPT</a></li>
+                <li><a href="ContactUs.jsp"><i class="fa fa-phone"></i> 0337152569</a></li>
+                <li><a href="ContactUs.jsp"><i class="fa fa-envelope-o"></i> zonetech@.com</a></li>
+                <li><a href="ContactUs.jsp"><i class="fa fa-map-marker"></i> FPT</a></li>
+                    <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 3}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="FeedbackWeb.jsp">Feedback</a>
+                    </li>
+                </c:if>
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 1}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="viewFeedback">Feedback Console</a>
+                    </li>
+                </c:if>
             </ul>
             <ul class="header-links pull-right">
-<!--                1. Quyền admin-->
+                <!--                1. Quyền admin-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 1}">
                     <li class="nav-item">
                         <a class="nav-link" href="AdminConsole.jsp">Admin Console</a>
@@ -32,7 +42,7 @@
                         <a class="nav-link" href="LogoutControl">Logout</a>
                     </li>
                 </c:if> 
-<!--                    2.Quyền Manager-->
+                <!--                    2.Quyền Manager-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 2}">
                     <li class="nav-item">
                         <a class="nav-link" href="Manager.jsp">Manager Console</a>
@@ -45,7 +55,7 @@
                         <a class="nav-link" href="LogoutControl">Logout</a>
                     </li>
                 </c:if> 
-<!--                    Quyền Customer-->
+                <!--                    Quyền Customer-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 3}">
                     <li class="nav-item">
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
@@ -55,7 +65,7 @@
                         <a class="nav-link" href="LogoutControl">Logout</a>
                     </li>
                 </c:if> 
-<!--                    Quyền Shipper-->
+                <!--                    Quyền Shipper-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 4}">
                     <li class="nav-item">
                         <a class="nav-link" href="ShipperConsole.jsp">Shipper Console</a>
@@ -68,7 +78,7 @@
                         <a class="nav-link" href="LogoutControl">Logout</a>
                     </li>
                 </c:if> 
-<!--                    Quyền Sale Console-->
+                <!--                    Quyền Sale Console-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 5}">
                     <li class="nav-item">
                         <a class="nav-link" href="SaleManagement.jsp">Sale Console</a>

@@ -1,220 +1,172 @@
 package entity;
 
-import java.sql.Date;
 import java.util.List;
 
 public class Product {
-    private int productId;
+    private int product_id;
     private String name;
     private String description;
     private double price;
     private int stock;
-    private int categoryId;
-    private int brandId;
-    private int supplierId;
-    private Date manufactureDate;
-    private int warrantyPeriod;
+    private int category_id;
+    private int brand_id;
+    private String manufacture_date; // Using String for now, adjust if needed
+    private String warranty_period; // Using String for now, adjust if needed
     private String origin;
-    
-    // Additional fields for display
-    private String categoryName;
-    private String brandName;
-    private String supplierName;
-    
-    // Reference objects for foreign keys
+
+    // Related entities
     private Category category;
     private Brand brand;
-    private Supplier supplier;
-    
-    // Lists for images and variants
+    private ProductImage mainImage;
     private List<ProductImage> images;
-    private List<ProductVariant> variants;
-    
-    public Product() {
-    }
-    
-    public Product(int productId, String name, String description, double price, int stock, 
-            int categoryId, int brandId, int supplierId, Date manufactureDate, 
-            int warrantyPeriod, String origin) {
-        this.productId = productId;
+
+    // Constructor
+    public Product(int product_id, String name, String description, double price, int stock, int category_id, int brand_id, String manufacture_date, String warranty_period, String origin, Category category, Brand brand, ProductImage mainImage) {
+        this.product_id = product_id;
         this.name = name;
         this.description = description;
         this.price = price;
         this.stock = stock;
-        this.categoryId = categoryId;
-        this.brandId = brandId;
-        this.supplierId = supplierId;
-        this.manufactureDate = manufactureDate;
-        this.warrantyPeriod = warrantyPeriod;
+        this.category_id = category_id;
+        this.brand_id = brand_id;
+        this.manufacture_date = manufacture_date;
+        this.warranty_period = warranty_period;
         this.origin = origin;
+        this.category = category;
+        this.brand = brand;
+        this.mainImage = mainImage;
     }
-    
-    public int getProductId() {
-        return productId;
+
+    // Getters and Setters
+    public int getProduct_id() {
+        return product_id;
     }
-    
-    public void setProductId(int productId) {
-        this.productId = productId;
+
+    public void setProduct_id(int product_id) {
+        this.product_id = product_id;
     }
-    
+
     public String getName() {
         return name;
     }
-    
+
     public void setName(String name) {
         this.name = name;
     }
-    
+
     public String getDescription() {
         return description;
     }
-    
+
     public void setDescription(String description) {
         this.description = description;
     }
-    
+
     public double getPrice() {
         return price;
     }
-    
+
     public void setPrice(double price) {
         this.price = price;
     }
-    
+
     public int getStock() {
         return stock;
     }
-    
+
     public void setStock(int stock) {
         this.stock = stock;
     }
-    
-    public int getCategoryId() {
-        return categoryId;
+
+    public int getCategory_id() {
+        return category_id;
     }
-    
-    public void setCategoryId(int categoryId) {
-        this.categoryId = categoryId;
+
+    public void setCategory_id(int category_id) {
+        this.category_id = category_id;
     }
-    
-    public int getBrandId() {
-        return brandId;
+
+    public int getBrand_id() {
+        return brand_id;
     }
-    
-    public void setBrandId(int brandId) {
-        this.brandId = brandId;
+
+    public void setBrand_id(int brand_id) {
+        this.brand_id = brand_id;
     }
-    
-    public int getSupplierId() {
-        return supplierId;
+
+    public String getManufacture_date() {
+        return manufacture_date;
     }
-    
-    public void setSupplierId(int supplierId) {
-        this.supplierId = supplierId;
+
+    public void setManufacture_date(String manufacture_date) {
+        this.manufacture_date = manufacture_date;
     }
-    
-    public Date getManufactureDate() {
-        return manufactureDate;
+
+    public String getWarranty_period() {
+        return warranty_period;
     }
-    
-    public void setManufactureDate(Date manufactureDate) {
-        this.manufactureDate = manufactureDate;
+
+    public void setWarranty_period(String warranty_period) {
+        this.warranty_period = warranty_period;
     }
-    
-    public int getWarrantyPeriod() {
-        return warrantyPeriod;
-    }
-    
-    public void setWarrantyPeriod(int warrantyPeriod) {
-        this.warrantyPeriod = warrantyPeriod;
-    }
-    
+
     public String getOrigin() {
         return origin;
     }
-    
+
     public void setOrigin(String origin) {
         this.origin = origin;
     }
-    
-    public String getCategoryName() {
-        return categoryName;
-    }
-    
-    public void setCategoryName(String categoryName) {
-        this.categoryName = categoryName;
-    }
-    
-    public String getBrandName() {
-        return brandName;
-    }
-    
-    public void setBrandName(String brandName) {
-        this.brandName = brandName;
-    }
-    
-    public String getSupplierName() {
-        return supplierName;
-    }
-    
-    public void setSupplierName(String supplierName) {
-        this.supplierName = supplierName;
-    }
-    
+
     public Category getCategory() {
         return category;
     }
-    
+
     public void setCategory(Category category) {
         this.category = category;
     }
-    
+
     public Brand getBrand() {
         return brand;
     }
-    
+
     public void setBrand(Brand brand) {
         this.brand = brand;
     }
-    
-    public Supplier getSupplier() {
-        return supplier;
+
+    public ProductImage getMainImage() {
+        return mainImage;
     }
-    
-    public void setSupplier(Supplier supplier) {
-        this.supplier = supplier;
+
+    public void setMainImage(ProductImage mainImage) {
+        this.mainImage = mainImage;
     }
-    
+
     public List<ProductImage> getImages() {
         return images;
     }
-    
+
     public void setImages(List<ProductImage> images) {
         this.images = images;
     }
-    
-    public List<ProductVariant> getVariants() {
-        return variants;
-    }
-    
-    public void setVariants(List<ProductVariant> variants) {
-        this.variants = variants;
-    }
-    
+
     @Override
     public String toString() {
-        return "Product{" + "productId=" + productId + 
-               ", name=" + name + 
-               ", description=" + description + 
-               ", price=" + price + 
-               ", stock=" + stock + 
-               ", categoryId=" + categoryId + 
-               ", brandId=" + brandId + 
-               ", supplierId=" + supplierId + 
-               ", manufactureDate=" + manufactureDate + 
-               ", warrantyPeriod=" + warrantyPeriod + 
-               ", origin=" + origin + 
-               ", images=" + images + 
-               ", variants=" + variants + '}';
+        return "Product{" +
+               "product_id=" + product_id +
+               ", name='" + name + '\'' +
+               ", description='" + description + '\'' +
+               ", price=" + price +
+               ", stock=" + stock +
+               ", category_id=" + category_id +
+               ", brand_id=" + brand_id +
+               ", manufacture_date='" + manufacture_date + '\'' +
+               ", warranty_period='" + warranty_period + '\'' +
+               ", origin='" + origin + '\'' +
+               ", category=" + category +
+               ", brand=" + brand +
+               ", mainImage=" + mainImage +
+               ", images=" + images +
+               '}';
     }
 } 
