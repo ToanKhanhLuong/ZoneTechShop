@@ -24,17 +24,7 @@
         <link rel="stylesheet" href="css/nouislider.min.css"/>
         <link rel="stylesheet" href="css/font-awesome.min.css"/>
         <link rel="stylesheet" href="css/style.css"/>
-        <style>
-            .icon-hover:hover {
-                border-color: #3b71ca !important;
-                background-color: white !important;
-                color: #3b71ca !important;
-            }
-
-            .icon-hover:hover i {
-                color: #3b71ca !important;
-            }
-        </style>
+        
     </head>
     <body>
         <!-- HEADER -->
@@ -57,9 +47,8 @@
             </div>
         </div>
         <!-- /HEADER -->
-        <!-- /NAVIGATION -->
-        <jsp:include page="HomePage/Navigation.jsp"/>
-        <!-- /NAVIGATION -->
+
+
         <!-- Back to Home -->
         <div class="d-flex flex-row align-items-center text-danger" style="margin-left: 50px; margin-top: 30px">
             <i class="fa fa-long-arrow-left mr-2" for="back"></i>

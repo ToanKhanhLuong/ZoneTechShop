@@ -35,7 +35,7 @@
 
 
                         <!--                        Login with user_id + password-->
-                        <form action="LoginControl" method="POST">
+                        <form action="LoginControl?service=login" method="POST">
                             <!-- Email input -->
                             <div class="form-outline mb-4">
                                 <label class="form-label" for="email">Email address:</label>
@@ -57,7 +57,7 @@
                                     <input class="form-check-input" type="checkbox" value="" id="remember" name="remember" />
                                     <label class="form-check-label" for="remember">Remember me</label>
                                 </div>
-                                <a href="#!">Forgot password?</a>
+                                <a href="requestPassword">Forgot password?</a>
                             </div>
 
                             <!-- Submit button -->

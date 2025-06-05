@@ -418,6 +418,7 @@ public class ProductDAO extends DBContext {
     public List<Product> getAllProducts() {
         List<Product> productList = new ArrayList<>();
         String query = "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
+                      "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, " +
                       "c.category_id, c.name AS category_name, " +
                       "b.brand_id, b.name AS brand_name, " +
                       "pi.image_url " +
@@ -441,13 +442,13 @@ public class ProductDAO extends DBContext {
                         rs.getInt("stock"),
                         category.getCategory_id(),
                         brand.getBrand_id(),
-                        0, // supplier_id
-                        null, // manufacture_date
-                        0, // warranty_period
-                        null, // origin
-                        category, // category object
-                        brand, // brand object
-                        mainImage // main image object
+                        rs.getInt("supplier_id"),
+                        rs.getDate("manufacture_date"),
+                        rs.getInt("warranty_period"),
+                        rs.getString("origin"),
+                        category,
+                        brand,
+                        mainImage
                     );
                     productList.add(product);
                 }
@@ -513,11 +514,25 @@ public class ProductDAO extends DBContext {
     // Test method
     public static void main(String[] args) {
         ProductDAO dao = new ProductDAO();
-        List<Product> products = dao.getAllProducts();
-        for (Product product : products) {
-            System.out.println(product.getProduct_id() + ": " + product.getName() + 
-                    " - Price: " + product.getPrice() + 
-                    " - Stock: " + product.getStock());
+        try {
+            // Test database connection
+            if (dao.connection != null && !dao.connection.isClosed()) {
+                System.out.println("Database connection successful!");
+                
+                // Test basic query
+                String testQuery = "SELECT COUNT(*) as count FROM Product";
+                try (PreparedStatement ps = dao.connection.prepareStatement(testQuery)) {
+                    ResultSet rs = ps.executeQuery();
+                    if (rs.next()) {
+                        System.out.println("Number of products in database: " + rs.getInt("count"));
+                    }
+                }
+            } else {
+                System.out.println("Database connection failed!");
+            }
+        } catch (SQLException e) {
+            System.out.println("Error testing database connection: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 } 

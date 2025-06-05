@@ -111,26 +111,26 @@
                             <tbody>
                                 <c:forEach items="${listProducts}" var="p">
                                     <tr>
-                                        <td>${p.productId}</td>
+                                        <td>${p.product_id}</td>
                                         <td>${p.name}</td>
                                         <td class="description-cell" title="${p.description}">${p.description}</td>
                                         <td>$${p.price}</td>
                                         <td>${p.stock}</td>
-                                        <td>${p.categoryName}</td>
-                                        <td>${p.brandName}</td>
-                                        <td>${p.supplierName}</td>
-                                        <td>${p.manufactureDate}</td>
-                                        <td>${p.warrantyPeriod} months</td>
+                                        <td>${p.category.name}</td>
+                                        <td>${p.brand.name}</td>
+                                        <td>${p.supplier_id}</td>
+                                        <td>${p.manufacture_date}</td>
+                                        <td>${p.warranty_period} months</td>
                                         <td>${p.origin}</td>
                                         <td class="action-buttons">
-                                            <a href="view-product?id=${p.productId}" class="btn btn-sm btn-info" title="View">
+                                            <a href="view-product?id=${p.product_id}" class="btn btn-sm btn-info" title="View">
                                                 <i class="fas fa-eye"></i>
                                             </a>
-                                            <a href="edit-product?id=${p.productId}" class="btn btn-sm btn-warning" title="Edit">
+                                            <a href="edit-product?id=${p.product_id}" class="btn btn-sm btn-warning" title="Edit">
                                                 <i class="fas fa-edit"></i>
                                             </a>
                                             <button class="btn btn-sm btn-danger" title="Delete" 
-                                                    onclick="deleteProduct(${p.productId}, '${p.name}')">
+                                                    onclick="deleteProduct(${p.product_id}, '${p.name}')">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </td>
