@@ -40,29 +40,67 @@ public class EditProductServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            int productId = Integer.parseInt(request.getParameter("id"));
+            String productIdStr = request.getParameter("productId");
+            System.out.println("Received productId: " + productIdStr);
+            
+            if (productIdStr == null || productIdStr.trim().isEmpty()) {
+                request.setAttribute("errorMessage", "Product ID is required");
+                request.getRequestDispatcher("manager-product").forward(request, response);
+                return;
+            }
+            
+            int productId = Integer.parseInt(productIdStr);
+            System.out.println("Parsed productId: " + productId);
             
             // Get product details with images and variants
             ProductDAO productDAO = new ProductDAO();
             Product product = productDAO.getProductWithImagesAndVariants(productId);
+            System.out.println("Retrieved product: " + (product != null ? product.toString() : "null"));
             
-            if (product != null) {
-                // Get lists for dropdowns
-                CategoryDAO categoryDAO = new CategoryDAO();
-                BrandDAO brandDAO = new BrandDAO();
-                SupplierDAO supplierDAO = new SupplierDAO();
-                
-                request.setAttribute("product", product);
-                request.setAttribute("categories", categoryDAO.getAllCategories());
-                request.setAttribute("brands", brandDAO.getAllBrands());
-                request.setAttribute("suppliers", supplierDAO.getAllSuppliers());
-                
-                request.getRequestDispatcher("EditProduct.jsp").forward(request, response);
-            } else {
-                response.sendRedirect("manager-product");
+            if (product == null) {
+                request.setAttribute("errorMessage", "Product not found with ID: " + productId);
+                request.getRequestDispatcher("manager-product").forward(request, response);
+                return;
             }
+            
+            // Get lists for dropdowns
+            CategoryDAO categoryDAO = new CategoryDAO();
+            BrandDAO brandDAO = new BrandDAO();
+            SupplierDAO supplierDAO = new SupplierDAO();
+            
+            List<Category> categories = categoryDAO.getAllCategories();
+            List<Brand> brands = brandDAO.getAllBrands();
+            List<Supplier> suppliers = supplierDAO.getAllSuppliers();
+            
+            System.out.println("Retrieved categories: " + (categories != null ? categories.size() : "null"));
+            System.out.println("Retrieved brands: " + (brands != null ? brands.size() : "null"));
+            System.out.println("Retrieved suppliers: " + (suppliers != null ? suppliers.size() : "null"));
+            
+            if (categories == null || brands == null || suppliers == null) {
+                request.setAttribute("errorMessage", "Failed to load required data for dropdowns");
+                request.getRequestDispatcher("manager-product").forward(request, response);
+                return;
+            }
+            
+            request.setAttribute("product", product);
+            request.setAttribute("categories", categories);
+            request.setAttribute("brands", brands);
+            request.setAttribute("suppliers", suppliers);
+            
+            request.getRequestDispatcher("EditProduct.jsp").forward(request, response);
         } catch (NumberFormatException e) {
-            response.sendRedirect("manager-product");
+            System.out.println("NumberFormatException: " + e.getMessage());
+            request.setAttribute("errorMessage", "Invalid product ID format");
+            request.getRequestDispatcher("manager-product").forward(request, response);
+        } catch (IllegalArgumentException e) {
+            System.out.println("IllegalArgumentException: " + e.getMessage());
+            request.setAttribute("errorMessage", e.getMessage());
+            request.getRequestDispatcher("manager-product").forward(request, response);
+        } catch (Exception e) {
+            System.out.println("Error in EditProductServlet doGet: " + e.getMessage());
+            e.printStackTrace();
+            request.setAttribute("errorMessage", "An unexpected error occurred: " + e.getMessage());
+            request.getRequestDispatcher("manager-product").forward(request, response);
         }
     }
     

@@ -83,7 +83,7 @@
                 }
             %>
 
-            <form action="FeedbackWebControl" method="post">
+            <form action="FeedbackWebControl?service=feedback" method="post">
 
                 <div class="mb-3">
                     <label class="form-label" for="design_rating">Thiết kế:</label><br>

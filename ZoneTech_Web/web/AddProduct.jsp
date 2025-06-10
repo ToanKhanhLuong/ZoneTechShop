@@ -112,7 +112,7 @@
                                     <select class="form-select" id="brand" name="brandId" required>
                                         <option value="">Select Brand</option>
                                         <c:forEach items="${brands}" var="b">
-                                            <option value="${b.brandId}">${b.name}</option>
+                                            <option value="${b.brand_id}">${b.name}</option>
                                         </c:forEach>
                                     </select>
                                 </div>

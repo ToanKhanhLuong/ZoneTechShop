@@ -126,7 +126,7 @@
                                             <a href="view-product?id=${p.product_id}" class="btn btn-sm btn-info" title="View">
                                                 <i class="fas fa-eye"></i>
                                             </a>
-                                            <a href="edit-product?id=${p.product_id}" class="btn btn-sm btn-warning" title="Edit">
+                                            <a href="edit-product?productId=${p.product_id}" class="btn btn-sm btn-warning" title="Edit">
                                                 <i class="fas fa-edit"></i>
                                             </a>
                                             <button class="btn btn-sm btn-danger" title="Delete" 

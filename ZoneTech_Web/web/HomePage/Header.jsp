@@ -24,7 +24,7 @@
                 </c:if>
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 1}">
                     <li class="nav-item">
-                        <a class="nav-link" href="viewFeedback">Feedback Console</a>
+                        <a class="nav-link" href="FeedbackWebControl?service=viewFeedback">Feedback Console</a>
                     </li>
                 </c:if>
             </ul>
@@ -38,9 +38,6 @@
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="LogoutControl">Logout</a>
-                    </li>
                 </c:if> 
                 <!--                    2.Quyền Manager-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 2}">
@@ -51,20 +48,14 @@
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="LogoutControl">Logout</a>
-                    </li>
                 </c:if> 
-                    
+
                 <!--                    Quyền Customer-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 3}">
                     <li class="nav-item">
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="LogoutControl">Logout</a>
-                    </li>
                 </c:if> 
                 <!--                    Quyền Shipper-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 4}">
@@ -75,9 +66,6 @@
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="LogoutControl">Logout</a>
-                    </li>
                 </c:if> 
                 <!--                    Quyền Sale Console-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 5}">
@@ -88,15 +76,18 @@
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="LogoutControl">Logout</a>
-                    </li>
                 </c:if> 
                 <c:if test="${sessionScope.acc == null}">
                     <li class="nav-item">
                         <a class="nav-link" href="Login.jsp">Login</a>
                     </li>
                 </c:if>
+                <c:if test="${sessionScope.acc != null}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="LoginControl?service=logout">Logout</a>
+                    </li>
+                </c:if>   
+
             </ul>
         </div>
     </div>
@@ -108,7 +99,7 @@
         <div class="container">
             <!-- row -->
             <div class="row">
-                
+
                 <!-- LOGO -->
                 <div class="col-md-3">
                     <div class="header-logo">

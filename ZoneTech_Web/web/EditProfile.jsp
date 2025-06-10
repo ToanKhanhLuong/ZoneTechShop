@@ -117,7 +117,7 @@
 
         <!-- Profile Card -->
         <div class="container rounded bg-white shadow" id="card">
-            <form action="editProfile" method="POST" enctype="multipart/form-data">
+            <form action="editProfile?service=editProfile" method="POST" enctype="multipart/form-data">
                 <div class="row no-gutters d-flex" style="min-height: 400px;">
                     <!-- Avatar -->
                     <div class="col-md-4 profile-left">

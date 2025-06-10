@@ -83,6 +83,7 @@ public class requestPassword extends HttpServlet {
             request.getRequestDispatcher("requestPassword.jsp").forward(request, response);
             return;
         }
+        //Gọi service reset và generate 1 token
         resetService service = new resetService();
         String token = service.generateToken();
         
@@ -94,11 +95,15 @@ public class requestPassword extends HttpServlet {
         //send link to this email
         DAOTokenForget daoToken = new DAOTokenForget();
         boolean isInsert = daoToken.insertTokenForget(newTokenForget);
+        
+        //Nếu không insert đc token vào db thì báo lỗi
         if(!isInsert) {
             request.setAttribute("mess", "have error in server");
             request.getRequestDispatcher("requestPassword.jsp").forward(request, response);
             return;
         }
+        
+        //Gửi được
         boolean isSend = service.sendEmail(email, linkReset, user.getUserName());
         if(!isSend) {
             request.setAttribute("mess", "can not send request");

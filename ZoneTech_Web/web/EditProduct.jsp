@@ -78,7 +78,7 @@
                         </c:if>
                         
                         <form action="edit-product" method="POST" enctype="multipart/form-data">
-                            <input type="hidden" name="productId" value="${product.productId}">
+                            <input type="hidden" name="productId" value="${product.product_id}">
                             
                             <!-- Basic Product Information -->
                             <div class="row mb-3">
@@ -103,7 +103,7 @@
                                 <div class="col-md-6">
                                     <label for="warranty" class="form-label required">Warranty Period (months)</label>
                                     <input type="number" class="form-control" id="warranty" name="warrantyPeriod" 
-                                           value="${product.warrantyPeriod}" min="0" required>
+                                           value="${product.warranty_period}" min="0" required>
                                 </div>
                             </div>
 
@@ -114,7 +114,7 @@
                                         <option value="">Select Category</option>
                                         <c:forEach items="${categories}" var="c">
                                             <option value="${c.category_id}" 
-                                                    ${c.category_id == product.categoryId ? 'selected' : ''}>
+                                                    ${c.category_id == product.category_id ? 'selected' : ''}>
                                                 ${c.name}
                                             </option>
                                         </c:forEach>
@@ -125,8 +125,8 @@
                                     <select class="form-select" id="brand" name="brandId" required>
                                         <option value="">Select Brand</option>
                                         <c:forEach items="${brands}" var="b">
-                                            <option value="${b.brandId}" 
-                                                    ${b.brandId == product.brandId ? 'selected' : ''}>
+                                            <option value="${b.brand_id}" 
+                                                    ${b.brand_id == product.brand_id ? 'selected' : ''}>
                                                 ${b.name}
                                             </option>
                                         </c:forEach>
@@ -138,7 +138,7 @@
                                         <option value="">Select Supplier</option>
                                         <c:forEach items="${suppliers}" var="s">
                                             <option value="${s.supplierID}" 
-                                                    ${s.supplierID == product.supplierId ? 'selected' : ''}>
+                                                    ${s.supplierID == product.supplierID ? 'selected' : ''}>
                                                 ${s.supplierName}
                                             </option>
                                         </c:forEach>
@@ -149,7 +149,7 @@
                             <div class="mb-3">
                                 <label for="manufactureDate" class="form-label required">Manufacture Date</label>
                                 <input type="date" class="form-control" id="manufactureDate" 
-                                       name="manufactureDate" value="${product.manufactureDate}" required>
+                                       name="manufactureDate" value="${product.manufacture_date}" required>
                             </div>
 
                             <div class="mb-3">
@@ -171,8 +171,8 @@
                                     <div class="image-row">
                                         <div class="row">
                                             <div class="col-md-2">
-                                                <img src="${image.imageUrl}" alt="Product Image" class="current-image">
-                                                <input type="hidden" name="existingImageIds[]" value="${image.imageId}">
+                                                <img src="${image.image_url}" alt="Product Image" class="current-image">
+                                                <input type="hidden" name="existingImageIds[]" value="${image.image_id}">
                                             </div>
                                             <div class="col-md-4">
                                                 <label class="form-label">New Image (optional)</label>
@@ -183,7 +183,7 @@
                                                 <div class="form-check">
                                                     <input class="form-check-input main-image" type="radio" 
                                                            name="mainImage" value="${status.index}" 
-                                                           ${image.isMain ? 'checked' : ''}>
+                                                           ${image.is_main ? 'checked' : ''}>
                                                     <label class="form-check-label">Set as main image</label>
                                                 </div>
                                             </div>
