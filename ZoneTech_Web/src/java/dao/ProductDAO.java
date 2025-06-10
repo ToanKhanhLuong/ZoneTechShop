@@ -511,6 +511,55 @@ public class ProductDAO extends DBContext {
             }
         }
     }
+    
+    public List<Product> searchByName(String txtSearch) {
+        List<Product> productList = new ArrayList<>();
+        String query = "SELECT p.product_id, p.name, p.description, p.price, p.stock, "
+                + "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_url "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+                + "WHERE p.name LIKE ? OR p.description LIKE ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setString(1, "%" + txtSearch + "%");
+            ps.setString(2, "%" + txtSearch + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
+                    Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
+
+                    Product product = new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("name"),
+                            rs.getString("description"),
+                            rs.getDouble("price"),
+                            rs.getInt("stock"),
+                            category.getCategory_id(),
+                            brand.getBrand_id(),
+                            rs.getInt("supplier_id"),
+                            rs.getDate("manufacture_date"),
+                            rs.getInt("warranty_period"),
+                            rs.getString("origin"),
+                            category,
+                            brand,
+                            mainImage
+                    );
+                    productList.add(product);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in searchByName: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return productList;
+    }
+
 
     // Test method
     public static void main(String[] args) {

@@ -113,13 +113,14 @@
                 <!-- SEARCH BAR -->
                 <div class="col-md-6">
                     <div class="header-search">
-                        <form>
-                            <input class="input" placeholder="Search here">
-                            <button class="search-btn">Tìm kiếm</button>
+                        <form action="search" method="post" >
+                            <input name="txt" type="text" class="input" placeholder="Search here">
+                            <button type="submit" class="search-btn">Tìm kiếm</button>
                         </form>
                     </div>
                 </div>
                 <!-- /SEARCH BAR -->
+
 
                 <!-- ACCOUNT -->
                 <div class="col-md-3 clearfix">
