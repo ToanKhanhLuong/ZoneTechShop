@@ -78,10 +78,6 @@
 
         <!-- Rest of your content -->
 
-        <!-- /NAVIGATION -->
-        <jsp:include page="HomePage/Navigation.jsp"/>
-        <!-- /NAVIGATION -->
-
         <!-- SECTION -->
         <jsp:include page="HomePage/Section.jsp"/>
         <!-- /SECTION -->

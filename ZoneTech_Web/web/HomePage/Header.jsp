@@ -100,17 +100,17 @@
             <!-- row -->
             <div class="row">
 
-                <!-- LOGO -->
-                <div class="col-md-3">
-                    <div class="header-logo">
-                        <a href="#" class="logo">
-                            <img src="/img/logo.png" alt="">
+                <!-- LOGO (mới, bên trái cạnh search) -->
+                <div class="col-md-2">
+                    <div class="header-logo" style="display: flex; align-items: center;">
+                        <a href="HomePage.jsp" class="logo">
+                            <img src="img/z6638697822633_7f3b2db3239572582b68859d818b283f.jpg" alt="ZoneTech Logo" style="height:60px; width:auto; padding-top: 10px">
                         </a>
                     </div>
                 </div>
                 <!-- /LOGO -->
 
-                <!-- SEARCH BAR -->
+                <!-- SEARCH BAR (dịch sang trái, sát logo) -->
                 <div class="col-md-6">
                     <div class="header-search">
                         <form action="search" method="post" >
@@ -121,9 +121,8 @@
                 </div>
                 <!-- /SEARCH BAR -->
 
-
-                <!-- ACCOUNT -->
-                <div class="col-md-3 clearfix">
+                <!-- ACCOUNT (các nút sang phải) -->
+                <div class="col-md-4 clearfix">
                     <div class="header-ctn">
                         <!-- Wishlist -->
                         <div>
@@ -134,6 +133,24 @@
                             </a>
                         </div>
                         <!-- /Wishlist -->
+
+                        <!-- Build PC -->
+                        <div>
+                            <a href="#">
+                                <i class="fa fa-wrench"></i>
+                                <span>Xây dựng cấu hình</span>
+                            </a>
+                        </div>
+                        <!-- /Build PC -->
+
+                        <!-- Order Lookup -->
+                        <div>
+                            <a href="#">
+                                <i class="fa fa-search"></i>
+                                <span>Tra cứu đơn hàng</span>
+                            </a>
+                        </div>
+                        <!-- /Order Lookup -->
 
                         <!-- Cart -->
                         <div class="dropdown">
@@ -197,3 +214,37 @@
     <!-- /MAIN HEADER -->
 </header>
 <!-- /HEADER -->
+
+<style>
+.header-ctn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+.header-ctn > div {
+    margin: 0;
+}
+.header-ctn a {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    font-size: 14px;
+    color: #333;
+    text-decoration: none;
+    min-width: 120px;
+    justify-content: center;
+}
+.header-ctn a i {
+    font-size: 18px;
+    margin-right: 6px;
+}
+.header-ctn .qty {
+    background: #D10024;
+    color: #fff;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 12px;
+    margin-left: 4px;
+}
+</style>
