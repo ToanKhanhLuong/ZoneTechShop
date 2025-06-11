@@ -98,7 +98,7 @@ public class Authentication extends HttpServlet {
                         email,
                         username,
                         "", // avatar
-                        3
+                        1
                 );
 
                 System.out.println("Account object created: " + newAccount.getEmail());
