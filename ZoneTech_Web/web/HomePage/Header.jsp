@@ -30,7 +30,7 @@
             </ul>
             <ul class="header-links pull-right">
                 <!--                1. Quyền admin-->
-                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 1}">
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 5}">
                     <li class="nav-item">
                         <a class="nav-link" href="AdminConsole.jsp">Admin Console</a>
                     </li>
@@ -40,7 +40,7 @@
 
                 </c:if> 
                 <!--                    2.Quyền Manager-->
-                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 2}">
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 4}">
                     <li class="nav-item">
                         <a class="nav-link" href="manager-product">Manager Console</a>
                     </li>
@@ -51,14 +51,14 @@
                 </c:if> 
 
                 <!--                    Quyền Customer-->
-                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 3}">
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 1}">
                     <li class="nav-item">
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
                     </li>
 
                 </c:if> 
                 <!--                    Quyền Shipper-->
-                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 4}">
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 2}">
                     <li class="nav-item">
                         <a class="nav-link" href="ShipperConsole.jsp">Shipper Console</a>
                     </li>
@@ -68,7 +68,7 @@
 
                 </c:if> 
                 <!--                    Quyền Sale Console-->
-                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 5}">
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 3}">
                     <li class="nav-item">
                         <a class="nav-link" href="SaleManagement.jsp">Sale Console</a>
                     </li>
