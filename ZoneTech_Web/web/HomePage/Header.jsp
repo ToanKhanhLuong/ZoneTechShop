@@ -102,10 +102,18 @@
 
                 <!-- LOGO (mới, bên trái cạnh search) -->
                 <div class="col-md-2">
-                    <div class="header-logo" style="display: flex; align-items: center;">
+                    <div class="header-logo" style="display: flex; align-items: center; gap: 15px;">
                         <a href="HomePage.jsp" class="logo">
                             <img src="img/z6638697822633_7f3b2db3239572582b68859d818b283f.jpg" alt="ZoneTech Logo" style="height:60px; width:auto; padding-top: 10px">
                         </a>
+                        <!-- Filter -->
+                        <div>
+                            <a href="#" style="display: flex; align-items: center; color: #D10024; text-decoration: none;">
+                                <i class="fa fa-filter" style="color: #D10024;"></i>
+                                <span style="margin-left: 5px; color: #D10024;">Filter</span>
+                            </a>
+                        </div>
+                        <!-- /Filter -->
                     </div>
                 </div>
                 <!-- /LOGO -->
