@@ -568,7 +568,7 @@ public class ProductDAO extends DBContext {
         if (dao.connection != null && !dao.connection.isClosed()) {
             System.out.println("✅ Database connection successful!");
 
-            int testProductId = 1; // 👉 Bạn có thể thay đổi productId này theo dữ liệu có thật trong DB
+            int testProductId = 2; // 👉 Bạn có thể thay đổi productId này theo dữ liệu có thật trong DB
             Product product = dao.getProductWithImagesAndVariants(testProductId);
 
             if (product != null) {

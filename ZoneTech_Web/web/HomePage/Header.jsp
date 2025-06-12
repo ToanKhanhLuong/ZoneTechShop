@@ -17,12 +17,12 @@
                 <li><a href="ContactUs.jsp"><i class="fa fa-phone"></i> 0337152569</a></li>
                 <li><a href="ContactUs.jsp"><i class="fa fa-envelope-o"></i> zonetech@.com</a></li>
                 <li><a href="ContactUs.jsp"><i class="fa fa-map-marker"></i> FPT</a></li>
-                    <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 3}">
+                    <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 1}">
                     <li class="nav-item">
                         <a class="nav-link" href="FeedbackWeb.jsp">Feedback</a>
                     </li>
                 </c:if>
-                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 1}">
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 5}">
                     <li class="nav-item">
                         <a class="nav-link" href="FeedbackWebControl?service=viewFeedback">Feedback Console</a>
                     </li>
@@ -196,7 +196,7 @@
                                     <h5>SUBTOTAL: $2940.00</h5>
                                 </div>
                                 <div class="cart-btns">
-                                    <a href="#">View Cart</a>
+                                    <a href="Cart.jsp">View Cart</a>
                                     <a href="#">Checkout  <i class="fa fa-arrow-circle-right"></i></a>
                                 </div>
                             </div>

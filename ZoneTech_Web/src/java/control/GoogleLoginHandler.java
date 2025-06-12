@@ -46,7 +46,7 @@ public class GoogleLoginHandler extends HttpServlet {
                 googleUser.getEmail(),          // email
                 googleUser.getName(),           // name
                 googleUser.getAvatar(),         // avatar
-                3                               // role_id = 3 (Customer)
+                1                               // role_id = 1 (Customer)
             );
 
             dao.registerAccount(acc); // Lưu vào DB

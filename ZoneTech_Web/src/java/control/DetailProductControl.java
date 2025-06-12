@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import dao.ProductDAO;
 import entity.Product;
+import java.util.List;
 
 /**
  *
@@ -41,7 +42,17 @@ public class DetailProductControl extends HttpServlet {
                 Product product = productDAO.getProductById(id);
                 
                 if (product != null) {
+                    // Get related products from the same category
+                    List<Product> relatedProducts = productDAO.getProductsByCategoryId(product.getCategory_id());
+                    // Remove current product from the list
+                    relatedProducts.removeIf(p -> p.getProduct_id() == product.getProduct_id());
+                    // Limit to 4 products
+                    if (relatedProducts.size() > 4) {
+                        relatedProducts = relatedProducts.subList(0, 4);
+                    }
+                    
                     request.setAttribute("product", product);
+                    request.setAttribute("relatedProducts", relatedProducts);
                     request.getRequestDispatcher("DetailProduct.jsp").forward(request, response);
                 } else {
                     response.sendRedirect("HomePage.jsp");
