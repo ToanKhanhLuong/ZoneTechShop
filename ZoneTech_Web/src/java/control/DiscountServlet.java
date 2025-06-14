@@ -46,7 +46,7 @@ public class DiscountServlet extends HttpServlet {
         } catch (Exception e) {
             System.out.println("Error in doGet: " + e.getMessage());
             e.printStackTrace();
-            request.setAttribute("error", "L?i: " + e.getMessage());
+            request.setAttribute("error", "Lỗi: " + e.getMessage());
             request.getRequestDispatcher("/SaleManagement.jsp").forward(request, response);
         }
     }
@@ -76,7 +76,7 @@ public class DiscountServlet extends HttpServlet {
         } catch (Exception e) {
             System.out.println("Error in doPost: " + e.getMessage());
             e.printStackTrace();
-            request.setAttribute("error", "L?i: " + e.getMessage());
+            request.setAttribute("error", "Lỗi: " + e.getMessage());
             request.getRequestDispatcher("/SaleManagement.jsp").forward(request, response);
         }
     }
@@ -98,11 +98,11 @@ public class DiscountServlet extends HttpServlet {
                 request.setAttribute("discount", discount);
                 request.getRequestDispatcher("/SaleManagement.jsp").forward(request, response);
             } else {
-                request.setAttribute("error", "Kh�ng t�m th?y discount v?i ID: " + id);
+                request.setAttribute("error", "Không tìm thấy discount với ID: " + id);
                 response.sendRedirect(request.getContextPath() + "/discount");
             }
         } catch (NumberFormatException e) {
-            request.setAttribute("error", "ID kh�ng h?p l?");
+            request.setAttribute("error", "ID không hợp lệ");
             response.sendRedirect(request.getContextPath() + "/discount");
         }
     }
@@ -113,7 +113,7 @@ public class DiscountServlet extends HttpServlet {
         try {
             request.setCharacterEncoding("UTF-8");
             
-            // Log c�c gi� tr? nh?n ???c t? form
+            // Log các giá trị nhận được từ form
             System.out.println("Start Date: " + request.getParameter("startDate"));
             System.out.println("End Date: " + request.getParameter("endDate"));
             System.out.println("Discount Type: " + request.getParameter("discountType"));
@@ -125,50 +125,50 @@ public class DiscountServlet extends HttpServlet {
             String startDateStr = request.getParameter("startDate");
             String endDateStr = request.getParameter("endDate");
             if (startDateStr == null || startDateStr.trim().isEmpty()) {
-                throw new IllegalArgumentException("Vui l�ng ch?n ng�y b?t ??u khuy?n m�i");
+                throw new IllegalArgumentException("Vui lòng chọn ngày bắt đầu khuyến mãi");
             }
             if (endDateStr == null || endDateStr.trim().isEmpty()) {
-                throw new IllegalArgumentException("Vui l�ng ch?n ng�y k?t th�c khuy?n m�i");
+                throw new IllegalArgumentException("Vui lòng chọn ngày kết thúc khuyến mãi");
             }
 
             Date startDate = Date.valueOf(startDateStr);
             Date endDate = Date.valueOf(endDateStr);
             
             if (endDate.before(startDate)) {
-                throw new IllegalArgumentException("Ng�y k?t th�c (" + endDateStr + ") ph?i sau ng�y b?t ??u (" + startDateStr + ")");
+                throw new IllegalArgumentException("Ngày kết thúc (" + endDateStr + ") phải sau ngày bắt đầu (" + startDateStr + ")");
             }
 
             String discountType = request.getParameter("discountType");
             if (discountType == null || discountType.trim().isEmpty()) {
-                throw new IllegalArgumentException("Vui l�ng ch?n lo?i khuy?n m�i (Ph?n tr?m ho?c S? ti?n c? ??nh)");
+                throw new IllegalArgumentException("Vui lòng chọn loại khuyến mãi (Phần trăm hoặc Số tiền cố định)");
             }
 
             String condition = request.getParameter("condition");
             if (condition == null || condition.trim().isEmpty()) {
-                throw new IllegalArgumentException("Vui l�ng nh?p ?i?u ki?n �p d?ng khuy?n m�i");
+                throw new IllegalArgumentException("Vui lòng nhập điều kiện áp dụng khuyến mãi");
             }
 
             double amount;
             try {
                 amount = Double.parseDouble(request.getParameter("amount"));
                 if (amount <= 0) {
-                    throw new IllegalArgumentException("Gi� tr? khuy?n m�i ph?i l?n h?n 0");
+                    throw new IllegalArgumentException("Giá trị khuyến mãi phải lớn hơn 0");
                 }
                 if (discountType.equals("Percentage") && amount > 100) {
-                    throw new IllegalArgumentException("Gi� tr? ph?n tr?m khuy?n m�i kh�ng ???c v??t qu� 100%");
+                    throw new IllegalArgumentException("Giá trị phần trăm khuyến mãi không được vượt quá 100%");
                 }
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("Gi� tr? khuy?n m�i kh�ng h?p l?. Vui l�ng nh?p s?");
+                throw new IllegalArgumentException("Giá trị khuyến mãi không hợp lệ. Vui lòng nhập số?");
             }
 
             int promotionId;
             try {
                 promotionId = Integer.parseInt(request.getParameter("promotionId"));
                 if (promotionId <= 0) {
-                    throw new IllegalArgumentException("M� ch??ng tr�nh khuy?n m�i ph?i l� s? d??ng");
+                    throw new IllegalArgumentException("Mã chương trình khuyến mãi phải là số dương");
                 }
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("M� ch??ng tr�nh khuy?n m�i kh�ng h?p l?. Vui l�ng nh?p s?");
+                throw new IllegalArgumentException("Mã chương trình khuyến mãi không hợp lệ. Vui lòng nhập số?");
             }
 
             Discount discount = new Discount(0, startDate, endDate, discountType, condition, amount, promotionId);
@@ -177,7 +177,7 @@ public class DiscountServlet extends HttpServlet {
             if (discountDAO.addDiscount(discount)) {
                 System.out.println("Successfully added discount");
                 request.getSession().setAttribute("success_message", 
-                    String.format("Th�m m?i khuy?n m�i th�nh c�ng! (Lo?i: %s, Gi� tr?: %s%s)", 
+                    String.format("Thêm mới khuyến mãi thành công! (Loại: %s, Giá trị: %s%s)", 
                         discountType, 
                         amount,
                         discountType.equals("Percentage") ? "%" : "?")
@@ -186,12 +186,12 @@ public class DiscountServlet extends HttpServlet {
             } else {
                 System.out.println("Failed to add discount");
                 String errorMsg = String.format(
-                    "Kh�ng th? th�m m?i khuy?n m�i. Chi ti?t:<br>" +
-                    "- Lo?i khuy?n m�i: %s<br>" +
-                    "- Gi� tr?: %s%s<br>" +
-                    "- Th?i gian: %s ??n %s<br>" +
-                    "- M� ch??ng tr�nh: %d<br>" +
-                    "Vui l�ng ki?m tra l?i th�ng tin ho?c li�n h? admin.",
+                    "Không thể thêm mới khuyến mãi. Chi tiết:<br>" +
+                    "- Loại khuyến mãi: %s<br>" +
+                    "- Giá trị: %s%s<br>" +
+                    "- Thời gian: %s đến %s<br>" +
+                    "- Mã chương trình: %d<br>" +
+                    "Vui lòng kiểm tra lại thông tin hoặc liên hệ admin.",
                     discountType, amount, discountType.equals("Percentage") ? "%" : "?",
                     startDateStr, endDateStr, promotionId
                 );
@@ -201,15 +201,15 @@ public class DiscountServlet extends HttpServlet {
             }
         } catch (IllegalArgumentException e) {
             System.out.println("Validation error: " + e.getMessage());
-            request.setAttribute("error", "L?i nh?p li?u: " + e.getMessage());
+            request.setAttribute("error", "Lỗi nhập liệu: " + e.getMessage());
             request.setAttribute("discounts", discountDAO.getAllDiscounts());
             request.getRequestDispatcher("/SaleManagement.jsp").forward(request, response);
         } catch (Exception e) {
             System.out.println("Error in addDiscount: " + e.getMessage());
             e.printStackTrace();
             String errorMsg = String.format(
-                "L?i h? th?ng: %s<br>" +
-                "Vui l�ng th? l?i sau ho?c li�n h? admin n?u l?i v?n ti?p t?c.",
+                "Lỗi hệ thống: %s<br>" +
+                "Vui lòng thử lại sau hoặc liên hệ admin nếu lỗi vẫn tiếp tục.",
                 e.getMessage()
             );
             request.setAttribute("error", errorMsg);
@@ -229,7 +229,7 @@ public class DiscountServlet extends HttpServlet {
             Date endDate = Date.valueOf(request.getParameter("endDate"));
             
             if (endDate.before(startDate)) {
-                throw new IllegalArgumentException("Ng�y k?t th�c ph?i sau ng�y b?t ??u");
+                throw new IllegalArgumentException("Ngày kết thúc phải sau ngày bắt đầu");
             }
 
             String discountType = request.getParameter("discountType");
@@ -237,7 +237,7 @@ public class DiscountServlet extends HttpServlet {
             double amount = Double.parseDouble(request.getParameter("amount"));
             
             if (amount <= 0) {
-                throw new IllegalArgumentException("Gi� tr? khuy?n m�i ph?i l?n h?n 0");
+                throw new IllegalArgumentException("Giá trị khuyến mãi phải lớn hơn 0");
             }
 
             int promotionId = Integer.parseInt(request.getParameter("promotionId"));
@@ -249,20 +249,22 @@ public class DiscountServlet extends HttpServlet {
                 System.out.println("Successfully updated discount");
                 response.sendRedirect(request.getContextPath() + "/discount");
             } else {
-                System.out.println("Failed to update discount");
-                request.setAttribute("error", "Kh�ng th? c?p nh?t discount");
-                request.setAttribute("discounts", discountDAO.getAllDiscounts());
+                request.setAttribute("error", "Không thể cập nhật discount");
+                request.setAttribute("discount", discount);
                 request.getRequestDispatcher("/SaleManagement.jsp").forward(request, response);
             }
+        } catch (NumberFormatException e) {
+            request.setAttribute("error", "ID không hợp lệ.");
+            request.setAttribute("discounts", discountDAO.getAllDiscounts());
+            request.getRequestDispatcher("/SaleManagement.jsp").forward(request, response);
         } catch (IllegalArgumentException e) {
-            System.out.println("Validation error: " + e.getMessage());
-            request.setAttribute("error", "L?i: " + e.getMessage());
+            request.setAttribute("error", "Lỗi cập nhật: " + e.getMessage());
             request.setAttribute("discounts", discountDAO.getAllDiscounts());
             request.getRequestDispatcher("/SaleManagement.jsp").forward(request, response);
         } catch (Exception e) {
             System.out.println("Error in updateDiscount: " + e.getMessage());
             e.printStackTrace();
-            request.setAttribute("error", "L?i h? th?ng: " + e.getMessage());
+            request.setAttribute("error", "Lỗi hệ thống khi cập nhật: " + e.getMessage());
             request.setAttribute("discounts", discountDAO.getAllDiscounts());
             request.getRequestDispatcher("/SaleManagement.jsp").forward(request, response);
         }
@@ -273,21 +275,21 @@ public class DiscountServlet extends HttpServlet {
         System.out.println("Processing delete discount request");
         try {
             int id = Integer.parseInt(request.getParameter("id"));
-            System.out.println("Deleting discount ID: " + id);
-            
             if (discountDAO.deleteDiscount(id)) {
-                System.out.println("Successfully deleted discount");
+                System.out.println("Successfully deleted discount ID: " + id);
                 response.sendRedirect(request.getContextPath() + "/discount");
             } else {
-                System.out.println("Failed to delete discount");
-                request.setAttribute("error", "Kh�ng th? x�a discount");
+                request.setAttribute("error", "Không thể xóa discount");
                 request.setAttribute("discounts", discountDAO.getAllDiscounts());
                 request.getRequestDispatcher("/SaleManagement.jsp").forward(request, response);
             }
+        } catch (NumberFormatException e) {
+            request.setAttribute("error", "ID không hợp lệ.");
+            response.sendRedirect(request.getContextPath() + "/discount");
         } catch (Exception e) {
             System.out.println("Error in deleteDiscount: " + e.getMessage());
             e.printStackTrace();
-            request.setAttribute("error", "L?i: " + e.getMessage());
+            request.setAttribute("error", "Lỗi hệ thống khi xóa: " + e.getMessage());
             request.setAttribute("discounts", discountDAO.getAllDiscounts());
             request.getRequestDispatcher("/SaleManagement.jsp").forward(request, response);
         }

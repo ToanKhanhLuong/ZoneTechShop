@@ -76,6 +76,14 @@
         <jsp:include page="HomePage/Header.jsp"/>
         <!-- /HEADER -->
 
+        <!-- Cart Notification -->
+        <div id="cart-notification" style="display: none; position: fixed; top: 20px; right: 20px; background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; z-index: 1000; overflow: hidden;">
+            <span id="notification-message"></span>
+            <div id="notification-progress-bar" style="height: 4px; background-color: rgba(255,255,255,0.5); width: 100%; position: absolute; bottom: 0; left: 0;"></div>
+
+        </div>
+        <!-- /Cart Notification -->
+
         <!-- Rest of your content -->
 
         <!-- SECTION -->
@@ -89,15 +97,15 @@
         <!-- /HOT DEAL SECTION -->
 
 
-<!--        PC gaming-->
+        <!--        PC gaming-->
         <jsp:include page="HomePage/PcGaming.jsp"/>
-        
-<!--        PC Văn Phòng-->
-       <jsp:include page="HomePage/PcVanPhong.jsp"/>
 
-<!--        Laptop Gaming-->
-       <jsp:include page="HomePage/LaptopGaming.jsp"/>
-       
+        <!--        PC Văn Phòng-->
+        <jsp:include page="HomePage/PcVanPhong.jsp"/>
+
+        <!--        Laptop Gaming-->
+        <jsp:include page="HomePage/LaptopGaming.jsp"/>
+
         <!-- Section Gaming Gear -->
         <jsp:include page="HomePage/GamingGear.jsp"/>
         <!-- /SECTION -->
@@ -108,7 +116,7 @@
 
         <!-- FOOTER -->
         <jsp:include page="HomePage/Footer.jsp"/>
-       <!-- /FOOTER -->
+        <!-- /FOOTER -->
 
         <!-- jQuery Plugins -->
         <script src="js/jquery.min.js"></script>
@@ -117,6 +125,74 @@
         <script src="js/nouislider.min.js"></script>
         <script src="js/jquery.zoom.min.js"></script>
         <script src="js/main.js"></script>
+
+        <script>
+            //JS lắng nghe click từ Add to Cart
+            $(document).ready(function () {
+                $('.add-to-cart-btn').on('click', function (e) {
+                    e.preventDefault();
+                    var productId = $(this).data('product-id');
+                    var quantity = 1; // Default quantity
+
+                    //Gửi AJAX đến serlvet CartControl
+                    $.ajax({
+                        url: 'CartControl',
+                        type: 'POST',
+                        data: {
+                            action: 'add',
+                            productId: productId,
+                            quantity: quantity
+                        },
+                        dataType: 'json',
+                        //JS xử lý kết quả
+                        success: function (response) {
+                            console.log("Parsed response: ", response); // kiểm tra
+                            if (response.status === "success") {
+                                showNotification(response.message, 'success', 3000);
+                            } else {
+                                showNotification(response.message || 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.', 'error', 3000);
+                            }
+                        },
+
+                        error: function (xhr, status, error) {
+                            console.error("Error adding product to cart: ", error);
+                            if (xhr.status === 401 || xhr.status === 403) {
+                                var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.';
+                                showNotification(errorMessage, 'error', 3000);
+                                setTimeout(function () {
+                                    window.location.href = "Login.jsp"; // Redirect to login page after 5 seconds
+                                }, 3000);
+                            } else {
+                                showNotification('Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.', 'error', 3000);
+                            }
+                        }
+                    });
+                });
+
+                function showNotification(message, type, duration = 3000) {
+                    var notification = $('#cart-notification');
+                    var notificationMessage = $('#notification-message');
+                    var progressBar = $('#notification-progress-bar');
+
+                    notificationMessage.text(message);
+                    notification.css('background-color', type === 'success' ? '#4CAF50' : '#f44336');
+
+                    // Reset and animate progress bar
+                    progressBar.stop(true, true).css('width', '100%'); // Stop any previous animation and reset width
+                    notification.fadeIn();
+
+                    // Animate the progress bar fading out
+                    progressBar.animate({
+                        width: '0%'
+                    }, duration, 'linear');
+
+                    // Set timeout for fading out the notification itself
+                    setTimeout(function () {
+                        notification.fadeOut();
+                    }, duration);
+                }
+            });
+        </script>
 
     </body>
 </html>
