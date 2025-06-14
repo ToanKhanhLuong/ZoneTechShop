@@ -1,0 +1,23 @@
+/* admin-console.css */
+/* Bạn có thể thêm màu nền, footer, padding tùy thích */
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #f4f6f9;
+}
+
+.content-wrapper {
+  min-height: calc(100vh - 114px); /* header + footer cao ~114px */
+  padding: 20px;
+}
+
+.footer {
+  background: #ffffff;
+  padding: 10px;
+  text-align: center;
+  border-top: 1px solid #dee2e6;
+}
+
+.navbar-white {
+  background-color: #ffffff;
+}

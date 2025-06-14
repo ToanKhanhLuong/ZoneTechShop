@@ -104,7 +104,16 @@ public class AccountManagement extends HttpServlet {
                 request.setAttribute("mess", "Failed to update profile!");
                 request.getRequestDispatcher("EditProfile.jsp").forward(request, response);
             }
-        } 
+        } else if ("access".equals(service)) {
+            
+            request.getRequestDispatcher("/AdminConsole/access.jsp").forward(request, response);
+        } else if ("products".equals(service)) {
+            
+            request.getRequestDispatcher("/AdminConsole/products.jsp").forward(request, response);
+        } else if ("orders".equals(service)) {
+            
+            request.getRequestDispatcher("/AdminConsole/orders.jsp").forward(request, response);
+        }
 
     }
 
