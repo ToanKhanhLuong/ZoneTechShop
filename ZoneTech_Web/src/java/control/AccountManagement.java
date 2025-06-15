@@ -1,5 +1,6 @@
 package control;
 
+import dao.DAOUser;
 import dao.LoginDAO;
 import entity.account;
 import jakarta.servlet.ServletException;
@@ -15,6 +16,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import org.mindrot.jbcrypt.BCrypt;
 
 @WebServlet(name = "EditProfileControl", urlPatterns = {"/editProfile"})
@@ -105,14 +108,63 @@ public class AccountManagement extends HttpServlet {
                 request.getRequestDispatcher("EditProfile.jsp").forward(request, response);
             }
         } else if ("access".equals(service)) {
-            
-            request.getRequestDispatcher("/AdminConsole/access.jsp").forward(request, response);
+            //List all User 
+            List<account> listUser = new ArrayList<>();
+            DAOUser dao = new DAOUser();
+            listUser = dao.getAllUser();
+            request.setAttribute("listUser", listUser);
+             request.getRequestDispatcher("/AdminConsole/access.jsp").forward(request, response);
         } else if ("products".equals(service)) {
             
             request.getRequestDispatcher("/AdminConsole/products.jsp").forward(request, response);
         } else if ("orders".equals(service)) {
             
             request.getRequestDispatcher("/AdminConsole/orders.jsp").forward(request, response);
+        } else if ("updateUserRole".equals(service)) {
+            String userIdStr = request.getParameter("user_id");
+            String roleIdStr = request.getParameter("role_id");
+            System.out.println("user_id: " + userIdStr);
+            System.out.println("role_id: " + roleIdStr);
+            if (userIdStr != null && !userIdStr.isEmpty() && roleIdStr != null && !roleIdStr.isEmpty()) {
+                try {
+                    int userId = Integer.parseInt(userIdStr);
+                    int roleId = Integer.parseInt(roleIdStr);
+                    DAOUser daoUser = new DAOUser();
+                    boolean success = daoUser.updateUserRole(userId, roleId);
+                    if (success) {
+                        request.setAttribute("message", "User role updated successfully!");
+                    } else {
+                        request.setAttribute("error", "Failed to update user role.");
+                    }
+                } catch (NumberFormatException e) {
+                    request.setAttribute("error", "Invalid User ID or Role ID format.");
+                    System.out.println("NumberFormatException in updateUserRole: " + e.getMessage());
+                }
+            } else {
+                request.setAttribute("error", "User ID or Role ID cannot be empty.");
+            }
+            request.getRequestDispatcher("editProfile?service=access").forward(request, response);
+        } else if ("deleteUser".equals(service)) {
+            String userIdStr = request.getParameter("user_id");
+
+            if (userIdStr != null && !userIdStr.isEmpty()) {
+                try {
+                    int userId = Integer.parseInt(userIdStr);
+                    DAOUser daoUser = new DAOUser();
+                    boolean success = daoUser.deleteUser(userId);
+                    if (success) {
+                        request.setAttribute("message", "User deleted successfully!");
+                    } else {
+                        request.setAttribute("error", "Failed to delete user.");
+                    }
+                } catch (NumberFormatException e) {
+                    request.setAttribute("error", "Invalid User ID format.");
+                    System.out.println("NumberFormatException in deleteUser: " + e.getMessage());
+                }
+            } else {
+                request.setAttribute("error", "User ID cannot be empty.");
+            }
+            request.getRequestDispatcher("editProfile?service=access").forward(request, response);
         }
 
     }

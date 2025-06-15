@@ -6,9 +6,12 @@ package dao;
 
 import dal.DBContext;
 import entity.User;
+import entity.account;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -66,4 +69,70 @@ public class DAOUser extends DBContext {
             System.out.println(e);
         }
     }
+    // Method to get All User
+    public List<account> getAllUser() {
+        List<account> allUser = new ArrayList<>();
+        // SQL query to join Product, Category, Brand, and ProductImage (main image)
+        String query = "select [user_id], phone, address, email, name, profileUser, role_ID from Users";
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    
+                    account acc = new account(rs.getInt("user_id"), 
+                            rs.getString("phone"), 
+                            null, 
+                            rs.getString("address"), 
+                            rs.getString("email"), 
+                            rs.getString("name"), 
+                            rs.getString("profileUser"), 
+                            rs.getInt("role_ID"));
+                    allUser.add(acc);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in get All Users: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return allUser;
+    }
+    
+    public boolean updateUserRole(int userId, int roleId) {
+        String sql = "UPDATE [Users] SET role_ID = ? WHERE user_id = ?";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ps.setInt(1, roleId);
+            ps.setInt(2, userId);
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            System.out.println("Error updating user role: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean deleteUser(int userId) {
+        String sql = "DELETE FROM [Users] WHERE user_id = ?";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ps.setInt(1, userId);
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            System.out.println("Error deleting user: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        List<account> acc = new ArrayList<>();
+        DAOUser dao = new DAOUser();
+        acc = dao.getAllUser();
+        for (account ob : acc) {
+            System.out.println("List: " + ob.toString());
+        }
+    }
+    
 }

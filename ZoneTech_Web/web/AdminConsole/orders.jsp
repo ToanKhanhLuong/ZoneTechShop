@@ -38,16 +38,16 @@
                     <nav class="mt-2">
                         <ul class="nav nav-pills nav-sidebar flex-column">
                             <li class="nav-item">
-                                <a href="AdminConsole.jsp" class="nav-link active"><i class="nav-icon fas fa-tachometer-alt"></i><p>Dashboard</p></a>
+                                <a href="AdminConsole.jsp" class="nav-link"><i class="nav-icon fas fa-tachometer-alt"></i><p>Dashboard</p></a>
                             </li>
                             <li class="nav-item">
-                                <a href="editProfile?service=access" class="nav-link"><i class="nav-icon fas fa-user-shield"></i><p>Phân Quyền</p></a>
+                                <a href="editProfile?service=access" class="nav-link "><i class="nav-icon fas fa-user-shield"></i><p>Phân Quyền</p></a>
                             </li>
                             <li class="nav-item">
                                 <a href="editProfile?service=products" class="nav-link"><i class="nav-icon fas fa-box"></i><p>Products</p></a>
                             </li>
                             <li class="nav-item">
-                                <a href="editProfile?service=orders" class="nav-link"><i class="nav-icon fas fa-shopping-cart"></i><p>Orders</p></a>
+                                <a href="editProfile?service=orders" class="nav-link active"><i class="nav-icon fas fa-shopping-cart"></i><p>Orders</p></a>
                             </li>
                         </ul>
                     </nav>
