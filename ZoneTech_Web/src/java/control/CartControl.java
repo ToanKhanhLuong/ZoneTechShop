@@ -1,0 +1,263 @@
+package control;
+
+import dao.CartDAO;
+import dao.ProductDAO;
+import entity.Cart;
+import entity.CartItem;
+import entity.account;
+import java.io.IOException;
+import java.util.List;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+@WebServlet(name="CartControl", urlPatterns={"/CartControl"})
+public class CartControl extends HttpServlet {
+
+    protected void processRequest(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        response.setContentType("text/html;charset=UTF-8");
+        
+        try {
+            // Get user from session
+            HttpSession session = request.getSession();
+            System.out.println("Debug - Session ID: " + session.getId());
+            
+            account user = (account) session.getAttribute("acc");
+            System.out.println("Debug - User from session: " + (user != null ? user.getUser_id() : "null"));
+            
+            // Handle unauthenticated user
+            if (user == null) {
+                System.out.println("Debug - User is null, sending unauthorized response");
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
+                response.setCharacterEncoding("UTF-8");
+                response.getWriter().write("{\"status\": \"error\", \"message\": \"Please log in to add products to cart.\"}");
+                return;
+            }
+            
+            CartDAO cartDAO = new CartDAO();
+            ProductDAO productDAO = new ProductDAO();
+            
+            String action = request.getParameter("action");
+            System.out.println("Debug - Action: " + (action != null ? action : "null"));
+            
+            if (action == null) {
+                action = "view";
+            }
+            
+            switch (action) {
+                //Xử lý action view Cart trước
+                case "view":
+                    try {
+                        System.out.println("Debug - Getting cart for user ID: " + user.getUser_id());
+                        Cart cart = cartDAO.getCartByUserId(user.getUser_id());
+                        System.out.println("Debug - Cart retrieved: " + (cart != null ? cart.getCart_id() : "null"));
+                        
+                        //Tạo cart nếu trong DB chưa có Cart
+                        if (cart == null) {
+                            System.out.println("Debug - No cart found, creating new cart");
+                            int cartId = cartDAO.createCart(user.getUser_id());
+                            System.out.println("Debug - New cart created with ID: " + cartId);
+                            
+                            //Failure of creating a cart
+                            if (cartId == -1) {
+                                System.out.println("Debug - Failed to create new cart");
+                                request.setAttribute("error", "Could not create new cart.");
+                                request.getRequestDispatcher("Cart.jsp").forward(request, response);
+                                return;
+                            }
+                            
+                            //Gắn Cart với user_id
+                            cart = new Cart();
+                            cart.setCart_id(cartId);
+                            cart.setUser_id(user.getUser_id());
+                        }
+                        
+                        //Get sản phẩm trong Cart và Debug
+                        System.out.println("Debug - Getting cart items for cart ID: " + cart.getCart_id());
+                        List<CartItem> cartItems = cartDAO.getCartItemsByCartId(cart.getCart_id());
+                        System.out.println("Debug - Cart items retrieved: " + (cartItems != null ? cartItems.size() : "null"));
+                        
+                        if (cartItems != null) {
+                            for (CartItem item : cartItems) {
+                                System.out.println("Debug - Item details:");
+                                System.out.println("  - Cart Item ID: " + item.getCart_item_id());
+                                System.out.println("  - Product ID: " + item.getProduct_id());
+                                System.out.println("  - Product Name: " + (item.getProduct() != null ? item.getProduct().getName() : "null"));
+                                System.out.println("  - Quantity: " + item.getQuantity());
+                                System.out.println("  - Price: " + (item.getProductVariant() != null ? 
+                                                              item.getProductVariant().getPrice() : 
+                                                              (item.getProduct() != null ? item.getProduct().getPrice() : "null")));
+                                System.out.println("  - Main Image: " + (item.getProduct() != null && item.getProduct().getMainImage() != null ? 
+                                                                   item.getProduct().getMainImage().getImage_url() : "null"));
+                            }
+                        }
+                        
+                        //Đẩy cart & total các sp về Cart.jsp
+                        request.setAttribute("cartItems", cartItems);
+                        double total = calculateCartTotal(cartItems);
+                        request.setAttribute("cartTotal", total);
+                        System.out.println("Debug - Cart total: " + total);
+                        
+                        // Debug session attributes
+                        System.out.println("Debug - Session attributes before forwarding:");
+                        java.util.Enumeration<String> attributeNames = session.getAttributeNames();
+                        while (attributeNames.hasMoreElements()) {
+                            String name = attributeNames.nextElement();
+                            System.out.println("  - " + name + ": " + session.getAttribute(name));
+                        }
+                        
+                        System.out.println("Debug - Forwarding to Cart.jsp");
+                        request.getRequestDispatcher("Cart.jsp").forward(request, response);
+                    } catch (Exception e) {
+                        System.out.println("Debug - Error in view case: " + e.getMessage());
+                        e.printStackTrace();
+                        request.setAttribute("error", "An error occurred: " + e.getMessage());
+                        request.getRequestDispatcher("Cart.jsp").forward(request, response);
+                    }
+                    break;
+                    //Action add sản phẩm vào Cart
+                case "add":
+                    try {
+                        // Đọc dữ liệu từ request.
+                        int productId = Integer.parseInt(request.getParameter("productId")); // Changed parameter name to match AJAX
+                        int quantity = Integer.parseInt(request.getParameter("quantity"));
+                        int variantId = 0; // Default to 0 for products added from HomePage.jsp if no variant is explicitly selected
+
+                        System.out.println("Debug - User ID: " + user.getUser_id());
+                        System.out.println("Debug - Product ID: " + productId);
+                        System.out.println("Debug - Quantity: " + quantity);
+
+                        // Get or create cart for the user
+                        Cart userCart = cartDAO.getCartByUserId(user.getUser_id());
+                        System.out.println("Debug - Existing Cart: " + (userCart != null ? userCart.getCart_id() : "null"));
+
+                        if (userCart == null) {
+                            // Create new cart if user doesn't have one
+                            int cartId = cartDAO.createCart(user.getUser_id());
+                            System.out.println("Debug - New Cart ID: " + cartId);
+                            
+                            if (cartId == -1) {
+                                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                                response.getWriter().write("{\"status\": \"error\", \"message\": \"Could not create new cart.\"}");
+                                return;
+                            }
+                            userCart = new Cart();
+                            userCart.setCart_id(cartId);
+                            userCart.setUser_id(user.getUser_id());
+                        }
+
+                        // Check if product already exists in cart
+                        List<CartItem> existingItems = cartDAO.getCartItemsByCartId(userCart.getCart_id());
+                        boolean productExists = false;
+                        int existingItemId = -1;
+
+                        for (CartItem item : existingItems) {
+                            if (item.getProduct_id() == productId && item.getVariant_id() == variantId) {
+                                productExists = true;
+                                existingItemId = item.getCart_item_id();
+                                break;
+                            }
+                        }
+
+                        boolean success;
+                        if (productExists) {
+                            // If product exists, update its quantity by adding the new quantity
+                            int currentQuantity = 0;
+                            for (CartItem item : existingItems) {
+                                if (item.getCart_item_id() == existingItemId) {
+                                    currentQuantity = item.getQuantity();
+                                    break;
+                                }
+                            }
+                            success = cartDAO.updateCartItemQuantity(existingItemId, currentQuantity + quantity);
+                            System.out.println("Debug - Current quantity: " + currentQuantity + ", Adding: " + quantity + ", New total: " + (currentQuantity + quantity));
+                        } else {
+                            // If product doesn't exist, add it as new item
+                            success = cartDAO.addOrUpdateCartItem(userCart.getCart_id(), productId, variantId, quantity);
+                        }
+                        
+                        System.out.println("Debug - Add to Cart Success: " + success);
+                        
+                        // Servlet phản hồi AJAX dạng JSON
+                        response.setContentType("application/json");
+                        response.setCharacterEncoding("UTF-8");
+                        if (success) {
+                            String successMessage = "{\"status\": \"success\", \"message\": \"Product successfully added to cart!\"}";
+                            System.out.println("Debug - Sending success response: " + successMessage);
+                            response.getWriter().write(successMessage);
+                           return;
+                        } else {
+                            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                            String errorMessage = "{\"status\": \"error\", \"message\": \"Error adding product to cart.\"}";
+                            System.out.println("Debug - Sending error response: " + errorMessage);
+                            response.getWriter().write(errorMessage);
+                            return;
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Debug - Error in add to cart: " + e.getMessage());
+                        e.printStackTrace();
+                        response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                        response.getWriter().write("{\"status\": \"error\", \"message\": \"An error occurred: " + e.getMessage() + "\"}");
+                    }
+                    break;
+                    //update sản phẩm trong Cart
+                case "update":
+                    int updateItemId = Integer.parseInt(request.getParameter("cartItemId"));
+                    int newQuantity = Integer.parseInt(request.getParameter("quantity"));
+                    if (newQuantity <= 0) {
+                        cartDAO.deleteCartItem(updateItemId);
+                    } else {
+                        cartDAO.updateCartItemQuantity(updateItemId, newQuantity);
+                    }
+                    response.sendRedirect("CartControl?action=view");
+                    break;
+                    //Delete sản phẩm trong Cart
+                case "delete":
+                    int deleteItemId = Integer.parseInt(request.getParameter("cart_item_id"));
+                    cartDAO.deleteCartItem(deleteItemId);
+                    response.sendRedirect("CartControl?action=view");
+                    break;
+                default:
+                    response.sendRedirect("CartControl?action=view");
+                    break;
+            }
+        } catch (Exception e) {
+            System.out.println("Debug - Error in processRequest: " + e.getMessage());
+            e.printStackTrace();
+            request.setAttribute("error", "An error occurred: " + e.getMessage());
+            request.getRequestDispatcher("Cart.jsp").forward(request, response);
+        }
+    }
+
+    private double calculateCartTotal(List<CartItem> cartItems) {
+        double total = 0;
+        if (cartItems != null) {
+            for (CartItem item : cartItems) {
+                double itemPrice = (item.getProductVariant() != null && item.getProductVariant().getPrice() > 0) 
+                                   ? item.getProductVariant().getPrice() 
+                                   : item.getProduct().getPrice();
+                total += itemPrice * item.getQuantity();
+            }
+        }
+        return total;
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        processRequest(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        processRequest(request, response);
+    }
+
+    @Override
+    public String getServletInfo() {
+        return "Cart Control Servlet";
+    }
+} 
