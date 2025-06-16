@@ -25,19 +25,21 @@
         <link rel="stylesheet" href="css/nouislider.min.css"/>
         <link rel="stylesheet" href="css/font-awesome.min.css"/>
         <link rel="stylesheet" href="css/style.css"/>
-        
+
     </head>
     <body>
         <!-- HEADER -->
         <jsp:include page="HomePage/Header.jsp"/>
         <!-- /HEADER -->
-        
+
 
         <!-- Back to Home -->
-        <div class="d-flex flex-row align-items-center text-danger" style="margin-left: 50px; margin-top: 30px">
-            <i class="fa fa-long-arrow-left mr-2" for="back"></i>
-            <h6 class="mb-0"><a href="HomePage.jsp" class="text-danger" id="back">Back to Home</a></h6>
-        </div>
+        <!--        <div class="d-flex flex-row align-items-center text-danger" style="margin-left: 50px; margin-top: 30px">
+                    <i class="fa fa-long-arrow-left mr-2" for="back"></i>
+                    <h6 class="mb-0"><a href="HomePage.jsp" class="text-danger" id="back">Back to Home</a></h6>
+                </div>-->
+
+
         <!--        Detail Card-->
         <!-- content -->
         <section class="py-5" style="background: #f5f6fa;">
@@ -138,7 +140,7 @@
                                 </div>
                                 <button class="btn btn-buy-now">MUA NGAY</button>
                                 <div class="action-row">
-                                    <a href="#" class="btn btn-primary shadow-0"> <i class="me-1 fa fa-shopping-cart"></i> Thêm vào giỏ </a>
+                                    <button class="add-to-cart-btn btn btn-primary shadow-0" data-product-id="<c:out value='${product.product_id}'/>"><i class="me-1 fa fa-shopping-cart"></i> Thêm vào giỏ</button>
                                     <a href="#" class="btn btn-light border border-secondary py-2 icon-hover px-3"> <i class="me-1 fa fa-heart fa-lg"></i> Yêu thích </a>
                                 </div>
                             </div>
@@ -367,7 +369,7 @@
         <script src="js/main.js"></script>
 
         <script>
-            document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('DOMContentLoaded', function () {
                 const writeReviewBtn = document.getElementById('writeReviewBtn');
                 const closeReviewBtn = document.getElementById('closeReviewBtn');
                 const reviewInputForm = document.getElementById('reviewInputForm');
@@ -377,7 +379,7 @@
                 const ratingText = document.querySelector('.rating-text');
 
                 if (writeReviewBtn) {
-                    writeReviewBtn.addEventListener('click', function() {
+                    writeReviewBtn.addEventListener('click', function () {
                         reviewInputForm.style.display = 'block';
                         reviewPromptContainer.style.display = 'none';
                         reviewCloseContainer.style.display = 'block';
@@ -385,7 +387,7 @@
                 }
 
                 if (closeReviewBtn) {
-                    closeReviewBtn.addEventListener('click', function() {
+                    closeReviewBtn.addEventListener('click', function () {
                         reviewInputForm.style.display = 'none';
                         reviewPromptContainer.style.display = 'block';
                         reviewCloseContainer.style.display = 'none';
@@ -393,7 +395,7 @@
                 }
 
                 if (starRatingInput) {
-                    starRatingInput.addEventListener('mouseover', function(e) {
+                    starRatingInput.addEventListener('mouseover', function (e) {
                         const star = e.target.closest('.fa-star');
                         if (star) {
                             const rating = parseInt(star.dataset.rating);
@@ -408,7 +410,7 @@
                         }
                     });
 
-                    starRatingInput.addEventListener('mouseout', function() {
+                    starRatingInput.addEventListener('mouseout', function () {
                         // Reset stars if no selection, or to current selected rating
                         // For now, reset to grey if nothing is clicked
                         starRatingInput.querySelectorAll('.fa-star').forEach(s => {
@@ -417,7 +419,7 @@
                         ratingText.textContent = 'Tạm được'; // Reset text
                     });
 
-                    starRatingInput.addEventListener('click', function(e) {
+                    starRatingInput.addEventListener('click', function (e) {
                         const star = e.target.closest('.fa-star');
                         if (star) {
                             const selectedRating = parseInt(star.dataset.rating);
@@ -436,12 +438,23 @@
 
                     function updateRatingText(rating) {
                         switch (rating) {
-                            case 1: ratingText.textContent = 'Rất tệ'; break;
-                            case 2: ratingText.textContent = 'Tệ'; break;
-                            case 3: ratingText.textContent = 'Tạm được'; break;
-                            case 4: ratingText.textContent = 'Tốt'; break;
-                            case 5: ratingText.textContent = 'Tuyệt vời'; break;
-                            default: ratingText.textContent = 'Tạm được';
+                            case 1:
+                                ratingText.textContent = 'Rất tệ';
+                                break;
+                            case 2:
+                                ratingText.textContent = 'Tệ';
+                                break;
+                            case 3:
+                                ratingText.textContent = 'Tạm được';
+                                break;
+                            case 4:
+                                ratingText.textContent = 'Tốt';
+                                break;
+                            case 5:
+                                ratingText.textContent = 'Tuyệt vời';
+                                break;
+                            default:
+                                ratingText.textContent = 'Tạm được';
                         }
                     }
                 }
@@ -451,200 +464,210 @@
 </html>
 
 <style>
-.product-detail-card {
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.10);
-    padding: 32px 24px;
-    margin: 0 auto 32px auto;
-    max-width: 1100px;
-}
-.product-detail-card .main-product-img {
-    width: 100%;
-    max-width: 400px;
-    border-radius: 10px;
-    object-fit: contain;
-    background: #f7f7f7;
-}
-.product-detail-card .title {
-    font-size: 2.4rem;
-    font-weight: 700;
-    margin-bottom: 12px;
-}
-.product-detail-card .h5, .product-detail-card .current-price {
-    color: #D10024;
-    font-size: 2.1rem;
-    font-weight: 700;
-}
-.product-detail-card .old-price {
-    text-decoration: line-through;
-    color: #888;
-    font-size: 1.2rem;
-    margin-left: 10px;
-}
-.product-detail-card .d-flex.flex-row.my-3, .product-detail-card .row, .product-detail-card p, .product-detail-card dt, .product-detail-card dd, .product-detail-card label, .product-detail-card input, .product-detail-card .text-muted, .product-detail-card .text-success {
-    font-size: 1.18rem;
-}
-.product-detail-card .btn-buy-now {
-    background: #D10024;
-    border: none;
-    font-weight: 700;
-    font-size: 1.35rem;
-    padding: 18px 0;
-    border-radius: 8px;
-    width: 100%;
-    margin-bottom: 18px;
-    box-shadow: 0 2px 8px rgba(209,0,36,0.08);
-    letter-spacing: 1px;
-}
-.product-detail-card .btn-buy-now:hover {
-    background: #b8001c;
-}
-.product-detail-card .action-row {
-    display: flex;
-    gap: 18px;
-    justify-content: center;
-}
-.product-detail-card .btn-primary, .product-detail-card .btn-light {
-    font-size: 1.1rem;
-    font-weight: 600;
-    padding: 12px 32px;
-    border-radius: 6px;
-    width: auto;
-}
-.product-detail-card .btn-primary {
-    background: #005bea;
-    border: none;
-}
-.product-detail-card .btn-primary:hover {
-    background: #004bb5;
-}
-.product-detail-card .btn-light {
-    border-radius: 6px;
-}
-@media (max-width: 900px) {
-    .product-detail-card { padding: 16px 4px; }
-    .product-detail-card .btn-buy-now { font-size: 1.1rem; padding: 14px 0; }
-    .product-detail-card .action-row { flex-direction: column; gap: 10px; }
-}
-.featured-category-card {
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-    padding: 24px 28px;
-    margin: 0 auto 32px auto;
-    max-width: 900px;
-}
-.featured-category-card h4 {
-    font-size: 1.5rem;
-    margin-bottom: 18px;
-}
-.featured-news-list {
-    list-style: disc inside;
-    padding-left: 10px;
-    margin-bottom: 0;
-}
-.featured-news-list li {
-    margin-bottom: 10px;
-    font-size: 1.13rem;
-}
-.featured-news-list a {
-    color: #005bea;
-    text-decoration: none;
-    transition: color 0.2s;
-}
-.featured-news-list a:hover {
-    color: #D10024;
-    text-decoration: underline;
-}
-.review-rating-card {
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-    padding: 28px 32px 18px 32px;
-    margin: 0 auto 32px auto;
-    max-width: 900px;
-}
-.review-rating-card h4 {
-    font-size: 1.5rem;
-    margin-bottom: 18px;
-}
-.review-rating-card .btn.active, .review-rating-card .btn:active {
-    background: #D10024;
-    color: #fff;
-    border-color: #D10024;
-}
-.review-rating-card .progress {
-    background: #eee;
-    height: 8px;
-}
-.review-rating-card .progress-bar {
-    background: #ff9800;
-}
-.review-rating-card textarea.form-control {
-    resize: vertical;
-    min-height: 60px;
-}
-@media (max-width: 900px) {
-    .review-rating-card { padding: 16px 6px 10px 6px; }
-}
-.rating-filter-buttons {
-    border: 1px solid #a0a0a0;
-    border-radius: 6px;
-    overflow: hidden;
-    display: flex;
-    width: 100%;
-}
-
-.rating-filter-btn {
-    flex-grow: 1;
-    flex-basis: 0;
-    border: none;
-    border-right: 1px solid #a0a0a0;
-    border-radius: 0;
-    padding: 12px 10px;
-    font-size: 1rem;
-    color: #555;
-    background: #f8f8f8;
-    transition: background 0.2s, color 0.2s, border-color 0.2s;
-    text-align: center;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.rating-filter-btn:last-child {
-    border-right: none;
-}
-
-.rating-filter-btn.active,
-.rating-filter-btn:hover {
-    background: #D10024;
-    color: #fff;
-    border-color: #D10024;
-    z-index: 1;
-}
-
-.rating-filter-btn .fa-star {
-    margin-left: 5px;
-}
-
-@media (max-width: 768px) {
+    .product-detail-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+        padding: 32px 24px;
+        margin: 0 auto 32px auto;
+        max-width: 1100px;
+    }
+    .product-detail-card .main-product-img {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 10px;
+        object-fit: contain;
+        background: #f7f7f7;
+    }
+    .product-detail-card .title {
+        font-size: 2.4rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+    .product-detail-card .h5, .product-detail-card .current-price {
+        color: #D10024;
+        font-size: 2.1rem;
+        font-weight: 700;
+    }
+    .product-detail-card .old-price {
+        text-decoration: line-through;
+        color: #888;
+        font-size: 1.2rem;
+        margin-left: 10px;
+    }
+    .product-detail-card .d-flex.flex-row.my-3, .product-detail-card .row, .product-detail-card p, .product-detail-card dt, .product-detail-card dd, .product-detail-card label, .product-detail-card input, .product-detail-card .text-muted, .product-detail-card .text-success {
+        font-size: 1.18rem;
+    }
+    .product-detail-card .btn-buy-now {
+        background: #D10024;
+        border: none;
+        font-weight: 700;
+        font-size: 1.35rem;
+        padding: 18px 0;
+        border-radius: 8px;
+        width: 100%;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 8px rgba(209,0,36,0.08);
+        letter-spacing: 1px;
+    }
+    .product-detail-card .btn-buy-now:hover {
+        background: #b8001c;
+    }
+    .product-detail-card .action-row {
+        display: flex;
+        gap: 18px;
+        justify-content: center;
+    }
+    .product-detail-card .btn-primary, .product-detail-card .btn-light {
+        font-size: 1.1rem;
+        font-weight: 600;
+        padding: 12px 32px;
+        border-radius: 6px;
+        width: auto;
+    }
+    .product-detail-card .btn-primary {
+        background: #005bea;
+        border: none;
+    }
+    .product-detail-card .btn-primary:hover {
+        background: #004bb5;
+    }
+    .product-detail-card .btn-light {
+        border-radius: 6px;
+    }
+    @media (max-width: 900px) {
+        .product-detail-card {
+            padding: 16px 4px;
+        }
+        .product-detail-card .btn-buy-now {
+            font-size: 1.1rem;
+            padding: 14px 0;
+        }
+        .product-detail-card .action-row {
+            flex-direction: column;
+            gap: 10px;
+        }
+    }
+    .featured-category-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        padding: 24px 28px;
+        margin: 0 auto 32px auto;
+        max-width: 900px;
+    }
+    .featured-category-card h4 {
+        font-size: 1.5rem;
+        margin-bottom: 18px;
+    }
+    .featured-news-list {
+        list-style: disc inside;
+        padding-left: 10px;
+        margin-bottom: 0;
+    }
+    .featured-news-list li {
+        margin-bottom: 10px;
+        font-size: 1.13rem;
+    }
+    .featured-news-list a {
+        color: #005bea;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    .featured-news-list a:hover {
+        color: #D10024;
+        text-decoration: underline;
+    }
+    .review-rating-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        padding: 28px 32px 18px 32px;
+        margin: 0 auto 32px auto;
+        max-width: 900px;
+    }
+    .review-rating-card h4 {
+        font-size: 1.5rem;
+        margin-bottom: 18px;
+    }
+    .review-rating-card .btn.active, .review-rating-card .btn:active {
+        background: #D10024;
+        color: #fff;
+        border-color: #D10024;
+    }
+    .review-rating-card .progress {
+        background: #eee;
+        height: 8px;
+    }
+    .review-rating-card .progress-bar {
+        background: #ff9800;
+    }
+    .review-rating-card textarea.form-control {
+        resize: vertical;
+        min-height: 60px;
+    }
+    @media (max-width: 900px) {
+        .review-rating-card {
+            padding: 16px 6px 10px 6px;
+        }
+    }
     .rating-filter-buttons {
-        flex-wrap: wrap;
+        border: 1px solid #a0a0a0;
+        border-radius: 6px;
+        overflow: hidden;
+        display: flex;
+        width: 100%;
     }
+
     .rating-filter-btn {
-        flex-basis: 50%;
+        flex-grow: 1;
+        flex-basis: 0;
+        border: none;
         border-right: 1px solid #a0a0a0;
-        border-bottom: 1px solid #a0a0a0;
+        border-radius: 0;
+        padding: 12px 10px;
+        font-size: 1rem;
+        color: #555;
+        background: #f8f8f8;
+        transition: background 0.2s, color 0.2s, border-color 0.2s;
+        text-align: center;
+        white-space: nowrap;
+        cursor: pointer;
     }
-    .rating-filter-btn:nth-child(2n) {
+
+    .rating-filter-btn:last-child {
         border-right: none;
     }
-    .rating-filter-btn:nth-last-child(-n+2) {
-        border-bottom: none;
+
+    .rating-filter-btn.active,
+    .rating-filter-btn:hover {
+        background: #D10024;
+        color: #fff;
+        border-color: #D10024;
+        z-index: 1;
     }
-    .rating-filter-btn:last-child:nth-child(odd) {
-        border-right: none;
+
+    .rating-filter-btn .fa-star {
+        margin-left: 5px;
     }
-}
+
+    @media (max-width: 768px) {
+        .rating-filter-buttons {
+            flex-wrap: wrap;
+        }
+        .rating-filter-btn {
+            flex-basis: 50%;
+            border-right: 1px solid #a0a0a0;
+            border-bottom: 1px solid #a0a0a0;
+        }
+        .rating-filter-btn:nth-child(2n) {
+            border-right: none;
+        }
+        .rating-filter-btn:nth-last-child(-n+2) {
+            border-bottom: none;
+        }
+        .rating-filter-btn:last-child:nth-child(odd) {
+            border-right: none;
+        }
+    }
 </style>
