@@ -3,6 +3,17 @@
     <welcome-file-list>
         <welcome-file>HomePage.jsp</welcome-file>
     </welcome-file-list>
+    
+    <!-- Chatbot Servlet Configuration -->
+    <servlet>
+        <servlet-name>ChatbotServlet</servlet-name>
+        <servlet-class>control.ChatbotServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ChatbotServlet</servlet-name>
+        <url-pattern>/chatbot</url-pattern>
+    </servlet-mapping>
+    
     <servlet>
         <servlet-name>FeedbackWebControl</servlet-name>
         <servlet-class>control.FeedbackWebControl</servlet-class>
@@ -18,5 +29,23 @@
     <servlet-mapping>
         <servlet-name>ManagerProductServlet</servlet-name>
         <url-pattern>/manager-product</url-pattern>
+    </servlet-mapping>
+    
+    <servlet>
+        <servlet-name>ajaxServlet</servlet-name>
+        <servlet-class>com.vnpay.common.ajaxServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ajaxServlet</servlet-name>
+        <url-pattern>/payment</url-pattern>
+    </servlet-mapping>
+    
+    <servlet>
+        <servlet-name>VnpayReturn</servlet-name>
+        <servlet-class>com.vnpay.common.VnpayReturn</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>VnpayReturn</servlet-name>
+        <url-pattern>/vnpayReturn</url-pattern>
     </servlet-mapping>
 </web-app>

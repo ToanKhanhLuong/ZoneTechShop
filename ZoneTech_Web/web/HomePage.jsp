@@ -194,5 +194,225 @@
             });
         </script>
 
+
+        <style>
+            #chatbot-toggle {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: #2B3A55;
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+                z-index: 9998;
+                cursor: pointer;
+            }
+
+            #chatbot-container {
+                position: fixed;
+                bottom: 80px;
+                right: 20px;
+                width: 340px;
+                background: #fff;
+                border-radius: 12px;
+                box-shadow: 0 0 12px rgba(0,0,0,0.2);
+                font-family: 'Poppins', sans-serif;
+                display: none;
+                flex-direction: column;
+                z-index: 9999;
+            }
+
+            #chatbot-header {
+                background: #2B3A55;
+                color: white;
+                padding: 12px;
+                font-weight: bold;
+                border-top-left-radius: 12px;
+                border-top-right-radius: 12px;
+                text-align: center;
+            }
+
+            #chatbot-messages {
+                max-height: 280px;
+                overflow-y: auto;
+                padding: 10px;
+                font-size: 14px;
+            }
+
+            .chat-bubble {
+                margin: 6px 0;
+                display: flex;
+                align-items: flex-start;
+            }
+
+            .chat-bubble.bot {
+                justify-content: flex-start;
+            }
+
+            .chat-bubble.user {
+                justify-content: flex-end;
+            }
+
+            .chat-avatar {
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                margin: 0 8px;
+            }
+
+            .chat-text {
+                background: #f1f1f1;
+                padding: 8px 12px;
+                border-radius: 10px;
+                max-width: 70%;
+            }
+
+            .chat-bubble.bot .chat-text {
+                background: #e2e6f3;
+            }
+
+            .chat-bubble.user .chat-text {
+                background: #d1ffd6;
+            }
+
+            #chatbot-form {
+                display: flex;
+                border-top: 1px solid #ddd;
+            }
+
+            #chatbot-input {
+                flex: 1;
+                padding: 10px;
+                border: none;
+                border-bottom-left-radius: 12px;
+            }
+
+            #chatbot-send {
+                background: #2B3A55;
+                color: white;
+                border: none;
+                padding: 10px 15px;
+                font-weight: bold;
+                border-bottom-right-radius: 12px;
+                cursor: pointer;
+            }
+
+            .quick-questions {
+                padding: 8px;
+                border-top: 1px solid #eee;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                background: #f8f8f8;
+            }
+
+            .quick-questions button {
+                background: #e6ecff;
+                border: none;
+                padding: 6px 10px;
+                border-radius: 8px;
+                font-size: 12px;
+                cursor: pointer;
+            }
+        </style>
+
+        <!-- Toggle button -->
+        <button id="chatbot-toggle">💬</button>
+
+        <!-- Chatbot UI -->
+        <div id="chatbot-container">
+            <div id="chatbot-header">Tư vấn cùng ZoneTech</div>
+            <div id="chatbot-messages"></div>
+            <div class="quick-questions">
+                <button data-q="Tôi cần mua laptop để học lập trình">Laptop học lập trình</button>
+                <button data-q="PC nào chơi game tốt dưới 20 triệu?">PC Gaming < 20tr</button>
+                <button data-q="ZoneTech có chương trình khuyến mãi nào không?">Khuyến mãi</button>
+            </div>
+            <form id="chatbot-form">
+                <input type="text" id="chatbot-input" placeholder="Nhập câu hỏi..." required />
+                <button type="submit" id="chatbot-send">Gửi</button>
+            </form>
+        </div>
+
+        <script>
+            const chatbotToggle = document.getElementById("chatbot-toggle");
+            const chatbotContainer = document.getElementById("chatbot-container");
+            const chatbotForm = document.getElementById("chatbot-form");
+            const chatbotInput = document.getElementById("chatbot-input");
+            const chatbotMessages = document.getElementById("chatbot-messages");
+
+            chatbotToggle.onclick = () => {
+                chatbotContainer.style.display = chatbotContainer.style.display === "none" ? "flex" : "none";
+            };
+
+            function appendMessage(sender, text) {
+                const bubble = document.createElement("div");
+                bubble.className = `chat-bubble ${sender}`;
+
+                const avatar = document.createElement("img");
+                avatar.className = "chat-avatar";
+                avatar.src = sender === "user" ? "https://cdn-icons-png.flaticon.com/512/1144/1144760.png" : "https://cdn-icons-png.flaticon.com/512/4712/4712107.png";
+
+                const msg = document.createElement("div");
+                msg.className = "chat-text";
+                msg.textContent = text;
+
+                if (sender === "user") {
+                    bubble.appendChild(msg);
+                    bubble.appendChild(avatar);
+                } else {
+                    bubble.appendChild(avatar);
+                    bubble.appendChild(msg);
+                }
+
+                chatbotMessages.appendChild(bubble);
+                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            }
+
+            async function sendMessage(message) {
+                appendMessage("user", message);
+                appendMessage("bot", "Đang trả lời...");
+
+                try {
+                    const res = await fetch("chatbot", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        body: "message=" + encodeURIComponent(message)
+                    });
+
+                    const data = await res.json();
+                    // Xóa "Đang trả lời..."
+                    const bubbles = document.querySelectorAll(".chat-bubble.bot");
+                    if (bubbles.length > 0) {
+                        const last = bubbles[bubbles.length - 1];
+                        last.remove();
+                    }
+
+                    appendMessage("bot", data.reply);
+                } catch (err) {
+                    appendMessage("bot", "Xin lỗi, có lỗi xảy ra.");
+                    console.error(err);
+                }
+            }
+
+            chatbotForm.onsubmit = function (e) {
+                e.preventDefault();
+                const msg = chatbotInput.value.trim();
+                if (!msg)
+                    return;
+                chatbotInput.value = "";
+                sendMessage(msg);
+            };
+
+            document.querySelectorAll(".quick-questions button").forEach(btn => {
+                btn.onclick = () => sendMessage(btn.dataset.q);
+            });
+        </script>
+
     </body>
 </html>
