@@ -104,7 +104,7 @@
                 <div class="col-md-2">
                     <div class="header-logo" style="display: flex; align-items: center; gap: 15px;">
                         <a href="HomePage.jsp" class="logo">
-                            <img src="img/z6638697822633_7f3b2db3239572582b68859d818b283f.jpg" alt="ZoneTech Logo" style="height:60px; width:auto; padding-top: 10px">
+                            <img src="img/logoWebsite.jpg" alt="ZoneTech Logo" style="height:60px; width:auto; padding-top: 10px">
                         </a>
                         <!-- Filter -->
                         <div>
@@ -134,7 +134,7 @@
                     <div class="header-ctn">
                         <!-- Wishlist -->
                         <div>
-                            <a href="#">
+                            <a href="WishlistControl">
                                 <i class="fa fa-heart-o"></i>
                                 <span>Yêu thích</span>
                                 <div class="qty">2</div>
@@ -144,7 +144,7 @@
 
                         <!-- Build PC -->
                         <div>
-                            <a href="#">
+                            <a href="BuildingPC.jsp">
                                 <i class="fa fa-wrench"></i>
                                 <span>Xây dựng cấu hình</span>
                             </a>

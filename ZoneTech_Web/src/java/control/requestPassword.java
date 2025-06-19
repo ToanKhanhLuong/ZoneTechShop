@@ -87,6 +87,7 @@ public class requestPassword extends HttpServlet {
         resetService service = new resetService();
         String token = service.generateToken();
         
+        //link để reset password cho người dùng + token
         String linkReset = "http://localhost:9999/ZoneTech_Web/resetPassword?token="+token;
         
         TokenForgetPassword newTokenForget = new TokenForgetPassword(

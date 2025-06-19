@@ -47,7 +47,7 @@
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-
+        <link rel="icon" href="img/logoWebsite.jpg" type="img/x-icon">
         <title>ZoneTech</title>
 
         <!-- Google font -->
@@ -70,6 +70,9 @@
         <link type="text/css" rel="stylesheet" href="css/style.css"/>
 
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+        
+        <!-- SweetAlert2 -->
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     </head>
     <body>
         <!-- HEADER -->
@@ -148,9 +151,19 @@
                         success: function (response) {
                             console.log("Parsed response: ", response); // kiểm tra
                             if (response.status === "success") {
-                                showNotification(response.message, 'success', 3000);
+                                Swal.fire({
+                                    title: "Thành công!",
+                                    text: response.message,
+                                    icon: "success",
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
                             } else {
-                                showNotification(response.message || 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.', 'error', 3000);
+                                Swal.fire({
+                                    title: "Lỗi!",
+                                    text: response.message || 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.',
+                                    icon: "error"
+                                });
                             }
                         },
 
@@ -158,39 +171,98 @@
                             console.error("Error adding product to cart: ", error);
                             if (xhr.status === 401 || xhr.status === 403) {
                                 var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.';
-                                showNotification(errorMessage, 'error', 3000);
-                                setTimeout(function () {
-                                    window.location.href = "Login.jsp"; // Redirect to login page after 5 seconds
-                                }, 3000);
+                                Swal.fire({
+                                    title: "Cần đăng nhập!",
+                                    text: errorMessage,
+                                    icon: "warning",
+                                    confirmButtonText: "Đăng nhập",
+                                    showCancelButton: true,
+                                    cancelButtonText: "Hủy"
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        window.location.href = "Login.jsp";
+                                    }
+                                });
                             } else {
-                                showNotification('Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.', 'error', 3000);
+                                Swal.fire({
+                                    title: "Lỗi!",
+                                    text: 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.',
+                                    icon: "error"
+                                });
                             }
                         }
                     });
                 });
+                $('.add-to-wishlist').on('click', function (e) {
+                    e.preventDefault();
+                    var variantId = $(this).data('variant-id');
+                    var quantity = 1; // Default quantity
+                    
+                    // Debug log
+                    console.log("Debug - variantId from data attribute:", variantId);
+                    
+                    // Check if variantId exists
+                    if (!variantId) {
+                        showNotification('Không tìm thấy thông tin sản phẩm. Vui lòng thử lại.', 'error', 3000);
+                        return;
+                    }
+                
+                //Gửi AJAX đến serlvet WishlistControl
+                    $.ajax({
+                        url: 'WishlistControl',
+                        type: 'POST',
+                        data: {
+                            action: 'add',
+                            variant_id: variantId,
+                            quantity: quantity
+                        },
+                        dataType: 'json',
+                        //JS xử lý kết quả
+                        success: function (response) {
+                            console.log("Parsed response: ", response); // kiểm tra
+                            if (response.status === "success") {
+                                Swal.fire({
+                                    title: "Thành công!",
+                                    text: response.message,
+                                    icon: "success",
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: "Lỗi!",
+                                    text: response.message || 'Có lỗi xảy ra khi thêm sản phẩm vào wishlist.',
+                                    icon: "error"
+                                });
+                            }
+                        },
 
-                function showNotification(message, type, duration = 3000) {
-                    var notification = $('#cart-notification');
-                    var notificationMessage = $('#notification-message');
-                    var progressBar = $('#notification-progress-bar');
-
-                    notificationMessage.text(message);
-                    notification.css('background-color', type === 'success' ? '#4CAF50' : '#f44336');
-
-                    // Reset and animate progress bar
-                    progressBar.stop(true, true).css('width', '100%'); // Stop any previous animation and reset width
-                    notification.fadeIn();
-
-                    // Animate the progress bar fading out
-                    progressBar.animate({
-                        width: '0%'
-                    }, duration, 'linear');
-
-                    // Set timeout for fading out the notification itself
-                    setTimeout(function () {
-                        notification.fadeOut();
-                    }, duration);
-                }
+                        error: function (xhr, status, error) {
+                            console.error("Error adding product to wishlist: ", error);
+                            if (xhr.status === 401 || xhr.status === 403) {
+                                var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào wishlist.';
+                                Swal.fire({
+                                    title: "Cần đăng nhập!",
+                                    text: errorMessage,
+                                    icon: "warning",
+                                    confirmButtonText: "Đăng nhập",
+                                    showCancelButton: true,
+                                    cancelButtonText: "Hủy"
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        window.location.href = "Login.jsp";
+                                    }
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: "Lỗi!",
+                                    text: 'Có lỗi xảy ra khi thêm sản phẩm vào wishlist.',
+                                    icon: "error"
+                                });
+                            }
+                        }
+                    });
+                });
             });
         </script>
 

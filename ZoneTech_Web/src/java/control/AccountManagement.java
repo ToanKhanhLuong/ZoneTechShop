@@ -116,7 +116,7 @@ public class AccountManagement extends HttpServlet {
              request.getRequestDispatcher("/AdminConsole/access.jsp").forward(request, response);
         } else if ("products".equals(service)) {
             
-            request.getRequestDispatcher("/AdminConsole/products.jsp").forward(request, response);
+            request.getRequestDispatcher("admin-product").forward(request, response);
         } else if ("orders".equals(service)) {
             
             request.getRequestDispatcher("/AdminConsole/orders.jsp").forward(request, response);

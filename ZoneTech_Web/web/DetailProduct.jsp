@@ -26,6 +26,9 @@
         <link rel="stylesheet" href="css/font-awesome.min.css"/>
         <link rel="stylesheet" href="css/style.css"/>
 
+        <!-- SweetAlert2 -->
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     </head>
     <body>
         <!-- HEADER -->
@@ -141,7 +144,10 @@
                                 <button class="btn btn-buy-now">MUA NGAY</button>
                                 <div class="action-row">
                                     <button class="add-to-cart-btn btn btn-primary shadow-0" data-product-id="<c:out value='${product.product_id}'/>"><i class="me-1 fa fa-shopping-cart"></i> Thêm vào giỏ</button>
-                                    <a href="#" class="btn btn-light border border-secondary py-2 icon-hover px-3"> <i class="me-1 fa fa-heart fa-lg"></i> Yêu thích </a>
+                                    <button class="add-to-wishlist-btn btn btn-light border border-secondary py-2 icon-hover px-3" 
+                                            onclick="addToWishlist(${product.product_id}, 1)">
+                                        <i class="me-1 fa fa-heart fa-lg"></i> Thêm vào wishlist
+                                    </button>
                                 </div>
                             </div>
                         </main>
@@ -149,9 +155,143 @@
                 </div>
             </div>
         </section>
-        <!-- content -->
+        <!--Detail content -->
 
-        <section class="bg-light border-top py-4">
+        <style>
+            .detail-section {
+                font-family: 'Poppins', 'Montserrat', Arial, sans-serif;
+                color: #495057;
+            }
+            .detail-section .nav-pills .nav-link {
+                background: #f4f6f9;
+                color: #495057;
+                font-weight: 600;
+                border-radius: 12px 12px 0 0;
+                margin-right: 4px;
+                font-size: 1.08rem;
+                transition: all 0.2s;
+            }
+            .detail-section .nav-pills .nav-link.active {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: #fff;
+                box-shadow: 0 4px 16px rgba(102,126,234,0.08);
+            }
+            .detail-section .tab-content {
+                background: #fff;
+                border-radius: 0 0 12px 12px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+                padding: 24px 20px 16px 20px;
+                font-size: 1.08rem;
+                min-height: 140px;
+            }
+            .detail-section .tab-content strong {
+                color: #667eea;
+                font-weight: 600;
+            }
+            .featured-category-card, .review-rating-card {
+                background: #fff;
+                border-radius: 12px;
+                box-shadow: 0 2px 12px rgba(102,126,234,0.07);
+                padding: 22px 24px;
+                margin-bottom: 24px;
+            }
+            .featured-category-card h4, .review-rating-card h4 {
+                font-family: 'Montserrat', 'Poppins', Arial, sans-serif;
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: #D10024;
+                margin-bottom: 18px;
+            }
+            .featured-news-list {
+                padding-left: 18px;
+            }
+            .featured-news-list li {
+                margin-bottom: 8px;
+                font-size: 1.05rem;
+            }
+            .featured-news-list a {
+                color: #667eea;
+                text-decoration: none;
+                transition: color 0.2s;
+            }
+            .featured-news-list a:hover {
+                color: #D10024;
+                text-decoration: underline;
+            }
+            .review-rating-card h4 {
+                color: #495057;
+            }
+            .review-rating-card .btn {
+                border-radius: 20px;
+                font-weight: 600;
+                font-size: 1rem;
+            }
+            .review-rating-card .btn-primary {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border: none;
+            }
+            .review-rating-card .btn-secondary {
+                background: #6c757d;
+                border: none;
+            }
+            .review-rating-card .rating-filter-btn.active, .review-rating-card .rating-filter-btn:focus {
+                background: #667eea;
+                color: #fff;
+            }
+            .review-rating-card .rating-filter-btn {
+                margin-right: 6px;
+                background: #f4f6f9;
+                color: #495057;
+                border: none;
+                font-weight: 600;
+                border-radius: 16px;
+                transition: all 0.2s;
+            }
+            .review-rating-card .rating-filter-btn:hover {
+                background: #e0e7ff;
+                color: #667eea;
+            }
+            .review-rating-card .progress {
+                background: #e9ecef;
+                border-radius: 8px;
+            }
+            .review-rating-card .progress-bar {
+                border-radius: 8px;
+            }
+            .review-input-section, .comment-box {
+                background: #f8f9fa;
+                border-radius: 10px;
+                padding: 18px 16px;
+                margin-bottom: 12px;
+                box-shadow: 0 1px 4px rgba(102,126,234,0.04);
+            }
+            .review-input-section textarea, .comment-box textarea {
+                border-radius: 8px;
+                font-size: 1.05rem;
+            }
+            .review-input-section input, .comment-box input {
+                border-radius: 8px;
+                font-size: 1.05rem;
+            }
+            .star-rating-input i {
+                transition: color 0.2s;
+            }
+            .star-rating-input i:hover, .star-rating-input i.selected {
+                color: #ff9800 !important;
+            }
+            .comment-box .btn-primary {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border: none;
+                border-radius: 20px;
+                font-weight: 600;
+            }
+            .comment-box a {
+                color: #1976d2;
+                text-decoration: underline;
+                font-size: 1.05rem;
+            }
+        </style>
+        <section class="bg-light border-top py-4 detail-section">
             <div class="container">
                 <div class="row gx-4">
                     <div class="col-lg-8 mb-4">
@@ -202,7 +342,7 @@
                         </div>
                         <!-- Card Chuyên mục nổi bật chuyển xuống đây -->
                         <div class="featured-category-card mt-4">
-                            <h4 class="mb-3" style="font-weight:700; color:#D10024;">Chuyên mục nổi bật</h4>
+                            <h4 class="mb-3">Chuyên mục nổi bật</h4>
                             <ul class="featured-news-list">
                                 <li><a href="#">Top 5 laptop gaming đáng mua nhất 2025</a></li>
                                 <li><a href="#">Hướng dẫn chọn chuột gaming phù hợp cho mọi game thủ</a></li>
@@ -213,7 +353,7 @@
                         </div>
                         <!-- Card Đánh giá sản phẩm -->
                         <div class="review-rating-card mb-4">
-                            <h4 class="mb-3" style="font-weight:700;">Nhận xét và Đánh giá</h4>
+                            <h4 class="mb-3">Nhận xét và Đánh giá</h4>
                             <div class="row g-3 align-items-center">
                                 <div class="col-md-3 text-center">
                                     <div class="rating-score-main" style="font-size:2.5rem; color:#ff9800; font-weight:700;">0/5</div>
@@ -459,6 +599,49 @@
                     }
                 }
             });
+            
+            // Add to Wishlist function
+            function addToWishlist(productId, quantity) {
+                // Get the first variant of the product (you might want to show variant selection)
+                $.ajax({
+                    url: 'WishlistControl',
+                    type: 'POST',
+                    data: {
+                        action: 'add',
+                        variant_id: productId, // This should be variant_id, not product_id
+                        quantity: quantity,
+                        note: ''
+                    },
+                    success: function(response) {
+                        var data = JSON.parse(response);
+                        if (data.status === 'success') {
+                            Swal.fire({
+                                title: "Thành công!",
+                                text: "Sản phẩm đã được thêm vào wishlist!",
+                                icon: "success",
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
+                            // Change button appearance to indicate it's in wishlist
+                            $('.add-to-wishlist-btn').html('<i class="me-1 fa fa-heart fa-lg text-danger"></i> Đã thêm vào wishlist');
+                            $('.add-to-wishlist-btn').addClass('btn-success').removeClass('btn-light');
+                        } else {
+                            Swal.fire({
+                                title: "Lỗi!",
+                                text: data.message,
+                                icon: "error"
+                            });
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            title: "Lỗi!",
+                            text: "Có lỗi xảy ra khi thêm vào wishlist.",
+                            icon: "error"
+                        });
+                    }
+                });
+            }
         </script>
     </body>
 </html>

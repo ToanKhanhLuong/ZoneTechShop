@@ -3,7 +3,7 @@
     Created on : 4 Jun, 2024, 4:48:55 AM
     Author     : HP
 --%>
-
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html>
