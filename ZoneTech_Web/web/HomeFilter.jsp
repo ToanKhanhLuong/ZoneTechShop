@@ -6,6 +6,7 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html>
     <head>
@@ -36,72 +37,292 @@
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css"/>
         
         <style>
-            .sort-section {
-                background: #f8f9fa;
-                padding: 15px;
-                border-radius: 8px;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-                margin-bottom: 20px;
+            .page-title {
+                text-align: center;
+                margin-bottom: 40px;
+                padding: 20px 0;
+                background: linear-gradient(to right, #f8f9fa, #ffffff, #f8f9fa);
+                border-radius: 10px;
+                box-shadow: 0 2px 15px rgba(0,0,0,0.05);
             }
-            
-            .sort-section .form-select {
-                border: 1px solid #e0e0e0;
-                border-radius: 6px;
-                padding: 10px 15px;
+
+            .page-title h2 {
+                color: #2C3E50;
+                font-size: 2.2em;
+                margin-bottom: 10px;
+                font-weight: 600;
+            }
+
+            .page-title p {
+                color: #7f8c8d;
+                font-size: 1.1em;
+            }
+
+            .filter-section {
+                background: white;
+                padding: 25px;
+                border-radius: 12px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+                position: sticky;
+                top: 20px;
+            }
+
+            .filter-section h4 {
+                color: #2C3E50;
+                font-size: 1.1em;
+                margin: 20px 0 12px;
+                font-weight: 600;
+            }
+
+            .filter-section h4:first-child {
+                margin-top: 0;
+            }
+
+            .form-select {
+                width: 100%;
+                padding: 12px 15px;
+                border: 2px solid #e0e0e0;
+                border-radius: 8px;
                 font-size: 14px;
                 transition: all 0.3s ease;
                 background-color: white;
+                margin-bottom: 5px;
             }
-            
-            .sort-section .form-select:hover {
+
+            .form-select:hover {
                 border-color: #D10024;
-                box-shadow: 0 0 0 2px rgba(209,0,36,0.1);
+                box-shadow: 0 0 0 3px rgba(209,0,36,0.1);
             }
-            
-            .sort-section .form-select:focus {
+
+            .form-select:focus {
                 border-color: #D10024;
                 box-shadow: 0 0 0 3px rgba(209,0,36,0.2);
                 outline: none;
             }
-            
-            .choices__inner {
-                background-color: white !important;
-                border: 1px solid #e0e0e0 !important;
-                border-radius: 6px !important;
-                min-height: 45px !important;
-                padding: 5px 10px !important;
+
+            .btn-primary {
+                width: 100%;
+                padding: 12px;
+                background: #D10024;
+                border: none;
+                border-radius: 8px;
+                color: white;
+                font-weight: 600;
+                transition: all 0.3s ease;
+                margin-top: 20px;
             }
-            
-            .choices__list--single {
-                padding: 5px 0 !important;
+
+            .btn-primary:hover {
+                background: #b3001f;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(209,0,36,0.2);
             }
-            
-            .choices__list--dropdown {
-                border: 1px solid #e0e0e0 !important;
-                border-radius: 6px !important;
-                box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
+
+            .reset-filters {
+                text-align: center;
+                margin-top: 15px;
             }
-            
-            .choices__list--dropdown .choices__item--selectable {
-                padding: 10px 15px !important;
+
+            .reset-filters a {
+                color: #7f8c8d;
+                text-decoration: none;
+                font-size: 14px;
+                transition: color 0.3s ease;
             }
-            
-            .choices__list--dropdown .choices__item--selectable.is-highlighted {
-                background-color: #f8f9fa !important;
-                color: #D10024 !important;
+
+            .reset-filters a:hover {
+                color: #D10024;
             }
-            
-            .choices__list--dropdown .choices__item--selectable.is-selected {
-                background-color: #D10024 !important;
-                color: white !important;
+
+            .sort-section {
+                background: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+                margin-bottom: 25px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
             }
-            
-            .sort-section .form-select option {
-                padding: 10px;
+
+            .product-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 25px;
+                padding: 10px 0;
             }
-            
-            .sort-section .form-select option:hover {
-                background-color: #f8f9fa;
+
+            .product {
+                background: white;
+                border-radius: 12px;
+                overflow: hidden;
+                transition: all 0.3s ease;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            }
+
+            .product:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            }
+
+            .product-img {
+                position: relative;
+                padding-top: 100%;
+                overflow: hidden;
+            }
+
+            .product-img img {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.5s ease;
+            }
+
+            .product:hover .product-img img {
+                transform: scale(1.1);
+            }
+
+            .product-body {
+                padding: 20px;
+            }
+
+            .product-category {
+                color: #7f8c8d;
+                font-size: 12px;
+                text-transform: uppercase;
+                margin-bottom: 8px;
+            }
+
+            .product-name {
+                font-size: 16px;
+                font-weight: 600;
+                margin-bottom: 10px;
+                line-height: 1.4;
+            }
+
+            .product-name a {
+                color: #2C3E50;
+                text-decoration: none;
+                transition: color 0.3s ease;
+            }
+
+            .product-name a:hover {
+                color: #D10024;
+            }
+
+            .product-price {
+                color: #D10024;
+                font-size: 18px;
+                font-weight: 700;
+                margin-bottom: 15px;
+            }
+
+            .product-rating {
+                color: #f1c40f;
+                margin-bottom: 15px;
+            }
+
+            .product-btns {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+
+            .product-btns button {
+                background: none;
+                border: none;
+                color: #7f8c8d;
+                font-size: 16px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                padding: 8px;
+                border-radius: 50%;
+            }
+
+            .product-btns button:hover {
+                color: #D10024;
+                background: rgba(209,0,36,0.1);
+            }
+
+            .add-to-cart-btn {
+                width: 100%;
+                padding: 12px;
+                background: #D10024;
+                color: white;
+                border: none;
+                border-radius: 0 0 12px 12px;
+                font-weight: 600;
+                transition: all 0.3s ease;
+                cursor: pointer;
+            }
+
+            .add-to-cart-btn:hover {
+                background: #b3001f;
+            }
+
+            .no-products {
+                text-align: center;
+                padding: 50px 20px;
+                background: white;
+                border-radius: 12px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            }
+
+            .no-products-icon {
+                font-size: 48px;
+                margin-bottom: 20px;
+            }
+
+            .no-products h3 {
+                color: #2C3E50;
+                font-size: 24px;
+                margin-bottom: 15px;
+            }
+
+            .no-products p {
+                color: #7f8c8d;
+                margin-bottom: 10px;
+            }
+
+            .btn-back {
+                display: inline-block;
+                padding: 12px 25px;
+                background: #D10024;
+                color: white;
+                text-decoration: none;
+                border-radius: 8px;
+                font-weight: 600;
+                transition: all 0.3s ease;
+                margin-top: 20px;
+            }
+
+            .btn-back:hover {
+                background: #b3001f;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(209,0,36,0.2);
+            }
+
+            @media (max-width: 768px) {
+                .product-grid {
+                    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                    gap: 15px;
+                }
+
+                .filter-section {
+                    position: static;
+                    margin-bottom: 30px;
+                }
+
+                .page-title h2 {
+                    font-size: 1.8em;
+                }
+
+                .page-title p {
+                    font-size: 1em;
+                }
             }
         </style>
         
@@ -179,6 +400,11 @@
 
                     <!-- Right Content - Products -->
                     <div class="col-md-9">
+                        <!-- Search Box -->
+                        <div class="search-box" style="margin-bottom: 20px;">
+                            <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm..." onkeyup="searchProducts()" class="form-control">
+                            <i class="fa fa-search" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: #D10024;"></i>
+                        </div>
                         <form action="home-filter" method="GET" id="sortForm">
                             <div class="sort-section mb-3">
                                 <select class="form-select" name="sort" id="sortFilter" onchange="submitSortForm()">
@@ -209,7 +435,9 @@
                                             <div class="product-body">
                                                 <p class="product-category">${product.category.name}</p>
                                                 <h3 class="product-name"><a href="detail-product?id=${product.product_id}">${product.name}</a></h3>
-                                                <h4 class="product-price">${product.price}đ</h4>
+                                                <h4 class="product-price">
+                                                    <fmt:formatNumber value="${product.price}" type="number" groupingUsed="true"/> ₫
+                                                </h4>
                                                 <div class="product-rating">
                                                     <i class="fa fa-star"></i>
                                                     <i class="fa fa-star"></i>
@@ -328,6 +556,23 @@
                   sortSection.style.transform = 'translateY(0)';
               }, 100);
           });
+
+          function searchProducts() {
+              const searchInput = document.getElementById('searchInput');
+              const filter = searchInput.value.trim().toUpperCase();
+              const productCards = document.querySelectorAll('.product');
+              productCards.forEach(card => {
+                  const nameElem = card.querySelector('.product-name a');
+                  if (nameElem) {
+                      const productName = nameElem.textContent.trim().toUpperCase();
+                      if (productName.indexOf(filter) > -1) {
+                          card.style.display = '';
+                      } else {
+                          card.style.display = 'none';
+                      }
+                  }
+              });
+          }
         </script>
     </body>
 </html>

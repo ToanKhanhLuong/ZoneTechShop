@@ -1,4 +1,5 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html>
@@ -8,41 +9,130 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
         <style>
+            body {
+                background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+                min-height: 100vh;
+            }
             .sidebar {
                 height: 100vh;
-                background-color: #343a40;
-                padding-top: 20px;
+                background: linear-gradient(135deg, #2c2c54 0%, #23235b 100%);
+                padding-top: 30px;
+                border-radius: 20px 0 0 20px;
+                box-shadow: 2px 0 20px rgba(44,44,84,0.08);
             }
             .sidebar a {
-                color: white;
+                color: #fff;
                 text-decoration: none;
                 display: block;
-                padding: 10px 20px;
+                padding: 14px 28px;
+                font-size: 1.1em;
+                border-radius: 8px;
+                margin-bottom: 10px;
+                transition: all 0.2s;
+                font-weight: 500;
             }
-            .sidebar a:hover {
-                background-color: #495057;
+            .sidebar a:hover, .sidebar a.active {
+                background: linear-gradient(90deg, #d10024 0%, #e94560 100%);
+                color: #fff;
+                transform: translateX(8px) scale(1.04);
             }
             .sidebar i {
-                margin-right: 10px;
+                margin-right: 14px;
+                font-size: 1.2em;
             }
             .form-container {
-                max-width: 800px;
+                max-width: 900px;
                 margin: 0 auto;
-                padding: 20px;
+                padding: 32px 32px 24px 32px;
+                background: #fff;
+                border-radius: 18px;
+                box-shadow: 0 8px 32px rgba(44,44,84,0.10);
+            }
+            .form-label, h4 {
+                font-weight: 600;
+                color: #23235b;
             }
             .required::after {
                 content: " *";
-                color: red;
+                color: #d10024;
+            }
+            .form-control, .form-select {
+                border-radius: 8px;
+                border: 2px solid #e4e7ed;
+                font-size: 1.05em;
+                padding: 12px 16px;
+                margin-bottom: 6px;
+                transition: border 0.2s, box-shadow 0.2s;
+            }
+            .form-control:focus, .form-select:focus {
+                border-color: #d10024;
+                box-shadow: 0 0 0 2px rgba(209,0,36,0.08);
             }
             .variant-row, .image-row {
-                background-color: #f8f9fa;
-                padding: 10px;
-                margin-bottom: 10px;
-                border-radius: 5px;
+                background: #f8f9fa;
+                padding: 16px 12px;
+                margin-bottom: 14px;
+                border-radius: 10px;
+                box-shadow: 0 2px 8px rgba(44,44,84,0.04);
             }
             .remove-btn {
-                color: red;
+                color: #e94560;
                 cursor: pointer;
+                font-size: 1.3em;
+                transition: color 0.2s, transform 0.2s;
+            }
+            .remove-btn:hover {
+                color: #d10024;
+                transform: scale(1.2);
+            }
+            .btn-primary, .btn-outline-primary {
+                background: linear-gradient(90deg, #d10024 0%, #e94560 100%);
+                border: none;
+                color: #fff;
+                font-weight: 600;
+                border-radius: 8px;
+                padding: 12px 28px;
+                font-size: 1.1em;
+                box-shadow: 0 2px 8px rgba(209,0,36,0.08);
+                transition: background 0.2s, transform 0.2s;
+            }
+            .btn-outline-primary {
+                background: #fff;
+                color: #d10024;
+                border: 2px solid #d10024;
+            }
+            .btn-primary:hover, .btn-outline-primary:hover {
+                background: linear-gradient(90deg, #e94560 0%, #d10024 100%);
+                color: #fff;
+                transform: translateY(-2px) scale(1.04);
+            }
+            .btn-secondary {
+                background: #23235b;
+                color: #fff;
+                border-radius: 8px;
+                font-weight: 600;
+                padding: 12px 28px;
+                font-size: 1.1em;
+                border: none;
+                transition: background 0.2s, transform 0.2s;
+            }
+            .btn-secondary:hover {
+                background: #2c2c54;
+                color: #fff;
+                transform: translateY(-2px) scale(1.04);
+            }
+            .toast {
+                font-size: 1.1em;
+                border-radius: 10px;
+                box-shadow: 0 4px 16px rgba(44,44,84,0.12);
+            }
+            @media (max-width: 900px) {
+                .form-container { padding: 18px 4vw; }
+            }
+            @media (max-width: 600px) {
+                .sidebar { border-radius: 0; }
+                .form-container { padding: 10px 2vw; }
+                h2 { font-size: 1.3em; }
             }
         </style>
     </head>

@@ -6,6 +6,7 @@ import dao.ProductDAO;
 import dao.ProductImageDAO;
 import dao.ProductVariantDAO;
 import dao.SupplierDAO;
+import dal.DBContext;
 import entity.Brand;
 import entity.Category;
 import entity.Product;
@@ -14,25 +15,25 @@ import entity.ProductVariant;
 import entity.Supplier;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Paths;
 import java.sql.Date;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.UUID;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
+import java.nio.file.Paths;
+import java.util.Collection;
+import java.util.UUID;
 
 @WebServlet(name = "EditProductServlet", urlPatterns = {"/edit-product"})
 @MultipartConfig(
     fileSizeThreshold = 1024 * 1024, // 1 MB
-    maxFileSize = 1024 * 1024 * 10, // 10 MB
-    maxRequestSize = 1024 * 1024 * 100 // 100 MB
+    maxFileSize = 1024 * 1024 * 10,  // 10 MB
+    maxRequestSize = 1024 * 1024 * 50 // 50 MB
 )
 public class EditProductServlet extends HttpServlet {
     
@@ -40,67 +41,29 @@ public class EditProductServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            String productIdStr = request.getParameter("productId");
-            System.out.println("Received productId: " + productIdStr);
-            
-            if (productIdStr == null || productIdStr.trim().isEmpty()) {
-                request.setAttribute("errorMessage", "Product ID is required");
-                request.getRequestDispatcher("manager-product").forward(request, response);
-                return;
-            }
-            
-            int productId = Integer.parseInt(productIdStr);
-            System.out.println("Parsed productId: " + productId);
+            int productId = Integer.parseInt(request.getParameter("productId"));
             
             // Get product details with images and variants
             ProductDAO productDAO = new ProductDAO();
             Product product = productDAO.getProductWithImagesAndVariants(productId);
-            System.out.println("Retrieved product: " + (product != null ? product.toString() : "null"));
             
-            if (product == null) {
-                request.setAttribute("errorMessage", "Product not found with ID: " + productId);
-                request.getRequestDispatcher("manager-product").forward(request, response);
-                return;
+            if (product != null) {
+                // Get lists for dropdowns
+                CategoryDAO categoryDAO = new CategoryDAO();
+                BrandDAO brandDAO = new BrandDAO();
+                SupplierDAO supplierDAO = new SupplierDAO();
+                
+                request.setAttribute("product", product);
+                request.setAttribute("categories", categoryDAO.getAllCategories());
+                request.setAttribute("brands", brandDAO.getAllBrands());
+                request.setAttribute("suppliers", supplierDAO.getAllSuppliers());
+                
+                request.getRequestDispatcher("EditProduct.jsp").forward(request, response);
+            } else {
+                response.sendRedirect("manager-product");
             }
-            
-            // Get lists for dropdowns
-            CategoryDAO categoryDAO = new CategoryDAO();
-            BrandDAO brandDAO = new BrandDAO();
-            SupplierDAO supplierDAO = new SupplierDAO();
-            
-            List<Category> categories = categoryDAO.getAllCategories();
-            List<Brand> brands = brandDAO.getAllBrands();
-            List<Supplier> suppliers = supplierDAO.getAllSuppliers();
-            
-            System.out.println("Retrieved categories: " + (categories != null ? categories.size() : "null"));
-            System.out.println("Retrieved brands: " + (brands != null ? brands.size() : "null"));
-            System.out.println("Retrieved suppliers: " + (suppliers != null ? suppliers.size() : "null"));
-            
-            if (categories == null || brands == null || suppliers == null) {
-                request.setAttribute("errorMessage", "Failed to load required data for dropdowns");
-                request.getRequestDispatcher("manager-product").forward(request, response);
-                return;
-            }
-            
-            request.setAttribute("product", product);
-            request.setAttribute("categories", categories);
-            request.setAttribute("brands", brands);
-            request.setAttribute("suppliers", suppliers);
-            
-            request.getRequestDispatcher("EditProduct.jsp").forward(request, response);
         } catch (NumberFormatException e) {
-            System.out.println("NumberFormatException: " + e.getMessage());
-            request.setAttribute("errorMessage", "Invalid product ID format");
-            request.getRequestDispatcher("manager-product").forward(request, response);
-        } catch (IllegalArgumentException e) {
-            System.out.println("IllegalArgumentException: " + e.getMessage());
-            request.setAttribute("errorMessage", e.getMessage());
-            request.getRequestDispatcher("manager-product").forward(request, response);
-        } catch (Exception e) {
-            System.out.println("Error in EditProductServlet doGet: " + e.getMessage());
-            e.printStackTrace();
-            request.setAttribute("errorMessage", "An unexpected error occurred: " + e.getMessage());
-            request.getRequestDispatcher("manager-product").forward(request, response);
+            response.sendRedirect("manager-product");
         }
     }
     
@@ -142,18 +105,19 @@ public class EditProductServlet extends HttpServlet {
             String[] existingImageIds = request.getParameterValues("existingImageIds[]");
             int mainImageIndex = Integer.parseInt(request.getParameter("mainImage"));
             int currentImageIndex = 0;
+            boolean hasNewImage = false;
+            int firstNewImageIndex = -1;
             
             // Process existing images
             if (existingImageIds != null) {
+                ProductImageDAO imageDAO = new ProductImageDAO();
                 for (String imageId : existingImageIds) {
-                    ProductImage image = new ProductImage(
-                        Integer.parseInt(imageId),
-                        productId,
-                        null, // image_url will be set later
-                        currentImageIndex == mainImageIndex
-                    );
-                    images.add(image);
-                    currentImageIndex++;
+                    ProductImage existingImage = imageDAO.getImageById(Integer.parseInt(imageId));
+                    if (existingImage != null) {
+                        existingImage.setIs_main(false); // Tạm thời set false, sẽ xử lý lại sau
+                        images.add(existingImage);
+                        currentImageIndex++;
+                    }
                 }
             }
             
@@ -174,10 +138,27 @@ public class EditProductServlet extends HttpServlet {
                         0, // new image, no ID yet
                         productId,
                         "uploads/" + uniqueFileName,
-                        currentImageIndex == mainImageIndex
+                        false // Tạm thời set false, sẽ xử lý lại sau
                     );
+                    if (!hasNewImage) {
+                        hasNewImage = true;
+                        firstNewImageIndex = images.size(); // vị trí ảnh mới đầu tiên trong list images
+                    }
                     images.add(image);
                     currentImageIndex++;
+                }
+            }
+            
+            // Xác định ảnh chính
+            if (hasNewImage) {
+                // Nếu có ảnh mới, set ảnh mới đầu tiên là main
+                for (int i = 0; i < images.size(); i++) {
+                    images.get(i).setIs_main(i == firstNewImageIndex);
+                }
+            } else {
+                // Nếu không có ảnh mới, set theo radio button
+                for (int i = 0; i < images.size(); i++) {
+                    images.get(i).setIs_main(i == mainImageIndex);
                 }
             }
             

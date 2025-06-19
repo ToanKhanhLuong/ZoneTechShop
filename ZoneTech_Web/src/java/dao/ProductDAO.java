@@ -699,6 +699,73 @@ public class ProductDAO extends DBContext {
         return productList;
     }
 
+    public List<Product> getFilteredProducts(Integer categoryId, Integer brandId, Integer supplierId) {
+        List<Product> productList = new ArrayList<>();
+        StringBuilder query = new StringBuilder(
+            "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
+            "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, " +
+            "c.category_id, c.name AS category_name, " +
+            "b.brand_id, b.name AS brand_name, " +
+            "pi.image_url " +
+            "FROM Product p " +
+            "JOIN Category c ON p.category_id = c.category_id " +
+            "JOIN Brand b ON p.brand_id = b.brand_id " +
+            "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 " +
+            "WHERE 1=1 "
+        );
+
+        List<Object> params = new ArrayList<>();
+        
+        if (categoryId != null) {
+            query.append("AND p.category_id = ? ");
+            params.add(categoryId);
+        }
+        if (brandId != null) {
+            query.append("AND p.brand_id = ? ");
+            params.add(brandId);
+        }
+        if (supplierId != null) {
+            query.append("AND p.supplier_id = ? ");
+            params.add(supplierId);
+        }
+
+        try (PreparedStatement ps = connection.prepareStatement(query.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
+                    Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
+
+                    Product product = new Product(
+                        rs.getInt("product_id"),
+                        rs.getString("name"),
+                        rs.getString("description"),
+                        rs.getDouble("price"),
+                        rs.getInt("stock"),
+                        category.getCategory_id(),
+                        brand.getBrand_id(),
+                        rs.getInt("supplier_id"),
+                        rs.getDate("manufacture_date"),
+                        rs.getInt("warranty_period"),
+                        rs.getString("origin"),
+                        category,
+                        brand,
+                        mainImage
+                    );
+                    productList.add(product);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getFilteredProducts: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return productList;
+    }
+
     // Test method
     public static void main(String[] args) {
     ProductDAO dao = new ProductDAO();
