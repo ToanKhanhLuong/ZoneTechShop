@@ -28,6 +28,7 @@
 
         <!-- SweetAlert2 -->
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     </head>
     <body>
@@ -100,7 +101,10 @@
                                 </div>
 
                                 <div class="mb-3">
-                                    <span class="h5 current-price">${product.price}</span>
+                                    <span class="h5 current-price">
+                                        <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/>
+                                        VNĐ
+                                    </span>
                                 </div>
 
                                 <p>
@@ -296,49 +300,32 @@
                 <div class="row gx-4">
                     <div class="col-lg-8 mb-4">
                         <div class="border rounded-2 px-3 py-2 bg-white">
-                            <!-- Pills navs -->
-                            <ul class="nav nav-pills nav-justified mb-3" id="ex1" role="tablist">
-                                <li class="nav-item d-flex" role="presentation">
-                                    <a class="nav-link d-flex align-items-center justify-content-center w-100 active" id="ex1-tab-1" data-mdb-toggle="pill" href="#ex1-pills-1" role="tab" aria-controls="ex1-pills-1" aria-selected="true">Specification</a>
-                                </li>
-                                <li class="nav-item d-flex" role="presentation">
-                                    <a class="nav-link d-flex align-items-center justify-content-center w-100" id="ex1-tab-2" data-mdb-toggle="pill" href="#ex1-pills-2" role="tab" aria-controls="ex1-pills-2" aria-selected="false">Warranty info</a>
-                                </li>
-                                <li class="nav-item d-flex" role="presentation">
-                                    <a class="nav-link d-flex align-items-center justify-content-center w-100" id="ex1-tab-3" data-mdb-toggle="pill" href="#ex1-pills-3" role="tab" aria-controls="ex1-pills-3" aria-selected="false">Shipping info</a>
-                                </li>
-                                <li class="nav-item d-flex" role="presentation">
-                                    <a class="nav-link d-flex align-items-center justify-content-center w-100" id="ex1-tab-4" data-mdb-toggle="pill" href="#ex1-pills-4" role="tab" aria-controls="ex1-pills-4" aria-selected="false">Seller profile</a>
-                                </li>
-                            </ul>
-                            <!-- Pills navs -->
-
-                            <!-- Pills content -->
-                            <div class="tab-content" id="ex1-content">
-                                <div class="tab-pane fade show active" id="ex1-pills-1" role="tabpanel" aria-labelledby="ex1-tab-1">
-                                    <div class="mb-2">
-                                        <strong>Mô tả:</strong> <c:out value='${product.description}'/>
-                                    </div>
-                                    <div class="mb-2">
-                                        <strong>Ngày sản xuất:</strong> <fmt:formatDate value='${product.manufacture_date}' pattern="yyyy-MM-dd"/>
-                                    </div>
-                                    <div class="mb-2">
-                                        <strong>Xuất xứ:</strong> <c:out value='${product.origin}'/>
+                            <!-- Pills content đơn giản hóa, không dùng tab, chỉ chia 2 card -->
+                            <div class="row mt-4">
+                                <div class="col-md-7">
+                                    <div class="card mb-3 shadow-sm">
+                                        <div class="card-header bg-primary text-white" style="font-weight:600; font-size:1.15rem;">
+                                            Thông tin sản phẩm
+                                        </div>
+                                        <div class="card-body" style="font-size:1.08rem;">
+                                            <div class="mb-2"><strong style="color:#667eea;">Mô tả:</strong> ${product.description}</div>
+                                            <div class="mb-2"><strong style="color:#667eea;">Ngày sản xuất:</strong> <fmt:formatDate value='${product.manufacture_date}' pattern="yyyy-MM-dd"/></div>
+                                            <div class="mb-2"><strong style="color:#667eea;">Xuất xứ:</strong> ${product.origin}</div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="tab-pane fade mb-2" id="ex1-pills-2" role="tabpanel" aria-labelledby="ex1-tab-2">
-                                    <div class="mb-2">
-                                        <strong>Thời gian bảo hành:</strong> <c:out value='${product.warranty_period}'/>
+                                <div class="col-md-5">
+                                    <div class="card mb-3 shadow-sm">
+                                        <div class="card-header bg-secondary text-white" style="font-weight:600; font-size:1.15rem;">
+                                            Bảo hành
+                                        </div>
+                                        <div class="card-body" style="font-size:1.08rem;">
+                                            <div class="mb-2"><strong style="color:#667eea;">Thời gian bảo hành:</strong> ${product.warranty_period} tháng</div>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="tab-pane fade mb-2" id="ex1-pills-3" role="tabpanel" aria-labelledby="ex1-tab-3">
-                                    <p>Shipping information will be displayed here</p>
-                                </div>
-                                <div class="tab-pane fade mb-2" id="ex1-pills-4" role="tabpanel" aria-labelledby="ex1-tab-4">
-                                    <p>Seller profile information will be displayed here</p>
                                 </div>
                             </div>
-                            <!-- Pills content -->
+                            <!-- End Pills content đơn giản hóa -->
                         </div>
                         <!-- Card Chuyên mục nổi bật chuyển xuống đây -->
                         <div class="featured-category-card mt-4">
@@ -507,8 +494,10 @@
         <script src="js/nouislider.min.js"></script>
         <script src="js/jquery.zoom.min.js"></script>
         <script src="js/main.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
         <script>
+            
             document.addEventListener('DOMContentLoaded', function () {
                 const writeReviewBtn = document.getElementById('writeReviewBtn');
                 const closeReviewBtn = document.getElementById('closeReviewBtn');
@@ -854,3 +843,4 @@
         }
     }
 </style>
+
