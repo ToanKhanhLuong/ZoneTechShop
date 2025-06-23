@@ -2,9 +2,11 @@ package control;
 
 import dao.CartDAO;
 import dao.ProductDAO;
+import dao.ProductSpecDAO;
 import entity.Cart;
 import entity.CartItem;
 import entity.account;
+import entity.ProductSpec;
 import java.io.IOException;
 import java.util.List;
 import jakarta.servlet.ServletException;
@@ -80,6 +82,14 @@ public class CartControl extends HttpServlet {
                         System.out.println("Debug - Getting cart items for cart ID: " + cart.getCart_id());
                         List<CartItem> cartItems = cartDAO.getCartItemsByCartId(cart.getCart_id());
                         System.out.println("Debug - Cart items retrieved: " + (cartItems != null ? cartItems.size() : "null"));
+                        // Lấy specs cho từng variant nếu chưa có
+                        ProductSpecDAO productSpecDAO = new ProductSpecDAO();
+                        for (CartItem item : cartItems) {
+                            if (item.getProductVariant() != null && (item.getProductVariant().getSpecs() == null || item.getProductVariant().getSpecs().isEmpty())) {
+                                List<ProductSpec> specs = productSpecDAO.getSpecsByVariantId(item.getProductVariant().getVariantId());
+                                item.getProductVariant().setSpecs(specs);
+                            }
+                        }
                         
                         if (cartItems != null) {
                             for (CartItem item : cartItems) {

@@ -6,12 +6,14 @@ import dao.ProductDAO;
 import dao.ProductImageDAO;
 import dao.ProductVariantDAO;
 import dao.SupplierDAO;
+import dao.ProductSpecDAO;
 import entity.Brand;
 import entity.Category;
 import entity.Product;
 import entity.ProductImage;
 import entity.ProductVariant;
 import entity.Supplier;
+import entity.ProductSpec;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Paths;
@@ -212,6 +214,32 @@ public class EditProductServlet extends HttpServlet {
                 request.getSession().setAttribute("successMessage", "Product updated successfully!");
             } else {
                 request.getSession().setAttribute("errorMessage", "Failed to update product. Please try again.");
+            }
+            
+            // Sau khi update product và variants, xử lý update/insert specs
+            String[] specTypeIds = request.getParameterValues("specTypeIds[]");
+            String[] specValues = request.getParameterValues("specValues[]");
+            String[] displayOrders = request.getParameterValues("displayOrders[]");
+            String[] specIds = request.getParameterValues("specIds[]"); // Nếu có truyền spec_id để update
+            if (specTypeIds != null && specValues != null && displayOrders != null && variantIds != null) {
+                ProductSpecDAO specDAO = new ProductSpecDAO();
+                for (int i = 0; i < specTypeIds.length; i++) {
+                    ProductSpec spec = new ProductSpec();
+                    spec.setSpecTypeId(Integer.parseInt(specTypeIds[i]));
+                    spec.setSpecValue(specValues[i]);
+                    spec.setDisplayOrder(Integer.parseInt(displayOrders[i]));
+                    int variantId = 0;
+                    if (variantIds[i] != null && !variantIds[i].isEmpty()) {
+                        try { variantId = Integer.parseInt(variantIds[i]); } catch (Exception ex) { variantId = 0; }
+                    }
+                    // Nếu có spec_id thì update, không thì insert
+                    if (specIds != null && i < specIds.length && specIds[i] != null && !specIds[i].isEmpty()) {
+                        spec.setSpecId(Integer.parseInt(specIds[i]));
+                        specDAO.updateProductSpec(spec);
+                    } else if (variantId > 0) {
+                        specDAO.insertProductSpec(spec, variantId);
+                    }
+                }
             }
             
         } catch (Exception e) {

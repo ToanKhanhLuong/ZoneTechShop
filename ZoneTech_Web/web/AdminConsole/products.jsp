@@ -192,6 +192,7 @@
                                                 <th>Manufacture Date</th>
                                                 <th>Warranty</th>
                                                 <th>Origin</th>
+                                                <th><strong>Thông số kỹ thuật</strong></th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
@@ -213,6 +214,20 @@
                                                     <td>${p.manufacture_date}</td>
                                                     <td><span class="badge badge-warning">${p.warranty_period} months</span></td>
                                                     <td>${p.origin}</td>
+                                                    <td>
+                                                        <c:if test="${not empty p.productVariant.specs}">
+                                                            <c:set var="count" value="0" />
+                                                            <c:forEach var="spec" items="${p.productVariant.specs}">
+                                                                <c:if test="${spec.displayName == 'CPU' || spec.displayName == 'RAM' || spec.displayName == 'VGA'}">
+                                                                    <span class="badge badge-info">${spec.displayName}: ${spec.specValue}</span>
+                                                                    <c:set var="count" value="${count + 1}" />
+                                                                </c:if>
+                                                                <c:if test="${count == 3}">
+                                                                    <c:break/>
+                                                                </c:if>
+                                                            </c:forEach>
+                                                        </c:if>
+                                                    </td>
                                                     <td>
                                                         <div class="btn-group" role="group">
                                                             <a href="view-product?id=${p.product_id}" class="btn btn-sm btn-info" title="View">

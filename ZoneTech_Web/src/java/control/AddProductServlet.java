@@ -24,6 +24,8 @@ import java.io.File;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.UUID;
+import dao.ProductSpecDAO;
+import entity.ProductSpec;
 
 @WebServlet(name = "AddProductServlet", urlPatterns = {"/add-product"})
 @MultipartConfig(
@@ -128,7 +130,37 @@ public class AddProductServlet extends HttpServlet {
             ProductDAO productDAO = new ProductDAO();
             boolean success = productDAO.addProductWithImagesAndVariants(product, images, variants);
 
+            // Sau khi thêm product và variants, thêm specs cho từng variant
             if (success) {
+                // Lấy lại productId vừa thêm (có thể cần sửa lại hàm addProductWithImagesAndVariants để trả về productId)
+                // Hoặc lấy product mới nhất theo tên, hoặc lấy lại theo logic của bạn
+                // Ở đây giả sử bạn đã có productId và các variantId tương ứng
+                // Đọc các mảng specTypeIds[], specValues[], displayOrders[]
+                String[] specTypeIds = request.getParameterValues("specTypeIds[]");
+                String[] specValues = request.getParameterValues("specValues[]");
+                String[] displayOrders = request.getParameterValues("displayOrders[]");
+                String[] variantIds = request.getParameterValues("variantIds[]");
+                // Giả sử mỗi spec thuộc về variant đầu tiên (hoặc bạn có logic mapping riêng)
+                if (specTypeIds != null && specValues != null && displayOrders != null && variantIds != null) {
+                    ProductSpecDAO specDAO = new ProductSpecDAO();
+                    for (int i = 0; i < specTypeIds.length; i++) {
+                        ProductSpec spec = new ProductSpec();
+                        spec.setSpecTypeId(Integer.parseInt(specTypeIds[i]));
+                        spec.setSpecValue(specValues[i]);
+                        spec.setDisplayOrder(Integer.parseInt(displayOrders[i]));
+                        int variantId = 0;
+                        if (variantIds[i] != null && !variantIds[i].isEmpty()) {
+                            try { variantId = Integer.parseInt(variantIds[i]); } catch (Exception ex) { variantId = 0; }
+                        }
+                        // Nếu variantId = 0, gán cho variant đầu tiên
+                        if (variantId == 0 && !variants.isEmpty()) {
+                            variantId = variants.get(0).getVariantId();
+                        }
+                        if (variantId > 0) {
+                            specDAO.insertProductSpec(spec, variantId);
+                        }
+                    }
+                }
                 response.sendRedirect("manager-product");
             } else {
                 request.setAttribute("errorMessage", "Failed to add product. Please try again.");

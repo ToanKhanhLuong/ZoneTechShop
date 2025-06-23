@@ -7,6 +7,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import dao.ProductSpecDAO;
+import entity.ProductSpec;
 
 public class ProductVariantDAO extends DBContext {
     
@@ -87,13 +89,17 @@ public class ProductVariantDAO extends DBContext {
             ResultSet rs = ps.executeQuery();
             
             if (rs.next()) {
-                return new ProductVariant(
+                ProductVariant variant = new ProductVariant(
                     rs.getInt("variant_id"),
                     rs.getInt("product_id"),
                     rs.getString("spec"),
                     rs.getInt("stock"),
                     rs.getDouble("price")
                 );
+                ProductSpecDAO specDAO = new ProductSpecDAO();
+                List<ProductSpec> specs = specDAO.getSpecsByVariantId(variant.getVariantId());
+                variant.setSpecs(specs);
+                return variant;
             }
         } catch (SQLException e) {
             System.out.println("Error in getVariantById: " + e.getMessage());
@@ -104,11 +110,28 @@ public class ProductVariantDAO extends DBContext {
     // Test method
     public static void main(String[] args) {
         ProductVariantDAO dao = new ProductVariantDAO();
-        List<ProductVariant> variants = dao.getVariantsByProductId(1); // Test with product ID 1
-        for (ProductVariant variant : variants) {
-            System.out.println(variant.getVariantId() + ": " + variant.getSpec() + 
-                    " - Price: " + variant.getPrice() + 
-                    " - Stock: " + variant.getStock());
+        int testVariantId = 1; // Thay bằng variantId phù hợp với DB của bạn
+        ProductVariant variant = dao.getVariantById(testVariantId);
+        if (variant != null) {
+            System.out.println("VariantId: " + variant.getVariantId()
+                + ", ProductId: " + variant.getProductId()
+                + ", Spec: " + variant.getSpec()
+                + ", Stock: " + variant.getStock()
+                + ", Price: " + variant.getPrice());
+            if (variant.getSpecs() != null) {
+                System.out.println("Specs:");
+                for (entity.ProductSpec spec : variant.getSpecs()) {
+                    System.out.println("  SpecId: " + spec.getSpecId()
+                        + ", SpecTypeId: " + spec.getSpecTypeId()
+                        + ", DisplayName: " + spec.getDisplayName()
+                        + ", GroupName: " + spec.getGroupName()
+                        + ", SpecValue: " + spec.getSpecValue()
+                        + ", Unit: " + spec.getUnit()
+                        + ", DisplayOrder: " + spec.getDisplayOrder());
+                }
+            }
+        } else {
+            System.out.println("No variant found with id " + testVariantId);
         }
     }
 } 

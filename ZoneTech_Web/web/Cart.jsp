@@ -74,11 +74,13 @@
                                                                 <c:out value="${item.product.name}"/>
                                                             </a>
                                                         </h3>
-                                                        <c:if test="${item.productVariant != null}">
-                                                            <p class="small">
-                                                                Variant: <c:out value="${item.productVariant.spec}"/>
-                                                            </p>
-                                                        </c:if>
+                                                        <ul class="text-muted small">
+                                                            <c:forEach var="spec" items="${item.productVariant.specs}">
+                                                                <c:if test="${spec.displayName == 'CPU' || spec.displayName == 'RAM' || spec.displayName == 'VGA'}">
+                                                                    <li>${spec.displayName}: ${spec.specValue}</li>
+                                                                </c:if>
+                                                            </c:forEach>
+                                                        </ul>
                                                         <div class="m-t-sm">
                                                             <form action="CartControl" method="post" style="display: inline;">
                                                                 <input type="hidden" name="action" value="delete"/>

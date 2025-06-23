@@ -74,8 +74,18 @@
                                             <div class="col-md-5 my-auto d-flex align-items-center">
                                                 <img src="${item.product.mainImage.image_url}" alt="${item.product.name}" style="width: 80px; height: 80px; object-fit: cover;">
                                                 <div style="margin-left: 15px;">
-                                                    <h6 class="product-name mb-0">${item.product.name}</h6>
-                                                    <small class="text-muted">Phân loại: ${item.productVariant.spec}</small><br>
+                                                    <h6 class="product-name mb-0">
+                                                        <a href="DetailProductControl?product_id=${item.product.product_id}" class="text-navy">
+                                                            ${item.product.name}
+                                                        </a>
+                                                    </h6>
+                                                    <ul class="text-muted small">
+                                                        <c:forEach var="spec" items="${item.productVariant.specs}">
+                                                            <c:if test="${spec.displayName == 'CPU' || spec.displayName == 'RAM' || spec.displayName == 'VGA'}">
+                                                                <li>${spec.displayName}: ${spec.specValue}</li>
+                                                            </c:if>
+                                                        </c:forEach>
+                                                    </ul>
                                                     <small class="text-muted">Đã thêm: <fmt:formatDate value="${item.added_at}" pattern="dd/MM/yyyy"/></small>
                                                 </div>
                                             </div>

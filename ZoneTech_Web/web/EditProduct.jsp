@@ -231,6 +231,78 @@
                                 <i class="fas fa-plus"></i> Add More Variants
                             </button>
 
+                            <!-- Product Specs Section -->
+                            <h4 class="mt-4 mb-3">Product Specifications</h4>
+                            <div id="specContainer">
+                                <c:choose>
+                                    <c:when test="${not empty product.specs}">
+                                        <c:forEach items="${product.specs}" var="spec" varStatus="status">
+                                            <div class="row mb-2 spec-row">
+                                                <div class="col-md-4">
+                                                    <label class="form-label required">Spec Type</label>
+                                                    <select class="form-select" name="specTypeIds[]">
+                                                        <option value="">Select Spec Type</option>
+                                                        <c:forEach items="${specTypes}" var="type">
+                                                            <option value="${type.specTypeId}" ${type.specTypeId == spec.specTypeId ? 'selected' : ''} >${type.displayName}</option>
+                                                        </c:forEach>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label required">Spec Value</label>
+                                                    <input type="text" class="form-control" name="specValues[]" value="${spec.specValue}" required>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Display Order</label>
+                                                    <input type="number" class="form-control" name="displayOrders[]" min="1" value="${spec.displayOrder}">
+                                                </div>
+                                                <div class="col-md-2 d-flex align-items-end">
+                                                    <input type="hidden" name="variantIds[]" value="${spec.variantId}">
+                                                    <button type="button" class="btn btn-danger remove-spec-btn" onclick="removeSpec(this)">X</button>
+                                                </div>
+                                            </div>
+                                        </c:forEach>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <c:forEach begin="0" end="4" varStatus="status">
+                                            <div class="row mb-2 spec-row">
+                                                <div class="col-md-4">
+                                                    <label class="form-label required">Spec Type</label>
+                                                    <select class="form-select" name="specTypeIds[]">
+                                                        <option value="">Select Spec Type</option>
+                                                        <c:forEach items="${specTypes}" var="type">
+                                                            <option value="${type.specTypeId}">${type.displayName}</option>
+                                                        </c:forEach>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label required">Spec Value</label>
+                                                    <input type="text" class="form-control" name="specValues[]" required>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Display Order</label>
+                                                    <input type="number" class="form-control" name="displayOrders[]" min="1" value="${status.index + 1}">
+                                                </div>
+                                                <div class="col-md-2 d-flex align-items-end">
+                                                    <input type="hidden" name="variantIds[]" value="">
+                                                    <button type="button" class="btn btn-danger remove-spec-btn" onclick="removeSpec(this)">X</button>
+                                                </div>
+                                            </div>
+                                        </c:forEach>
+                                    </c:otherwise>
+                                </c:choose>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary mb-4" onclick="addSpec()">
+                                <i class="fas fa-plus"></i> Thêm thông số
+                            </button>
+
+                            <!-- Ẩn template option để lấy bằng JS -->
+                            <select id="specTypeTemplate" style="display:none">
+                                <option value="">Select Spec Type</option>
+                                <c:forEach items="${specTypes}" var="type">
+                                    <option value="${type.specTypeId}">${type.displayName}</option>
+                                </c:forEach>
+                            </select>
+
                             <div class="d-flex justify-content-between">
                                 <button type="submit" class="btn btn-primary">
                                     <i class="fas fa-save"></i> Save Changes
@@ -322,6 +394,44 @@
                     row.remove();
                 } else {
                     alert('At least one variant is required!');
+                }
+            }
+
+            function addSpec() {
+                const container = document.getElementById('specContainer');
+                const newRow = document.createElement('div');
+                newRow.className = 'row mb-2 spec-row';
+                // Lấy option từ select ẩn
+                var specTypeOptions = document.getElementById('specTypeTemplate').innerHTML;
+                newRow.innerHTML = `
+                    <div class="col-md-4">
+                        <label class="form-label required">Spec Type</label>
+                        <select class="form-select" name="specTypeIds[]">
+                            ${specTypeOptions}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label required">Spec Value</label>
+                        <input type="text" class="form-control" name="specValues[]" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Display Order</label>
+                        <input type="number" class="form-control" name="displayOrders[]" min="1">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <input type="hidden" name="variantIds[]" value="">
+                        <button type="button" class="btn btn-danger remove-spec-btn" onclick="removeSpec(this)">X</button>
+                    </div>
+                `;
+                container.appendChild(newRow);
+            }
+
+            function removeSpec(btn) {
+                const row = btn.closest('.spec-row');
+                if (document.getElementsByClassName('spec-row').length > 1) {
+                    row.remove();
+                } else {
+                    alert('At least one spec is required!');
                 }
             }
         </script>

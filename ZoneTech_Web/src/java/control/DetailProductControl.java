@@ -15,6 +15,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import dao.ProductDAO;
 import entity.Product;
 import java.util.List;
+import dao.ProductVariantDAO;
+import entity.ProductVariant;
+import dao.ProductReviewArticleDAO;
+import entity.ProductReviewArticle;
 
 /**
  *
@@ -50,9 +54,25 @@ public class DetailProductControl extends HttpServlet {
                     if (relatedProducts.size() > 4) {
                         relatedProducts = relatedProducts.subList(0, 4);
                     }
-                    
+
+                    // Lấy ProductVariant đầu tiên (hoặc theo logic của bạn)
+                    ProductVariantDAO variantDAO = new ProductVariantDAO();
+                    List<ProductVariant> variants = variantDAO.getVariantsByProductId(product.getProduct_id());
+                    ProductVariant productVariant = null;
+                    if (variants != null && !variants.isEmpty()) {
+                        productVariant = variants.get(0); // hoặc chọn theo nhu cầu
+                        // Đảm bảo specs đã được load trong DAO
+                        productVariant = variantDAO.getVariantById(productVariant.getVariantId());
+                    }
+
+                    // Lấy danh sách bài viết đánh giá
+                    ProductReviewArticleDAO reviewArticleDAO = new ProductReviewArticleDAO();
+                    List<ProductReviewArticle> reviews = reviewArticleDAO.getByProductId(product.getProduct_id());
+                    request.setAttribute("reviews", reviews);
+
                     request.setAttribute("product", product);
                     request.setAttribute("relatedProducts", relatedProducts);
+                    request.setAttribute("productVariant", productVariant);
                     request.getRequestDispatcher("DetailProduct.jsp").forward(request, response);
                 } else {
                     response.sendRedirect("HomePage.jsp");

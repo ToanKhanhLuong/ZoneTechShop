@@ -28,7 +28,7 @@
 
         <!-- SweetAlert2 -->
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        
 
     </head>
     <body>
@@ -86,17 +86,6 @@
                                     <span style="color:#888;">|</span>
                                 </div>
                                 <div class="d-flex flex-row my-3">
-                                    <div class="text-warning mb-1 me-2" style="font-size:1.3rem;">
-                                        <i class="fa fa-star"></i>
-                                        <i class="fa fa-star"></i>
-                                        <i class="fa fa-star"></i>
-                                        <i class="fa fa-star"></i>
-                                        <i class="fas fa-star-half-alt"></i>
-                                        <span class="ms-1">
-                                            4.5
-                                        </span>
-                                    </div>
-                                    <span class="text-muted"><i class="fas fa-shopping-basket fa-sm mx-1"></i>154 orders</span>
                                     <span class="text-success ms-2">In stock</span>
                                 </div>
 
@@ -128,6 +117,42 @@
                                     <dd class="col-9"><c:out value='${product.warranty_period}'/> tháng</dd>
 
                                 </div>
+
+                                <!-- Thông số kỹ thuật sản phẩm (accordion) -->
+                                <div class="featured-category-card mt-4">
+                                    <div class="accordion" id="specAccordion">
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header" id="headingSpec">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSpec" aria-expanded="false" aria-controls="collapseSpec">
+                                                    Thông số kỹ thuật
+                                                </button>
+                                            </h2>
+                                            <div id="collapseSpec" class="accordion-collapse collapse" aria-labelledby="headingSpec" data-bs-parent="#specAccordion">
+                                                <div class="accordion-body">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered align-middle">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th><strong>Tên thông số</strong></th>
+                                                                    <th><strong>Cấu hình</strong></th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <c:forEach var="spec" items="${productVariant.specs}">
+                                                                    <tr>
+                                                                        <td><strong>${spec.displayName}</strong></td>
+                                                                        <td><strong>${spec.specValue} ${spec.unit}</strong></td>
+                                                                    </tr>
+                                                                </c:forEach>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Thông số kỹ thuật (accordion) -->
 
                                 <hr />
 
@@ -327,6 +352,24 @@
                             </div>
                             <!-- End Pills content đơn giản hóa -->
                         </div>
+                        <!-- Block hiển thị bài viết đánh giá sản phẩm -->
+                        <div class="product-review-article-block mt-4">
+                            <h4 class="mb-3">📚 Bài viết đánh giá</h4>
+                            <c:forEach var="review" items="${reviews}">
+                                <div class="review-card mb-4 p-3 border rounded-3 bg-white shadow-sm">
+                                    <h5 class="mb-2" style="color:#1976d2; font-weight:700;">${review.title}</h5>
+                                    <p class="text-muted mb-2">Ngày: <fmt:formatDate value="${review.created_at}" pattern="dd-MM-yyyy"/></p>
+                                    <c:if test="${not empty review.image_url}">
+                                        <div class="text-center">
+                                            <img src="${review.image_url}" alt="${review.title}" style="width: 100%; max-width: 500px; margin-bottom: 10px; border-radius:8px; display: inline-block;" />
+                                        </div>
+                                    </c:if>
+                                    <p><strong>${review.summary}</strong></p>
+                                    <div>${review.content}</div>
+                                </div>
+                            </c:forEach>
+                        </div>
+                        <!-- End block bài viết đánh giá -->
                         <!-- Card Chuyên mục nổi bật chuyển xuống đây -->
                         <div class="featured-category-card mt-4">
                             <h4 class="mb-3">Chuyên mục nổi bật</h4>

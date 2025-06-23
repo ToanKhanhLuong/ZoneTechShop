@@ -18,6 +18,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.util.List;
+import dao.ProductSpecDAO;
+import entity.ProductSpec;
 
 /**
  *
@@ -174,6 +176,14 @@ public class WishlistControl extends HttpServlet {
             
             // Get wishlist items
             List<WishlistItem> wishlistItems = wishlistDAO.getWishlistItemsByWishlistId(wishlist.getWishlist_id());
+            // Lấy specs cho từng variant nếu chưa có
+            ProductSpecDAO productSpecDAO = new ProductSpecDAO();
+            for (WishlistItem item : wishlistItems) {
+                if (item.getProductVariant() != null && (item.getProductVariant().getSpecs() == null || item.getProductVariant().getSpecs().isEmpty())) {
+                    List<ProductSpec> specs = productSpecDAO.getSpecsByVariantId(item.getProductVariant().getVariantId());
+                    item.getProductVariant().setSpecs(specs);
+                }
+            }
             
             // Set attributes for JSP
             request.setAttribute("wishlist", wishlist);
