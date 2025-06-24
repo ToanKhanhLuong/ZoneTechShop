@@ -92,7 +92,7 @@
             <ul style="list-style: none; padding: 0; margin: 0;">
               <c:forEach items="${categoryList}" var="category">
                 <li>
-                  <a href="#" style="color: #333; text-decoration: none; display: flex; align-items: center; padding: 10px 24px;">
+                  <a href="pc-gaming-stream?id=${category.category_id}" style="color: #333; text-decoration: none; display: flex; align-items: center; padding: 10px 24px;">
                     <i class="fa fa-laptop" style="margin-right: 10px;"></i>
                     ${category.name}
                   </a>
