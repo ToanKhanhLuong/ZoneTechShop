@@ -14,11 +14,12 @@ public class PcGamingStream extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
         ProductDAO productDAO = new ProductDAO();
-        String pcGamingCategoryId = request.getParameter("id"); // ID của PC Gaming
+        String pcGamingCategoryId = request.getParameter("id"); // Get id from Danh mục sản phẩm
+        System.out.println("id của PC Gaming: " + pcGamingCategoryId);
+        
         List<Product> pcGamingProducts = productDAO.getProductsByCategoryId(Integer.parseInt(pcGamingCategoryId));
         request.setAttribute("categoryName", "PC Gaming");
         request.setAttribute("productList", pcGamingProducts);
-        RequestDispatcher rd = request.getRequestDispatcher("DetailCategory.jsp");
-        rd.forward(request, response);
+        request.getRequestDispatcher("DetailCategory.jsp").forward(request, response);
     }
 } 

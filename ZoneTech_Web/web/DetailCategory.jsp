@@ -9,6 +9,7 @@
 </head>
 <body>
     <jsp:include page="HomePage/Header.jsp"/>
+    
     <div class="container">
         <h2 style="margin: 30px 0 20px 0;">${categoryName}</h2>
         <div class="row">
@@ -18,7 +19,7 @@
                         <img class="card-img-top" src="${prod.image}" alt="${prod.name}" style="height:180px;object-fit:cover;">
                         <div class="card-body">
                             <h5 class="card-title">${prod.name}</h5>
-                            <p class="card-text" style="color:#e74c3c;font-weight:bold;">${prod.price}â«</p>
+                            <p class="card-text" style="color:#e74c3c;font-weight:bold;">${prod.price}</p>
                         </div>
                     </div>
                 </div>

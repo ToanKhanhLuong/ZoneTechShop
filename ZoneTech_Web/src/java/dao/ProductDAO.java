@@ -637,7 +637,16 @@ public class ProductDAO extends DBContext {
 
             int testProductId = 2; // 👉 Bạn có thể thay đổi productId này theo dữ liệu có thật trong DB
             Product product = dao.getProductWithImagesAndVariants(testProductId);
-
+            int testCategoryId = 1;
+            List<Product> pro = new ArrayList<>();
+            pro = dao.getProductsByCategoryId(testCategoryId);
+            System.out.println("----------------Test product by Category----------------");
+            for (Product po : pro) {
+                System.out.println(po.toString());
+            }
+            
+            
+            
             if (product != null) {
                 System.out.println("----- PRODUCT DETAILS -----");
                 System.out.println("ID: " + product.getProduct_id());
