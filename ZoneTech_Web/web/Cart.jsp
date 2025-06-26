@@ -112,7 +112,10 @@
 
                             </div>
                             <div class="ibox-content">
-                                <button class="btn btn-primary pull-right"><i class="fa fa-shopping-cart"></i> Checkout</button>
+                                <form action="CartControl" method="get" style="display:inline;">
+                                    <input type="hidden" name="action" value="checkout"/>
+                                    <button type="submit" class="btn btn-primary pull-right"><i class="fa fa-shopping-cart"></i> Checkout</button>
+                                </form>
                                 <button class="btn btn-white"><i class="fa fa-arrow-left"></i> Continue shopping</button>
 
                             </div>

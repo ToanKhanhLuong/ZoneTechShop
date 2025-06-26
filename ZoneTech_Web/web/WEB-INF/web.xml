@@ -33,7 +33,7 @@
     
     <servlet>
         <servlet-name>ajaxServlet</servlet-name>
-        <servlet-class>com.vnpay.common.ajaxServlet</servlet-class>
+        <servlet-class>common.ajaxServlet</servlet-class>
     </servlet>
     <servlet-mapping>
         <servlet-name>ajaxServlet</servlet-name>
@@ -42,7 +42,7 @@
     
     <servlet>
         <servlet-name>VnpayReturn</servlet-name>
-        <servlet-class>com.vnpay.common.VnpayReturn</servlet-class>
+        <servlet-class>common.VnpayReturn</servlet-class>
     </servlet>
     <servlet-mapping>
         <servlet-name>VnpayReturn</servlet-name>

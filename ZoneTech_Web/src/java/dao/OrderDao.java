@@ -11,7 +11,7 @@ import java.sql.Date;
 public class OrderDao extends DBContext {
 
     public int insertOrder(Order order) {
-        String sql = "INSERT INTO [Orders] (UserID, OrderDate, TotalPrice, Status, PromotionId) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Orders (user_id, order_date, total_price, status, promotion_id) VALUES (?, ?, ?, ?, ?)";
         int orderId = -1;
 
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -44,11 +44,13 @@ public class OrderDao extends DBContext {
     }
 
     public boolean updateOrderStatus(Order order) {
-        String sql = "UPDATE [Orders] SET Status = ? WHERE OrderID = ?";
+        String sql = "UPDATE [Orders] SET status = ? WHERE order_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, order.getStatus());
             ps.setInt(2, order.getOrderId());
+            System.out.println("Updating order_id: " + order.getOrderId() + " to status: " + order.getStatus());
             int rowsAffected = ps.executeUpdate();
+            System.out.println("Rows affected: " + rowsAffected);
             return rowsAffected > 0;
         } catch (SQLException e) {
             System.out.println("Error updating order status: " + e.getMessage());

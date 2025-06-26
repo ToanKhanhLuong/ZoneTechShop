@@ -26,6 +26,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import common.Config;
+import entity.account;
 
 /**
  *
@@ -38,7 +39,7 @@ public class ajaxServlet extends HttpServlet {
             throws ServletException, IOException {
         String bankCode = req.getParameter("bankCode");
         if(req.getParameter("totalBill") == null) {
-         resp.sendRedirect("cart");//create cart servlet
+         resp.sendRedirect("CartControl");//create cart servlet
          return;
         }
         double amountDouble = Double.parseDouble(req.getParameter("totalBill"));
@@ -46,7 +47,16 @@ public class ajaxServlet extends HttpServlet {
         OrderDao orderDao = new OrderDao();
         //Gia su user login co id = 1
         //phan id user se lay tu sesson (user dang login)
-        int userId = 1;
+        HttpSession session = req.getSession();
+        account currentUser = (account) session.getAttribute("acc");
+        int userId;
+        if (currentUser != null) {
+            userId = currentUser.getUser_id();
+        } else {
+            // Nếu chưa đăng nhập, chuyển hướng về trang đăng nhập hoặc xử lý phù hợp
+            resp.sendRedirect("Login.jsp");
+            return;
+        }
         
         Order order = new Order();
         order.setUserId(userId);
@@ -55,7 +65,7 @@ public class ajaxServlet extends HttpServlet {
         int orderId = orderDao.insertOrder(order);
         
         if(orderId < 1) {
-          resp.sendRedirect("cart");
+          resp.sendRedirect("CartControl");
           return;
         }
         String vnp_Version = "2.1.0";

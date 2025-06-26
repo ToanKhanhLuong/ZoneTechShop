@@ -231,6 +231,32 @@ public class CartControl extends HttpServlet {
                     cartDAO.deleteCartItem(deleteItemId);
                     response.sendRedirect("CartControl?action=view");
                     break;
+                case "checkout":
+                    try {
+                        Cart cart = cartDAO.getCartByUserId(user.getUser_id());
+                        if (cart == null) {
+                            int cartId = cartDAO.createCart(user.getUser_id());
+                            cart = new Cart();
+                            cart.setCart_id(cartId);
+                            cart.setUser_id(user.getUser_id());
+                        }
+                        List<CartItem> cartItems = cartDAO.getCartItemsByCartId(cart.getCart_id());
+                        ProductSpecDAO productSpecDAO = new ProductSpecDAO();
+                        for (CartItem item : cartItems) {
+                            if (item.getProductVariant() != null && (item.getProductVariant().getSpecs() == null || item.getProductVariant().getSpecs().isEmpty())) {
+                                List<ProductSpec> specs = productSpecDAO.getSpecsByVariantId(item.getProductVariant().getVariantId());
+                                item.getProductVariant().setSpecs(specs);
+                            }
+                        }
+                        double total = calculateCartTotal(cartItems);
+                        request.setAttribute("cartItems", cartItems);
+                        request.setAttribute("cartTotal", total);
+                        request.getRequestDispatcher("payment.jsp").forward(request, response);
+                    } catch (Exception e) {
+                        request.setAttribute("error", "An error occurred: " + e.getMessage());
+                        request.getRequestDispatcher("Cart.jsp").forward(request, response);
+                    }
+                    break;
                 default:
                     response.sendRedirect("CartControl?action=view");
                     break;

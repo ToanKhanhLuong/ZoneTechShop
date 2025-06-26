@@ -5,6 +5,8 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -26,41 +28,33 @@
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Tên Sách</th>
-                <th>Tác Giả</th>
+                <th>Tên Sản Phẩm</th>
+                <th>Số lượng</th>
                 <th>Giá</th>
+                <th>Thành tiền</th>
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td>1</td>
-                <td>Clean Code</td>
-                <td>Robert C. Martin</td>
-                <td>299900 vnd</td>
-            </tr>
-            <tr>
-                <td>2</td>
-                <td>The Pragmatic Programmer</td>
-                <td>Andrew Hunt</td>
-                <td>355000 vnd</td>
-            </tr>
-            <tr>
-                <td>3</td>
-                <td>Design Patterns</td>
-                <td>Erich Gamma</td>
-                <td>120000 vnd</td>
-            </tr>
+            <c:forEach var="item" items="${cartItems}">
+                <tr>
+                    <td>${item.product.product_id}</td>
+                    <td>${item.product.name}</td>
+                    <td>${item.quantity}</td>
+                    <td><fmt:formatNumber value="${item.productVariant != null ? item.productVariant.price : item.product.price}" type="number" minFractionDigits="0"/> vnd</td>
+                    <td><fmt:formatNumber value="${(item.productVariant != null ? item.productVariant.price : item.product.price) * item.quantity}" type="number" minFractionDigits="0"/> vnd</td>
+                </tr>
+            </c:forEach>
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="3" class="total">Tổng Tiền:</td>
-                <td class="total">1174900 vnd</td>
+                <td colspan="4" class="total">Tổng Tiền:</td>
+                <td class="total"><fmt:formatNumber value="${cartTotal}" type="number" minFractionDigits="0"/> vnd</td>
             </tr>
         </tfoot>
     </table>
 
     <form action="payment" method="post">
-        <input type="hidden" name="totalBill" value="1074900">
+        <input type="hidden" name="totalBill" value="${cartTotal}">
         <button type="submit">Đặt Mua</button>
     </form>
 </body>
