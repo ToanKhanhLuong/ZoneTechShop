@@ -38,7 +38,7 @@ public class SearchControl extends HttpServlet {
         try {
             String txtSearch = request.getParameter("txt");
             if (txtSearch == null || txtSearch.trim().isEmpty()) {
-                response.sendRedirect("HomePage.jsp");
+                response.sendRedirect("productList");
                 return;
             }
             

@@ -57,6 +57,6 @@ public class GoogleLoginHandler extends HttpServlet {
         HttpSession session = request.getSession();
         session.setAttribute("acc", acc);
         session.setAttribute("isGoogleAccount", true);
-        response.sendRedirect("HomePage.jsp");
+        response.sendRedirect("productList");
     }
 }

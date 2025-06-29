@@ -270,6 +270,18 @@ public class CartDAO extends DBContext {
         }
     }
 
+    // Xóa toàn bộ sản phẩm trong giỏ hàng
+    public void clearCart(int cartId) {
+        String sql = "DELETE FROM Cart_Item WHERE cart_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, cartId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Error clearing cart: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     public static void main(String[] args) {
         CartDAO cartDAO = new CartDAO();
         int userId = 8; // Assuming user with ID 1 exists for testing

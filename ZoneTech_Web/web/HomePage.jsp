@@ -6,40 +6,15 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+
 <%@ page import="dao.CategoryDAO" %>
 <%@ page import="dao.ProductDAO" %>
 <%@ page import="entity.Category" %>
 <%@ page import="entity.Product" %>
 <%@ page import="java.util.List" %>
 
-<% 
-    CategoryDAO categoryDAO = new CategoryDAO();
-    List<Category> categoryList = categoryDAO.getAllCategories();
-    request.setAttribute("categoryList", categoryList);
-    
-    // Load PC GAMING products
-    ProductDAO productDAO = new ProductDAO();
-    List<Product> pcGamingProducts = productDAO.getProductsByCategoryId(1); // Assuming 1 is the category ID for PC GAMING
-    request.setAttribute("pcGamingProducts", pcGamingProducts);
-    
-    // Load PC VĂN PHÒNG products
-    List<Product> pcVanPhongProducts = productDAO.getProductsByCategoryId(2); // Category ID 2 for PC VĂN PHÒNG
-    request.setAttribute("pcVanPhongProducts", pcVanPhongProducts);
-    
-    // Load LAPTOP GAMING products
-    List<Product> laptopGamingProducts = productDAO.getProductsByCategoryId(5); // Category ID 5 for LAPTOP GAMING
-    request.setAttribute("laptopGamingProducts", laptopGamingProducts);
-    
-    // Load top 5 newest products
-    List<Product> newestProducts = productDAO.getTop5NewestProducts();
-    request.setAttribute("newestProducts", newestProducts);
-    
-    // Debug logging
-    System.out.println("Number of PC GAMING products loaded: " + pcGamingProducts.size());
-    for (Product product : pcGamingProducts) {
-        System.out.println("Product: " + product.getName() + ", Price: " + product.getPrice());
-    }
-%>
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -108,11 +83,15 @@
 
         <!--        Laptop Gaming-->
         <jsp:include page="HomePage/LaptopGaming.jsp"/>
-
+        
+        
         <!-- Section Gaming Gear -->
         <jsp:include page="HomePage/GamingGear.jsp"/>
         <!-- /SECTION -->
-
+        
+        <!--        Recently Viewed Products-->
+        <jsp:include page="HomePage/RecentlyViewed.jsp"/>
+        
         <!-- NEWSLETTER -->
         <jsp:include page="HomePage/NewSletter.jsp"/>
         <!-- /NEWSLETTER -->

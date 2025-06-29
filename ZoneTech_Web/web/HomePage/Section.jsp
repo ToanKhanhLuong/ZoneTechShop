@@ -93,7 +93,22 @@
               <c:forEach items="${categoryList}" var="category">
                 <li>
                   <a href="pc-gaming-stream?id=${category.category_id}" style="color: #333; text-decoration: none; display: flex; align-items: center; padding: 10px 24px;">
-                    <i class="fa fa-laptop" style="margin-right: 10px;"></i>
+                    <i class="fa
+                      <c:choose>
+                        <c:when test="${category.name eq 'PC Gaming'}">fa-gamepad</c:when>
+                        <c:when test="${category.name eq 'PC Văn Phòng'}">fa-desktop</c:when>
+                        <c:when test="${category.name eq 'PC Workstation'}">fa-server</c:when>
+                        <c:when test="${category.name eq 'PC Đồ hoạ, thiết kế'}">fa-paint-brush</c:when>
+                        <c:when test="${category.name eq 'Laptop'}">fa-laptop</c:when>
+                        <c:when test="${category.name eq 'Linh kiện máy tính'}">fa-microchip</c:when>
+                        <c:when test="${category.name eq 'Gaming Gear'}">fa-keyboard-o</c:when>
+                        <c:when test="${category.name eq 'Game Console'}">fa-gamepad</c:when>
+                        <c:when test="${category.name eq 'Thiết bị mạng'}">fa-sitemap</c:when>
+                        <c:when test="${category.name eq 'Loa, tai nghe, mic, webcam'}">fa-headphones</c:when>
+                        <c:when test="${category.name eq 'Thiết bị văn phòng'}">fa-print</c:when>
+                        <c:otherwise>fa-folder</c:otherwise>
+                      </c:choose>
+                    " style="margin-right: 10px;"></i>
                     ${category.name}
                   </a>
                 </li>

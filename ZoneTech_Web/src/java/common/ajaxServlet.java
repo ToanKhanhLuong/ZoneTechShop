@@ -27,6 +27,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import common.Config;
 import entity.account;
+import dao.CartDAO;
+import entity.Cart;
+import entity.CartItem;
 
 /**
  *
@@ -45,7 +48,7 @@ public class ajaxServlet extends HttpServlet {
         double amountDouble = Double.parseDouble(req.getParameter("totalBill"));
         
         OrderDao orderDao = new OrderDao();
-        //Gia su user login co id = 1
+        
         //phan id user se lay tu sesson (user dang login)
         HttpSession session = req.getSession();
         account currentUser = (account) session.getAttribute("acc");
@@ -67,6 +70,20 @@ public class ajaxServlet extends HttpServlet {
         if(orderId < 1) {
           resp.sendRedirect("CartControl");
           return;
+        }
+        // Lưu chi tiết sản phẩm vào Order_Item
+        CartDAO cartDAO = new CartDAO();
+        Cart userCart = cartDAO.getCartByUserId(userId);
+        if (userCart != null) {
+            List<CartItem> cartItems = cartDAO.getCartItemsByCartId(userCart.getCart_id());
+            for (CartItem item : cartItems) {
+                double price = (item.getProductVariant() != null && item.getProductVariant().getPrice() > 0)
+                    ? item.getProductVariant().getPrice()
+                    : item.getProduct().getPrice();
+                orderDao.insertOrderItem(orderId, item.getProduct_id(), item.getQuantity(), price);
+            }
+            //Xoá giỏ hàng sau khi thanh toán thành công 
+             cartDAO.clearCart(userCart.getCart_id());
         }
         String vnp_Version = "2.1.0";
         String vnp_Command = "pay";

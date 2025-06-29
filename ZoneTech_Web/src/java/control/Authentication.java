@@ -42,8 +42,8 @@ public class Authentication extends HttpServlet {
                     HttpSession session = request.getSession();
                     session.setAttribute("acc", a);
                     session.setMaxInactiveInterval(1000); // In seconds
-                    System.out.println("Login successful, redirecting to HomePage.jsp");
-                    response.sendRedirect("HomePage.jsp");
+                    System.out.println("Login successful, redirecting to productList");
+                    response.sendRedirect("productList");
                 }
             } else {
                 System.out.println("Account not found for email: " + email);
@@ -56,7 +56,7 @@ public class Authentication extends HttpServlet {
             HttpSession session = request.getSession();
             session.removeAttribute("acc");
             session.removeAttribute("isGoogleAccount");
-            response.sendRedirect("HomePage.jsp");
+            response.sendRedirect("productList");
             
             //Register Servlet
         } else if ("register".equals(service)) {

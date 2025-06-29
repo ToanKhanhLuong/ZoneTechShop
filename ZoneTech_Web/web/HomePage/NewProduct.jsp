@@ -7,6 +7,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html>
     <head>
@@ -45,7 +46,18 @@
                                                 </div>
                                                 <div class="product-body">
                                                     <p class="product-category"><c:out value='${product.category.name}'/></p>
-                                                    <h3 class="product-name"><a href="DetailProductControl?product_id=${product.product_id}"><c:out value='${product.name}'/></a></h3>
+                                                    <h3 class="product-name">
+                                                        <a href="DetailProductControl?product_id=${product.product_id}">
+                                                            <c:choose>
+                                                                <c:when test="${fn:length(product.name) > 50}">
+                                                                    <c:out value='${fn:substring(product.name, 0, 50)}'/>...
+                                                                </c:when>
+                                                                <c:otherwise>
+                                                                    <c:out value='${product.name}'/>
+                                                                </c:otherwise>
+                                                            </c:choose>
+                                                        </a>
+                                                    </h3>
                                                     <h4 class="product-price">
                                                         <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                         <del class="product-old-price"></del>

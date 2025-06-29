@@ -42,7 +42,7 @@
         <!-- Back to Home -->
         <div class="d-flex flex-row align-items-center text-danger" style="margin-left: 50px; margin-top: 30px">
             <i class="fa fa-long-arrow-left mr-2" for="back"></i>
-            <h6 class="mb-0"><a href="HomePage.jsp" class="text-danger" id="back">Back to Home</a></h6>
+            <h6 class="mb-0"><a href="productList" class="text-danger" id="back">Back to Home</a></h6>
         </div>
 
         <!-- Contact Section -->

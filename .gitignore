@@ -1,8 +1,159 @@
-/WebApplication1/nbproject/private/
-/WebApplication1/build/
-/ZoneTech_Web/build/
-/ZoneTech_Web/nbproject/private/
-/ZoneTech_Web/dist/
-/HahahaToanLK/nbproject/private/
-/calculatePrime/nbproject/private/
-/calculatePrime/build/
+SET IDENTITY_INSERT Product ON;
+
+INSERT INTO Product (
+    product_id, name, description, price, stock,
+    category_id, brand_id, supplier_id,
+    manufacture_date, warranty_period, origin
+)
+VALUES (
+    13,
+    N'Laptop Asus Gaming ROG Strix G614JU-N3480W (i5 13450HX/16GB RAM/512GB SSD/16 WUXGA 165hz/RTX 4050 6GB/Win11/Xám)',
+    N'Laptop ASUS ROG Strix G16 G614JU-N3480W là một thiết bị gaming mạnh mẽ, được thiết kế dành riêng cho những người yêu thích trải nghiệm chơi game đỉnh cao và công việc sáng tạo nội dung',
+    17000000,
+    10,
+    5,  -- PC Đồ hoạ, thiết kế
+    9,  -- Intel
+    7,  -- Intel Inc.
+    '2025-04-15',
+    24,
+    N'Việt Nam'
+);
+
+SET IDENTITY_INSERT Product OFF;
+
+SET IDENTITY_INSERT ProductImage ON;
+
+INSERT INTO ProductImage (image_id, product_id, image_url, is_main) VALUES
+(32, 13, 'https://hanoicomputercdn.com/media/product/89555_laptop_asus_gaming_rog_strix_g614ju_n3480w_0007_layer_2.jpg', 1),
+(33, 13, 'https://hanoicomputercdn.com/media/product/89555_laptop_asus_gaming_rog_strix_g614ju_n3480w_0006_layer_3.jpg', 0),
+(34, 13, 'https://hanoicomputercdn.com/media/product/89555_laptop_asus_gaming_rog_strix_g614ju_n3480w_0005_layer_4.jpg', 0),
+(35, 13, 'https://hanoicomputercdn.com/media/product/89555_laptop_asus_gaming_rog_strix_g614ju_n3480w_0004_layer_5.jpg', 0);
+
+SET IDENTITY_INSERT ProductImage OFF;
+
+
+SET IDENTITY_INSERT ProductVariant ON;
+
+INSERT INTO ProductVariant (
+    variant_id, product_id, spec, stock, price
+)
+VALUES (
+    13,
+    13,
+    N'CPU: CPU Intel® Core™ i5-13450HX (2.4GHz - 4.6GHz, 10 nhân, 16 luồng, 20MB bộ nhớ đệm) | RAM 16GB DDR4 4800MHz (1 x 16GB, 2 khe cắm, hỗ trợ tối đa 16GB) | SSD: 512GB SSD M.2 NVMe  | VGA: GeForce RTX™ 4050 6GB GDDR6 + Intel® UHD Graphics  | OS: Window 11',
+    5,
+    7000000
+);
+
+SET IDENTITY_INSERT ProductVariant OFF;
+
+
+SET IDENTITY_INSERT ProductSpec ON;
+
+INSERT INTO ProductSpec (spec_id, variant_id, spec_type_id, spec_value, display_order) VALUES
+(72, 13, 1, N'CPU Intel® Core™ i5-13450HX (2.4GHz - 4.6GHz, 10 nhân, 16 luồng, 20MB bộ nhớ đệm)', 1),
+(73, 13, 6, N'Card màn hình: GeForce RTX™ 4050 6GB GDDR6 + Intel® UHD Graphics', 2),
+(74, 13, 3, N'RAM 16GB DDR4 4800MHz (1 x 16GB, 2 khe cắm, hỗ trợ tối đa 16GB)', 3),
+(75, 13, 5, N'512GB SSD M.2 NVMe (hỗ trợ 2 khe cắm M.2 NVMe)', 4),
+(76, 13, 23, N' Công nghệ Dolby Atmos, loa kép, micro lọc tạp âm AI Noise-Canceling', 5),
+(77, 13, 17, N'4 cell 90Wh, pin liền', 6),
+(78, 13, 16, N'Win 11 bản quyền 2 năm', 7);
+
+SET IDENTITY_INSERT ProductSpec OFF;
+
+SET IDENTITY_INSERT ProductReviewArticle ON;
+
+INSERT INTO ProductReviewArticle (
+    review_id, product_id, user_id, title, summary, content,
+    image_url, created_at, published, review_type
+)
+VALUES (
+    13,
+    13,
+    5, -- Admin có user_id = 5
+    N'Laptop ASUS ROG Strix G16 G614JU – Gaming đỉnh cao, sáng tạo mượt mà',
+    N'Sở hữu chip Intel Gen 13, card RTX 40 series mạnh mẽ, màn hình 16 inch 165Hz, Strix G16 là lựa chọn toàn diện cho game thủ và người sáng tạo nội dung.',
+    N'ASUS ROG Strix G16 G614JU-N3480W là mẫu laptop gaming cao cấp thuộc dòng ROG Strix nổi tiếng. Sản phẩm này được trang bị bộ vi xử lý Intel Core i7-13650HX thế hệ 13 mạnh mẽ với 14 nhân, cùng với card đồ họa rời NVIDIA GeForce RTX 4050 6GB GDDR6, giúp xử lý tốt cả các tựa game AAA và tác vụ đồ họa như Adobe Premiere, After Effects, Blender...\n\nMáy có màn hình 16 inch độ phân giải FHD+ (1920x1200), tần số quét 165Hz, mang lại trải nghiệm hình ảnh mượt mà khi chơi game tốc độ cao hay chỉnh sửa video.\n\nNgoài ra, RAM 16GB DDR5 và SSD 512GB tốc độ cao giúp mọi thao tác đều nhanh chóng và đa nhiệm mượt mà. Hệ thống tản nhiệt ROG Intelligent Cooling cùng dải LED RGB giúp máy nổi bật về cả hiệu năng lẫn thẩm mỹ.\n\n💻 **Thông số nổi bật:**\n- CPU: Intel Core i7-13650HX (14 cores)\n- GPU: NVIDIA RTX 4050 6GB\n- RAM: 16GB DDR5\n- SSD: 512GB NVMe Gen 4\n- Màn hình: 16", 165Hz, 100% sRGB\n\n📸 Hình ảnh sản phẩm:\n- https://hanoicomputercdn.com/media/product/84153_pc_hacom_trader_t008_new_2.jpg\n\nVới mức giá khoảng **29 triệu đồng**, ASUS ROG Strix G16 là lựa chọn hàng đầu cho cả game thủ và nhà sáng tạo nội dung chuyên nghiệp.',
+    'https://hanoicomputercdn.com/media/product/84153_pc_hacom_trader_t008_new_2.jpg',
+    GETDATE(),
+    1,
+    'admin-review'
+);
+
+SET IDENTITY_INSERT ProductReviewArticle OFF;
+
+SET IDENTITY_INSERT Product ON;
+INSERT INTO Product (
+    product_id, name, description, price, stock,
+    category_id, brand_id, supplier_id,
+    manufacture_date, warranty_period, origin
+)
+VALUES (
+    14,
+    N'Laptop Acer Gaming Nitro V 16 ANV16-41-R6NA (R7-8845HS/16GB RAM/512GB SSD/RTX 3050/16” WUXGA/165Hz/Win11)',
+    N'Laptop Acer Nitro V 16 ANV16-41-R6NA là mẫu gaming sở hữu hiệu năng mạnh mẽ với chip Ryzen 7 8845HS, RAM DDR5, và card RTX 3050. Máy có màn hình WUXGA tần số quét 165Hz lý tưởng cho game và đồ họa.',
+    26900000,
+    10,
+    5,
+    8,
+    6,
+    '2025-04-25',
+    24,
+    N'Việt Nam'
+);
+SET IDENTITY_INSERT Product OFF;
+
+SET IDENTITY_INSERT ProductImage ON;
+INSERT INTO ProductImage (image_id, product_id, image_url, is_main) VALUES
+(36, 14, 'https://hanoicomputercdn.com/media/product/84663_laptop_acer_gaming_nitro_v_16_propanel_anv16_41_r6na_nh_qp0sv_001_r7_8845hs_16gb_ram_512gb_ssd_rtx4060_8gb_16_inch_0005_.jpg', 1),
+(37, 14, 'https://hanoicomputercdn.com/media/product/84663_laptop_acer_gaming_nitro_v_16_propanel_anv16_41_r6na_nh_qp0sv_001_r7_8845hs_16gb_ram_512gb_ssd_rtx4060_8gb_16_inch_0004_.jpg', 0),
+(38, 14, 'https://hanoicomputercdn.com/media/product/84663_laptop_acer_gaming_nitro_v_16_propanel_anv16_41_r6na_nh_qp0sv_001_r7_8845hs_16gb_ram_512gb_ssd_rtx4060_8gb_16_inch_0003_.jpg', 0);
+SET IDENTITY_INSERT ProductImage OFF;
+
+SET IDENTITY_INSERT ProductVariant ON;
+INSERT INTO ProductVariant (
+    variant_id, product_id, spec, stock, price
+)
+VALUES (
+    14,
+    14,
+    N'CPU: AMD Ryzen R7-8845HS (16MB, Up to 5.10GHz) | RAM: 16GB DDR5 5600MHz (1x16GB, còn trống 1 khe, tối đa 32GB) | SSD: 512GB PCIe NVMe (còn trống 1 khe) | VGA: NVIDIA GeForce RTX 3050 6GB GDDR6 | Màn hình: 16.0” WUXGA IPS 165Hz 100%sRGB | OS: Windows 11',
+    5,
+    26900000
+);
+SET IDENTITY_INSERT ProductVariant OFF;
+
+SET IDENTITY_INSERT ProductSpec ON;
+
+INSERT INTO ProductSpec (spec_id, variant_id, spec_type_id, spec_value, display_order) VALUES
+(79, 14, 1, N'CPU: AMD Ryzen R7-8845HS (16MB Cache, Up to 5.10GHz)', 1),
+(80, 14, 3, N'RAM: 16GB DDR5 5600MHz (1x16GB, còn trống 1 khe, hỗ trợ tối đa 32GB)', 2),
+(81, 14, 5, N'Ổ cứng: 512GB PCIe NVMe (còn trống 1 khe)', 3),
+(82, 14, 6, N'Card đồ họa: NVIDIA GeForce RTX 3050 6GB GDDR6', 4),
+(83, 14, 7, N'Màn hình: 16.0" WUXGA IPS, 165Hz, 100% sRGB, 300nits, tỉ lệ 16:10', 5),
+(84, 14, 16, N'Hệ điều hành: Windows 11 bản quyền', 6),
+(85, 14, 22, N'Màu sắc: Đen', 7);
+
+SET IDENTITY_INSERT ProductSpec OFF;
+
+SET IDENTITY_INSERT ProductReviewArticle ON;
+INSERT INTO ProductReviewArticle (
+    review_id, product_id, user_id, title, summary, content,
+    image_url, created_at, published, review_type
+)
+VALUES (
+    14,
+    14,
+    5,
+    N'Laptop Acer Nitro V 16 – Chiến game mượt, đồ họa đỉnh',
+    N'Ryzen R7 + RTX 3050 + màn 165Hz, đỉnh cho cả học lẫn chiến game.',
+    N'Nội dung chi tiết...',
+    'https://hanoicomputercdn.com/media/product/84663_laptop_acer_gaming_nitro_v_16_0005_.jpg',
+    GETDATE(), -- ✅ dùng cái này để tránh lỗi định dạng ngày
+    1,
+    'admin-review'
+);
+SET IDENTITY_INSERT ProductReviewArticle off;
+
+
+

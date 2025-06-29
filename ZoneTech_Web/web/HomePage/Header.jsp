@@ -101,25 +101,18 @@
             <div class="row">
 
                 <!-- LOGO (mới, bên trái cạnh search) -->
-                <div class="col-md-2">
+                <div class="col-md-1">
                     <div class="header-logo" style="display: flex; align-items: center; gap: 15px;">
-                        <a href="HomePage.jsp" class="logo">
+                        <a href="productList" class="logo">
                             <img src="img/logoWebsite.jpg" alt="ZoneTech Logo" style="height:60px; width:auto; padding-top: 10px">
                         </a>
-                        <!-- Filter -->
-                        <div>
-                            <a href="#" style="display: flex; align-items: center; color: #D10024; text-decoration: none;">
-                                <i class="fa fa-filter" style="color: #D10024;"></i>
-                                <span style="margin-left: 5px; color: #D10024;">Filter</span>
-                            </a>
-                        </div>
-                        <!-- /Filter -->
+                       
                     </div>
                 </div>
                 <!-- /LOGO -->
 
                 <!-- SEARCH BAR (dịch sang trái, sát logo) -->
-                <div class="col-md-6">
+                <div class="col-md-5">
                     <div class="header-search">
                         <form action="search" method="post" >
                             <input name="txt" type="text" class="input" placeholder="Search here">
@@ -130,8 +123,9 @@
                 <!-- /SEARCH BAR -->
 
                 <!-- ACCOUNT (các nút sang phải) -->
-                <div class="col-md-4 clearfix">
+                <div class="col-md-6 clearfix">
                     <div class="header-ctn">
+                        
                         <!-- Wishlist -->
                         <div>
                             <a href="WishlistControl">
@@ -141,6 +135,17 @@
                             </a>
                         </div>
                         <!-- /Wishlist -->
+
+                        <!-- My Orders (only show if logged in) -->
+                        <c:if test="${sessionScope.acc != null}">
+                        <div>
+                            <a href="OrderListControl">
+                                <i class="fa fa-list-alt"></i>
+                                <span>Đơn hàng của bạn</span>
+                            </a>
+                        </div>
+                        </c:if>
+                        <!-- /My Orders -->
 
                         <!-- Build PC -->
                         <div>

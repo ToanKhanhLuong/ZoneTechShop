@@ -139,7 +139,7 @@
                             </tbody>
                         </table>
                         <div class="mb-3">
-                        <a href="HomePage.jsp" class="btn btn-primary"><i class="fas fa-plus"></i> Back to home</a>
+                        <a href="productList" class="btn btn-primary"><i class="fas fa-plus"></i> Back to home</a>
                     </div>
                     </div>
                 </div>

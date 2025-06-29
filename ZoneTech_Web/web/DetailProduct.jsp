@@ -38,10 +38,10 @@
 
 
         <!-- Back to Home -->
-        <!--        <div class="d-flex flex-row align-items-center text-danger" style="margin-left: 50px; margin-top: 30px">
-                    <i class="fa fa-long-arrow-left mr-2" for="back"></i>
-                    <h6 class="mb-0"><a href="HomePage.jsp" class="text-danger" id="back">Back to Home</a></h6>
-                </div>-->
+        <div class="d-flex flex-row align-items-center text-danger" style="margin-left: 50px; margin-top: 30px">
+            <i class="fa fa-long-arrow-left mr-2" for="back"></i>
+            <h6 class="mb-0"><a href="productList" class="text-danger" id="back">Back to Home</a></h6>
+        </div>
 
 
         <!--        Detail Card-->
@@ -504,7 +504,7 @@
                     </div>
                     <div class="col-lg-4">
                         <div class="px-0 border rounded-2 shadow-0">
-                            <div class="card">
+                            <div class="card related-products">
                                 <div class="card-body">
                                     <h5 class="card-title">Sản phẩm tương tự</h5>
                                     <c:forEach var="relatedProduct" items="${relatedProducts}">
@@ -513,10 +513,10 @@
                                                 <img src="${relatedProduct.mainImage.image_url}" style="width: 96px; height: 96px; object-fit: cover; border-radius: 4px;" class="img-md img-thumbnail" />
                                             </a>
                                             <div class="info flex-grow-1">
-                                                <a href="DetailProductControl?product_id=${relatedProduct.product_id}" class="nav-link mb-1 text-truncate" style="font-size: 1.1rem; font-weight: 600; color: #333;">
+                                                <a href="DetailProductControl?product_id=${relatedProduct.product_id}" class="nav-link mb-1" style="font-size: 1.1rem; font-weight: 600; color: #333; line-height: 1.3; word-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                                                     <c:out value='${relatedProduct.name}'/>
                                                 </a>
-                                                <strong class="text-dark" style="font-size: 1.2rem; color: #D10024;">${relatedProduct.price} VNĐ</strong>
+                                                <strong class="text-dark" style="font-size: 1.2rem; color: #D10024;"><fmt:formatNumber value="${relatedProduct.price}" type="number" pattern="#,#00"/> đ</strong>
                                             </div>
                                         </div>
                                     </c:forEach>
@@ -883,6 +883,52 @@
         }
         .rating-filter-btn:last-child:nth-child(odd) {
             border-right: none;
+        }
+    }
+    
+    /* Related Products Section */
+    .related-products .nav-link {
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    
+    .related-products .nav-link:hover {
+        color: #D10024 !important;
+    }
+    
+    .related-products .info {
+        min-width: 0; /* Allow flex item to shrink */
+    }
+    
+    .related-products .d-flex {
+        align-items: flex-start !important;
+    }
+    
+    .related-products strong {
+        white-space: nowrap; /* Prevent price from wrapping */
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+    }
+    
+    @media (max-width: 576px) {
+        .related-products .d-flex {
+            flex-direction: column;
+            align-items: center !important;
+            text-align: center;
+        }
+        
+        .related-products .me-3 {
+            margin-right: 0 !important;
+            margin-bottom: 10px;
+        }
+        
+        .related-products .info {
+            width: 100%;
+        }
+        
+        .related-products strong {
+            white-space: normal; /* Allow price to wrap on mobile */
         }
     }
 </style>

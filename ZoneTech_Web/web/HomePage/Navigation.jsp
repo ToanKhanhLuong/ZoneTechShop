@@ -27,7 +27,7 @@
         <nav id="navigation">
             <div class="container">
                 <ul class="main-nav nav navbar-nav">
-                    <li class="active"><a href="HomePage.jsp">Home</a></li>
+                    <li class="active"><a href="productList">Home</a></li>
                     
                     <c:forEach items="${categoryList}" var="category">
                         <li class="dropdown">

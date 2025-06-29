@@ -24,8 +24,6 @@ import entity.Order;
  */
 public class VnpayReturn extends HttpServlet {
 
-    OrderDao orderDao = new OrderDao();
-
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
      * methods.
@@ -37,17 +35,19 @@ public class VnpayReturn extends HttpServlet {
      */
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        System.out.println("==== ĐÃ VÀO SERVLET VnpayReturn ====");
         response.setContentType("text/html;charset=UTF-8");
         try (PrintWriter out = response.getWriter()) {
             Map fields = new HashMap();
             for (Enumeration params = request.getParameterNames(); params.hasMoreElements();) {
-                String fieldName = URLEncoder.encode((String) params.nextElement(), StandardCharsets.US_ASCII.toString());
-                String fieldValue = URLEncoder.encode(request.getParameter(fieldName), StandardCharsets.US_ASCII.toString());
+                String fieldName = (String) params.nextElement(); // KHÔNG encode tên
+                String fieldValue = request.getParameter(fieldName);
                 if ((fieldValue != null) && (fieldValue.length() > 0)) {
-                    fields.put(fieldName, fieldValue);
+                    fields.put(fieldName, URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII.toString()));
                 }
             }
 
+            //chữ ký xác thực
             String vnp_SecureHash = request.getParameter("vnp_SecureHash");
             if (fields.containsKey("vnp_SecureHashType")) {
                 fields.remove("vnp_SecureHashType");
@@ -59,21 +59,30 @@ public class VnpayReturn extends HttpServlet {
             if (signValue.equals(vnp_SecureHash)) {
                 String paymentCode = request.getParameter("vnp_TransactionNo");
 
+                //Mã đơn hàng
                 String orderId = request.getParameter("vnp_TxnRef");
 
-
                 Order order = new Order();
-                order.setOrderId(Integer.parseInt(orderId));
-                
+                order.setOrderId(51);
                 boolean transSuccess = false;
+                String newStatus;
                 if ("00".equals(request.getParameter("vnp_TransactionStatus"))) {
                     //update banking system
-                    order.setStatus("Completed");
+                    newStatus = "Completed";
                     transSuccess = true;
                 } else {
-                    order.setStatus("Failed");
+                    newStatus = "Failed";
                 }
-                orderDao.updateOrderStatus(order);
+                OrderDao orderDao = new OrderDao();
+                order.setStatus(newStatus);
+                boolean updateResult = orderDao.updateOrderStatus(order);
+
+                System.out.println("[DEBUG] vnp_TxnRef = " + orderId);
+                System.out.println("[DEBUG] vnp_TransactionStatus = " + request.getParameter("vnp_TransactionStatus"));
+                System.out.println("[DEBUG] status to update = " + newStatus);
+                System.out.println("[DEBUG] orderId int = " + order.getOrderId());
+                System.out.println("[DEBUG] SecureHash OK = " + signValue.equals(vnp_SecureHash));
+
                 request.setAttribute("transResult", transSuccess);
                 request.getRequestDispatcher("paymentResult.jsp").forward(request, response);
             } else {

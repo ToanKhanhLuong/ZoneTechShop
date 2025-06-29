@@ -59,5 +59,38 @@ public class OrderDao extends DBContext {
         return false;
     }
 
+    // Sửa lại: Lưu chi tiết sản phẩm vào Order_Item (không có variant_id)
+    public boolean insertOrderItem(int orderId, int productId, int quantity, double price) {
+        String sql = "INSERT INTO Order_Item (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+            ps.setInt(2, productId);
+            ps.setInt(3, quantity);
+            ps.setDouble(4, price);
+            int rows = ps.executeUpdate();
+            return rows > 0;
+        } catch (SQLException e) {
+            System.out.println("Error inserting order item: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+  
+
+    // Standalone test for updateOrderStatus
+    public static void main(String[] args) {
+        OrderDao dao = new OrderDao();
+        Order order = new Order();
+        order.setOrderId(51); // 👉 Change this to a real orderId in your DB
+        order.setStatus("Completed"); // 👉 Change this to the status you want to test
+        boolean result = dao.updateOrderStatus(order);
+        if (result) {
+            System.out.println("✅ Order status updated successfully!");
+        } else {
+            System.out.println("❌ Failed to update order status.");
+        }
+    }
+
     // You can add other methods like getOrderById, updateOrder, etc. here
 } 

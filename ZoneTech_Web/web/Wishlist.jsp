@@ -50,7 +50,7 @@
                                     <i class="fa fa-heart-o fa-3x text-muted mb-3"></i>
                                     <h4 class="text-muted">Your wishlist is empty</h4>
                                     <p class="text-muted">Start adding products to your wishlist to see them here.</p>
-                                    <a href="HomePage.jsp" class="btn btn-primary">Continue Shopping</a>
+                                    <a href="productList" class="btn btn-primary">Continue Shopping</a>
                                 </div>
                             </c:if>
 

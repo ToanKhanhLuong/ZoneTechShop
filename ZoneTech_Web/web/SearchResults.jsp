@@ -85,7 +85,7 @@
                                 <div class="col-md-12">
                                     <div class="alert alert-info text-center">
                                         <h4>Không tìm thấy sản phẩm nào phù hợp.</h4>
-                                        <p>Vui lòng thử lại với từ khóa khác hoặc xem các sản phẩm của chúng tôi <a href="HomePage.jsp">tại đây</a>.</p>
+                                        <p>Vui lòng thử lại với từ khóa khác hoặc xem các sản phẩm của chúng tôi <a href="productList">tại đây</a>.</p>
                                     </div>
                                 </div>
                             </c:if>
