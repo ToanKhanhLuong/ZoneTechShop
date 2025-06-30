@@ -27,15 +27,29 @@ public class ManagerProductServlet extends HttpServlet {
             String categoryIdStr = request.getParameter("categoryId");
             String brandIdStr = request.getParameter("brandId");
             String supplierIdStr = request.getParameter("supplierId");
-
+            String pageStr = request.getParameter("page");
+            int page = 1;
+            int pageSize = 10;
+            if (pageStr != null) {
+                try {
+                    page = Integer.parseInt(pageStr);
+                    if (page < 1) page = 1;
+                } catch (NumberFormatException e) {
+                    page = 1;
+                }
+            }
             // Convert parameters to Integer (null if empty)
             Integer categoryId = categoryIdStr != null && !categoryIdStr.isEmpty() ? Integer.parseInt(categoryIdStr) : null;
             Integer brandId = brandIdStr != null && !brandIdStr.isEmpty() ? Integer.parseInt(brandIdStr) : null;
             Integer supplierId = supplierIdStr != null && !supplierIdStr.isEmpty() ? Integer.parseInt(supplierIdStr) : null;
 
-            // Get filtered products
+            // Get filtered products (paged)
             ProductDAO productDAO = new ProductDAO();
-            List<Product> listProducts = productDAO.getFilteredProducts(categoryId, brandId, supplierId);
+            List<Product> listProducts = productDAO.getFilteredProductsPaged(categoryId, brandId, supplierId, page, pageSize);
+            // Lấy tổng số sản phẩm để tính tổng số trang
+            List<Product> allFiltered = productDAO.getFilteredProducts(categoryId, brandId, supplierId);
+            int totalProducts = allFiltered.size();
+            int totalPage = (int) Math.ceil((double) totalProducts / pageSize);
 
             // Get all categories, brands, and suppliers for the filter dropdowns
             CategoryDAO categoryDAO = new CategoryDAO();
@@ -51,6 +65,8 @@ public class ManagerProductServlet extends HttpServlet {
             request.setAttribute("categories", categories);
             request.setAttribute("brands", brands);
             request.setAttribute("suppliers", suppliers);
+            request.setAttribute("page", page);
+            request.setAttribute("totalPage", totalPage);
 
             // Forward to the JSP
             request.getRequestDispatcher("ManagerShop.jsp").forward(request, response);

@@ -149,7 +149,7 @@
 
                         <!-- Build PC -->
                         <div>
-                            <a href="#">
+                            <a href="pc-config">
                                 <i class="fa fa-wrench"></i>
                                 <span>Xây dựng cấu hình</span>
                             </a>

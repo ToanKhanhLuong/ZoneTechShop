@@ -1,5 +1,8 @@
 package entity;
 
+import java.util.List;
+import entity.ProductSpec;
+
 public class ProductVariant {
     private int variantId;
     private int productId;
@@ -9,6 +12,8 @@ public class ProductVariant {
     
     // Reference to Product entity
     private Product product;
+    
+    private List<ProductSpec> specs;
     
     public ProductVariant() {
     }
@@ -67,6 +72,14 @@ public class ProductVariant {
     
     public void setProduct(Product product) {
         this.product = product;
+    }
+    
+    public List<ProductSpec> getSpecs() {
+        return specs;
+    }
+    
+    public void setSpecs(List<ProductSpec> specs) {
+        this.specs = specs;
     }
     
     @Override

@@ -95,9 +95,7 @@
                                 </div>
 
                                 <div class="mb-3">
-                                    <span class="h5 current-price">
-                                        <fmt:formatNumber value="${product.price}" type="number" groupingUsed="true"/> ₫
-                                    </span>
+                                    <span class="h5 current-price">${product.price}</span>
                                 </div>
 
                                 <p>
