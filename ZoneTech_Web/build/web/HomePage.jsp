@@ -53,7 +53,7 @@
         <!-- HEADER -->
         <jsp:include page="HomePage/Header.jsp"/>
         <!-- /HEADER -->
-        hẹ hẹ hẹ 
+       
         <!-- Cart Notification -->
         <div id="cart-notification" style="display: none; position: fixed; top: 20px; right: 20px; background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; z-index: 1000; overflow: hidden;">
             <span id="notification-message"></span>
