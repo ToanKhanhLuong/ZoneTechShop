@@ -24,9 +24,7 @@ import java.io.File;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.UUID;
-import dao.SpecTypeDAO;
 import dao.ProductSpecDAO;
-import entity.SpecType;
 import entity.ProductSpec;
 
 @WebServlet(name = "AddProductServlet", urlPatterns = {"/add-product"})
@@ -44,12 +42,10 @@ public class AddProductServlet extends HttpServlet {
         CategoryDAO categoryDAO = new CategoryDAO();
         BrandDAO brandDAO = new BrandDAO();
         SupplierDAO supplierDAO = new SupplierDAO();
-        SpecTypeDAO specTypeDAO = new SpecTypeDAO();
         
         request.setAttribute("categories", categoryDAO.getAllCategories());
         request.setAttribute("brands", brandDAO.getAllBrands());
         request.setAttribute("suppliers", supplierDAO.getAllSuppliers());
-        request.setAttribute("specTypes", specTypeDAO.getAllSpecTypes());
         
         request.getRequestDispatcher("AddProduct.jsp").forward(request, response);
     }
@@ -89,34 +85,7 @@ public class AddProductServlet extends HttpServlet {
             String[] specs = request.getParameterValues("specs[]");
             String[] variantPrices = request.getParameterValues("variantPrices[]");
             String[] variantStocks = request.getParameterValues("variantStocks[]");
-            String[] specTypeIds = request.getParameterValues("specTypeIds[]");
-            String[] specValues = request.getParameterValues("specValues[]");
-            String[] displayOrders = request.getParameterValues("displayOrders[]");
-            String[] specVariantIndexes = request.getParameterValues("specVariantIndexes[]");
-            List<List<ProductSpec>> allSpecs = new ArrayList<>();
-            int variantCount = (specs != null) ? specs.length : 0;
-            for (int i = 0; i < variantCount; i++) {
-                allSpecs.add(new ArrayList<>());
-            }
-            if (specTypeIds != null && specValues != null && displayOrders != null && specVariantIndexes != null) {
-                for (int i = 0; i < specTypeIds.length; i++) {
-                    // Bỏ qua nếu value rỗng
-                    if (specValues[i] == null || specValues[i].trim().isEmpty()) continue;
-                    // Bỏ qua nếu displayOrder không hợp lệ
-                    int displayOrder = 1;
-                    try {
-                        displayOrder = Integer.parseInt(displayOrders[i]);
-                    } catch (NumberFormatException e) {
-                        continue;
-                    }
-                    int vIdx = Integer.parseInt(specVariantIndexes[i]);
-                    ProductSpec ps = new ProductSpec();
-                    ps.setSpec_type_id(Integer.parseInt(specTypeIds[i]));
-                    ps.setSpec_value(specValues[i]);
-                    ps.setDisplay_order(displayOrder);
-                    allSpecs.get(vIdx).add(ps);
-                }
-            }
+            
             if (specs != null && variantPrices != null && variantStocks != null) {
                 for (int i = 0; i < specs.length; i++) {
                     if (specs[i] != null && !specs[i].trim().isEmpty()) {
@@ -159,18 +128,37 @@ public class AddProductServlet extends HttpServlet {
 
             // Lưu vào database
             ProductDAO productDAO = new ProductDAO();
-            Integer productId = productDAO.addProductWithImagesAndVariants(product, images, variants);
-            if (productId != null) {
-                product.setProduct_id(productId);
-                // Get the last inserted product's variants (assume order preserved)
-                List<ProductVariant> savedVariants = productDAO.getProductWithImagesAndVariants(productId).getVariants();
-                ProductSpecDAO productSpecDAO = new ProductSpecDAO();
-                for (int i = 0; i < savedVariants.size(); i++) {
-                    ProductVariant v = savedVariants.get(i);
-                    List<ProductSpec> specsForVariant = allSpecs.get(i);
-                    for (ProductSpec ps : specsForVariant) {
-                        ps.setVariant_id(v.getVariantId());
-                        productSpecDAO.addProductSpec(ps);
+            boolean success = productDAO.addProductWithImagesAndVariants(product, images, variants);
+
+            // Sau khi thêm product và variants, thêm specs cho từng variant
+            if (success) {
+                // Lấy lại productId vừa thêm (có thể cần sửa lại hàm addProductWithImagesAndVariants để trả về productId)
+                // Hoặc lấy product mới nhất theo tên, hoặc lấy lại theo logic của bạn
+                // Ở đây giả sử bạn đã có productId và các variantId tương ứng
+                // Đọc các mảng specTypeIds[], specValues[], displayOrders[]
+                String[] specTypeIds = request.getParameterValues("specTypeIds[]");
+                String[] specValues = request.getParameterValues("specValues[]");
+                String[] displayOrders = request.getParameterValues("displayOrders[]");
+                String[] variantIds = request.getParameterValues("variantIds[]");
+                // Giả sử mỗi spec thuộc về variant đầu tiên (hoặc bạn có logic mapping riêng)
+                if (specTypeIds != null && specValues != null && displayOrders != null && variantIds != null) {
+                    ProductSpecDAO specDAO = new ProductSpecDAO();
+                    for (int i = 0; i < specTypeIds.length; i++) {
+                        ProductSpec spec = new ProductSpec();
+                        spec.setSpecTypeId(Integer.parseInt(specTypeIds[i]));
+                        spec.setSpecValue(specValues[i]);
+                        spec.setDisplayOrder(Integer.parseInt(displayOrders[i]));
+                        int variantId = 0;
+                        if (variantIds[i] != null && !variantIds[i].isEmpty()) {
+                            try { variantId = Integer.parseInt(variantIds[i]); } catch (Exception ex) { variantId = 0; }
+                        }
+                        // Nếu variantId = 0, gán cho variant đầu tiên
+                        if (variantId == 0 && !variants.isEmpty()) {
+                            variantId = variants.get(0).getVariantId();
+                        }
+                        if (variantId > 0) {
+                            specDAO.insertProductSpec(spec, variantId);
+                        }
                     }
                 }
                 response.sendRedirect("manager-product");

@@ -97,27 +97,6 @@ public class ProductImageDAO extends DBContext {
         return null;
     }
     
-    public ProductImage getImageById(int imageId) {
-        String query = "SELECT * FROM ProductImage WHERE image_id = ?";
-        
-        try (PreparedStatement ps = connection.prepareStatement(query)) {
-            ps.setInt(1, imageId);
-            ResultSet rs = ps.executeQuery();
-            
-            if (rs.next()) {
-                return new ProductImage(
-                    rs.getInt("image_id"),
-                    rs.getInt("product_id"),
-                    rs.getString("image_url"),
-                    rs.getBoolean("is_main")
-                );
-            }
-        } catch (SQLException e) {
-            System.out.println("Error in getImageById: " + e.getMessage());
-        }
-        return null;
-    }
-    
     // Test method
     public static void main(String[] args) {
         ProductImageDAO dao = new ProductImageDAO();

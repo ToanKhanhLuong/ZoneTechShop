@@ -3,15 +3,15 @@ package entity;
 public class Supplier {
     private int supplierID;
     private String supplierName;
-    private int warehouse_id;
+    private int warehouseId;
     
     public Supplier() {
     }
     
-    public Supplier(int supplierID, String supplierName, int warehouse_id) {
+    public Supplier(int supplierID, String supplierName, int warehouseId) {
         this.supplierID = supplierID;
         this.supplierName = supplierName;
-        this.warehouse_id = warehouse_id;
+        this.warehouseId = warehouseId;
     }
     
     public int getSupplierID() {
@@ -30,16 +30,16 @@ public class Supplier {
         this.supplierName = supplierName;
     }
     
-    public int getWarehouse_id() {
-        return warehouse_id;
+    public int getWarehouseId() {
+        return warehouseId;
     }
     
-    public void setWarehouse_id(int warehouse_id) {
-        this.warehouse_id = warehouse_id;
+    public void setWarehouseId(int warehouseId) {
+        this.warehouseId = warehouseId;
     }
     
     @Override
     public String toString() {
-        return "Supplier{" + "supplierID=" + supplierID + ", supplierName=" + supplierName + ", warehouse_id=" + warehouse_id + '}';
+        return "Supplier{" + "supplierID=" + supplierID + ", supplierName=" + supplierName + ", warehouseId=" + warehouseId + '}';
     }
 } 
