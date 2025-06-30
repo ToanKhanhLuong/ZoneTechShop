@@ -10,7 +10,11 @@
         <div class="error-container">
             <h1>Oops! Something went wrong</h1>
             <p>We're sorry, but there was an error processing your request.</p>
+<<<<<<< HEAD
             <a href="productList" class="btn">Return to Homepage</a>
+=======
+            <a href="HomePage.jsp" class="btn">Return to Homepage</a>
+>>>>>>> 53a6731797939c104f323970e1723902713a3828
         </div>
     </body>
 </html> 

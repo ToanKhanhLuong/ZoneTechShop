@@ -6,13 +6,16 @@ import dao.ProductDAO;
 import dao.ProductImageDAO;
 import dao.ProductVariantDAO;
 import dao.SupplierDAO;
+import dao.SpecTypeDAO;
 import dao.ProductSpecDAO;
+import dal.DBContext;
 import entity.Brand;
 import entity.Category;
 import entity.Product;
 import entity.ProductImage;
 import entity.ProductVariant;
 import entity.Supplier;
+import entity.SpecType;
 import entity.ProductSpec;
 import java.io.File;
 import java.io.IOException;
@@ -42,54 +45,36 @@ public class EditProductServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            String productIdStr = request.getParameter("productId");
-            System.out.println("Received productId: " + productIdStr);
-            
-            if (productIdStr == null || productIdStr.trim().isEmpty()) {
-                request.setAttribute("errorMessage", "Product ID is required");
-                request.getRequestDispatcher("manager-product").forward(request, response);
-                return;
-            }
-            
-            int productId = Integer.parseInt(productIdStr);
-            System.out.println("Parsed productId: " + productId);
+            int productId = Integer.parseInt(request.getParameter("productId"));
             
             // Get product details with images and variants
             ProductDAO productDAO = new ProductDAO();
             Product product = productDAO.getProductWithImagesAndVariants(productId);
             System.out.println("Retrieved product: " + (product != null ? product.toString() : "null"));
             
-            if (product == null) {
-                request.setAttribute("errorMessage", "Product not found with ID: " + productId);
-                request.getRequestDispatcher("manager-product").forward(request, response);
-                return;
+            if (product != null) {
+                // Get lists for dropdowns
+                CategoryDAO categoryDAO = new CategoryDAO();
+                BrandDAO brandDAO = new BrandDAO();
+                SupplierDAO supplierDAO = new SupplierDAO();
+                SpecTypeDAO specTypeDAO = new SpecTypeDAO();
+                // Lấy specs cho từng variant
+                ProductSpecDAO productSpecDAO = new ProductSpecDAO();
+                if (product.getVariants() != null) {
+                    for (entity.ProductVariant v : product.getVariants()) {
+                        v.setSpecs(productSpecDAO.getSpecsByVariantId(v.getVariantId()));
+                    }
+                }
+                request.setAttribute("product", product);
+                request.setAttribute("categories", categoryDAO.getAllCategories());
+                request.setAttribute("brands", brandDAO.getAllBrands());
+                request.setAttribute("suppliers", supplierDAO.getAllSuppliers());
+                request.setAttribute("specTypes", specTypeDAO.getAllSpecTypes());
+                
+                request.getRequestDispatcher("EditProduct.jsp").forward(request, response);
+            } else {
+                response.sendRedirect("manager-product");
             }
-            
-            // Get lists for dropdowns
-            CategoryDAO categoryDAO = new CategoryDAO();
-            BrandDAO brandDAO = new BrandDAO();
-            SupplierDAO supplierDAO = new SupplierDAO();
-            
-            List<Category> categories = categoryDAO.getAllCategories();
-            List<Brand> brands = brandDAO.getAllBrands();
-            List<Supplier> suppliers = supplierDAO.getAllSuppliers();
-            
-            System.out.println("Retrieved categories: " + (categories != null ? categories.size() : "null"));
-            System.out.println("Retrieved brands: " + (brands != null ? brands.size() : "null"));
-            System.out.println("Retrieved suppliers: " + (suppliers != null ? suppliers.size() : "null"));
-            
-            if (categories == null || brands == null || suppliers == null) {
-                request.setAttribute("errorMessage", "Failed to load required data for dropdowns");
-                request.getRequestDispatcher("manager-product").forward(request, response);
-                return;
-            }
-            
-            request.setAttribute("product", product);
-            request.setAttribute("categories", categories);
-            request.setAttribute("brands", brands);
-            request.setAttribute("suppliers", suppliers);
-            
-            request.getRequestDispatcher("EditProduct.jsp").forward(request, response);
         } catch (NumberFormatException e) {
             System.out.println("NumberFormatException: " + e.getMessage());
             request.setAttribute("errorMessage", "Invalid product ID format");
@@ -109,21 +94,20 @@ public class EditProductServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
         try {
-            request.setCharacterEncoding("UTF-8");
-            
             // Get basic product information
             int productId = Integer.parseInt(request.getParameter("productId"));
-            String name = request.getParameter("name");
-            String description = request.getParameter("description");
-            double price = Double.parseDouble(request.getParameter("price"));
-            int stock = Integer.parseInt(request.getParameter("stock"));
-            int categoryId = Integer.parseInt(request.getParameter("categoryId"));
-            int brandId = Integer.parseInt(request.getParameter("brandId"));
-            int supplierId = Integer.parseInt(request.getParameter("supplierId"));
-            Date manufactureDate = Date.valueOf(request.getParameter("manufactureDate"));
-            int warrantyPeriod = Integer.parseInt(request.getParameter("warrantyPeriod"));
-            String origin = request.getParameter("origin");
+            String name = getParameter(request, "name");
+            String description = getParameter(request, "description");
+            double price = Double.parseDouble(getParameter(request, "price"));
+            int stock = Integer.parseInt(getParameter(request, "stock"));
+            int categoryId = Integer.parseInt(getParameter(request, "categoryId"));
+            int brandId = Integer.parseInt(getParameter(request, "brandId"));
+            int supplierId = Integer.parseInt(getParameter(request, "supplierId"));
+            Date manufactureDate = Date.valueOf(getParameter(request, "manufactureDate"));
+            int warrantyPeriod = Integer.parseInt(getParameter(request, "warrantyPeriod"));
+            String origin = getParameter(request, "origin");
             
             // Create Product object
             Product product = new Product();
@@ -142,20 +126,20 @@ public class EditProductServlet extends HttpServlet {
             // Handle existing images
             List<ProductImage> images = new ArrayList<>();
             String[] existingImageIds = request.getParameterValues("existingImageIds[]");
-            int mainImageIndex = Integer.parseInt(request.getParameter("mainImage"));
-            int currentImageIndex = 0;
+            String mainImageValue = getParameter(request, "mainImage");
+            int mainImageIndex = 0;
+            boolean hasNewImage = false;
+            int firstNewImageIndex = -1;
             
             // Process existing images
             if (existingImageIds != null) {
+                ProductImageDAO imageDAO = new ProductImageDAO();
                 for (String imageId : existingImageIds) {
-                    ProductImage image = new ProductImage(
-                        Integer.parseInt(imageId),
-                        productId,
-                        null, // image_url will be set later
-                        currentImageIndex == mainImageIndex
-                    );
-                    images.add(image);
-                    currentImageIndex++;
+                    ProductImage existingImage = imageDAO.getImageById(Integer.parseInt(imageId));
+                    if (existingImage != null) {
+                        existingImage.setIs_main(false); // Tạm thời set false, sẽ xử lý lại sau
+                        images.add(existingImage);
+                    }
                 }
             }
             
@@ -176,10 +160,30 @@ public class EditProductServlet extends HttpServlet {
                         0, // new image, no ID yet
                         productId,
                         "uploads/" + uniqueFileName,
-                        currentImageIndex == mainImageIndex
+                        false // Tạm thời set false, sẽ xử lý lại sau
                     );
+                    if (!hasNewImage) {
+                        hasNewImage = true;
+                        firstNewImageIndex = images.size(); // vị trí ảnh mới đầu tiên trong list images
+                    }
                     images.add(image);
-                    currentImageIndex++;
+                }
+            }
+            
+            // Xác định ảnh chính
+            if (mainImageValue != null && !mainImageValue.isEmpty()) {
+                if (mainImageValue.startsWith("new_")) {
+                    // Nếu chọn ảnh mới làm main
+                    int newImageIndex = Integer.parseInt(mainImageValue.substring(4));
+                    for (int i = 0; i < images.size(); i++) {
+                        images.get(i).setIs_main(i == (existingImageIds != null ? existingImageIds.length + newImageIndex : newImageIndex));
+                    }
+                } else {
+                    // Nếu chọn ảnh cũ làm main
+                    int existingIndex = Integer.parseInt(mainImageValue);
+                    for (int i = 0; i < images.size(); i++) {
+                        images.get(i).setIs_main(i == existingIndex);
+                    }
                 }
             }
             
@@ -189,12 +193,38 @@ public class EditProductServlet extends HttpServlet {
             String[] variantPrices = request.getParameterValues("variantPrices[]");
             String[] variantStocks = request.getParameterValues("variantStocks[]");
             String[] variantIds = request.getParameterValues("variantIds[]");
-            
+            // Lấy thông tin specs cho từng variant
+            String[] specTypeIds = request.getParameterValues("specTypeIds[]");
+            String[] specValues = request.getParameterValues("specValues[]");
+            String[] displayOrders = request.getParameterValues("displayOrders[]");
+            String[] specVariantIndexes = request.getParameterValues("specVariantIndexes[]");
+            List<List<ProductSpec>> allSpecs = new ArrayList<>();
+            int variantCount = (specs != null) ? specs.length : 0;
+            for (int i = 0; i < variantCount; i++) {
+                allSpecs.add(new ArrayList<>());
+            }
+            if (specTypeIds != null && specValues != null && displayOrders != null && specVariantIndexes != null) {
+                for (int i = 0; i < specTypeIds.length; i++) {
+                    if (specValues[i] == null || specValues[i].trim().isEmpty()) continue;
+                    int displayOrder = 1;
+                    try {
+                        displayOrder = Integer.parseInt(displayOrders[i]);
+                    } catch (NumberFormatException e) {
+                        continue;
+                    }
+                    int vIdx = Integer.parseInt(specVariantIndexes[i]);
+                    ProductSpec ps = new ProductSpec();
+                    ps.setSpec_type_id(Integer.parseInt(specTypeIds[i]));
+                    ps.setSpec_value(specValues[i]);
+                    ps.setDisplay_order(displayOrder);
+                    allSpecs.get(vIdx).add(ps);
+                }
+            }
             if (specs != null && variantPrices != null && variantStocks != null) {
                 for (int i = 0; i < specs.length; i++) {
                     if (specs[i] != null && !specs[i].trim().isEmpty()) {
                         ProductVariant variant = new ProductVariant();
-                        if (variantIds != null && i < variantIds.length) {
+                        if (variantIds != null && i < variantIds.length && !variantIds[i].isEmpty()) {
                             variant.setVariantId(Integer.parseInt(variantIds[i]));
                         }
                         variant.setProductId(productId);
@@ -209,43 +239,37 @@ public class EditProductServlet extends HttpServlet {
             // Update everything
             ProductDAO productDAO = new ProductDAO();
             boolean success = productDAO.updateProductWithImagesAndVariants(product, images, variants);
-            
+            // Sau khi update variants, insert lại ProductSpec cho từng variant mới
             if (success) {
+                // Lấy lại danh sách variant mới (đã insert vào DB, có id)
+                List<ProductVariant> savedVariants = productDAO.getProductWithImagesAndVariants(productId).getVariants();
+                ProductSpecDAO productSpecDAO = new ProductSpecDAO();
+                for (int i = 0; i < savedVariants.size(); i++) {
+                    ProductVariant v = savedVariants.get(i);
+                    List<ProductSpec> specsForVariant = allSpecs.get(i);
+                    for (ProductSpec ps : specsForVariant) {
+                        ps.setVariant_id(v.getVariantId());
+                        productSpecDAO.addProductSpec(ps);
+                    }
+                }
                 request.getSession().setAttribute("successMessage", "Product updated successfully!");
             } else {
                 request.getSession().setAttribute("errorMessage", "Failed to update product. Please try again.");
             }
             
-            // Sau khi update product và variants, xử lý update/insert specs
-            String[] specTypeIds = request.getParameterValues("specTypeIds[]");
-            String[] specValues = request.getParameterValues("specValues[]");
-            String[] displayOrders = request.getParameterValues("displayOrders[]");
-            String[] specIds = request.getParameterValues("specIds[]"); // Nếu có truyền spec_id để update
-            if (specTypeIds != null && specValues != null && displayOrders != null && variantIds != null) {
-                ProductSpecDAO specDAO = new ProductSpecDAO();
-                for (int i = 0; i < specTypeIds.length; i++) {
-                    ProductSpec spec = new ProductSpec();
-                    spec.setSpecTypeId(Integer.parseInt(specTypeIds[i]));
-                    spec.setSpecValue(specValues[i]);
-                    spec.setDisplayOrder(Integer.parseInt(displayOrders[i]));
-                    int variantId = 0;
-                    if (variantIds[i] != null && !variantIds[i].isEmpty()) {
-                        try { variantId = Integer.parseInt(variantIds[i]); } catch (Exception ex) { variantId = 0; }
-                    }
-                    // Nếu có spec_id thì update, không thì insert
-                    if (specIds != null && i < specIds.length && specIds[i] != null && !specIds[i].isEmpty()) {
-                        spec.setSpecId(Integer.parseInt(specIds[i]));
-                        specDAO.updateProductSpec(spec);
-                    } else if (variantId > 0) {
-                        specDAO.insertProductSpec(spec, variantId);
-                    }
-                }
-            }
-            
+        } catch (NumberFormatException e) {
+            request.getSession().setAttribute("errorMessage", "Invalid number format. Please check your input.");
+        } catch (IllegalArgumentException e) {
+            request.getSession().setAttribute("errorMessage", "Invalid date format. Please check your input.");
         } catch (Exception e) {
             request.getSession().setAttribute("errorMessage", "Error updating product: " + e.getMessage());
         }
         
         response.sendRedirect("manager-product");
+    }
+    
+    private String getParameter(HttpServletRequest request, String paramName) {
+        String value = request.getParameter(paramName);
+        return value != null ? value.trim() : "";
     }
 } 
