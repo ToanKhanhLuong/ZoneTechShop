@@ -931,56 +931,29 @@
                 }, 300);
             }
 
-            // Add new variant row
             function addVariant() {
-                const container = document.getElementById('variantContainer');
-                const specRowsTemplate = document.getElementById('specRowsTemplate');
-                const newVariantRow = document.createElement('div');
-                newVariantRow.className = 'variant-row fade-in';
-                
-                // Get the spec rows HTML and replace the variant index placeholder
-                let specRowsHtml = specRowsTemplate.innerHTML.replace(/__VARIANT_INDEX__/g, variantIndex);
-                
-                newVariantRow.innerHTML = `
-                    <div class="row">
-                        <div class="col-md-4">
-                            <label class="form-label required">
-                                <i class="fas fa-list"></i> Thông số
-                            </label>
-                            <input type="text" class="form-control" name="specs[]" placeholder="e.g., Color: Blue, Size: L" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label required">
-                                <i class="fas fa-dollar-sign"></i> Giá (VNĐ)
-                            </label>
-                            <input type="number" class="form-control" name="variantPrices[]" step="0.01" min="0" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label required">
-                                <i class="fas fa-boxes"></i> Số lượng
-                            </label>
-                            <input type="number" class="form-control" name="variantStocks[]" min="0" required>
-                        </div>
-                        <div class="col-md-2 d-flex align-items-end">
-                            <button type="button" class="remove-btn" onclick="removeVariant(this)">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <!-- Product Specs for this variant -->
-                    <div class="specs-container">
-                        <h6>
-                            <i class="fas fa-wrench"></i>
-                            Thông số kỹ thuật
-                        </h6>
-                        ${specRowsHtml}
-                    </div>
-                `;
-                container.appendChild(newVariantRow);
-                variantIndex++;
-            }
+    const container = document.getElementById('variantContainer');
+    const firstVariant = container.querySelector('.variant-row');
 
+    if (!firstVariant) return;
+
+    // Clone first variant
+    const newVariantRow = firstVariant.cloneNode(true);
+    newVariantRow.classList.add('fade-in');
+
+    // Reset input values
+    newVariantRow.querySelectorAll('input').forEach(input => {
+        if (input.type === 'text' || input.type === 'number') {
+            input.value = '';
+        }
+        if (input.classList.contains('spec-variant-index')) {
+            input.value = variantIndex;
+        }
+    });
+
+    container.appendChild(newVariantRow);
+    variantIndex++;
+}
             // Remove variant row
             function removeVariant(button) {
                 const variantRow = button.closest('.variant-row');
