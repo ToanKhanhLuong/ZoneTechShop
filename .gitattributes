@@ -65,3 +65,4 @@ ZoneTech_Web/src/java/dao/ProductReviewArticleDAO.java merge=ours
 # ZoneTech_Web/src/java/dao/SupplierDAO.java merge=ours
 ZoneTech_Web/src/java/dao/WishlistDAO.java merge=ours
 ZoneTech_Web/web/WEB-INF/web.xml merge=ours
+ZoneTech_Web/build merge=ours
