@@ -1,5 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -60,7 +61,7 @@
                                         <div class="product-body">
                                             <p class="product-category"><c:out value='${product.category.name}'/></p>
                                             <h3 class="product-name"><a href="DetailProductControl?product_id=${product.product_id}"><c:out value='${product.name}'/></a></h3>
-                                            <h4 class="product-price"><c:out value='${product.price}'/> VNĐ</h4>
+                                            <h4 class="product-price"><fmt:formatNumber value="${product.price}" type="number" groupingUsed="true"/> ₫</h4>
                                             <div class="product-rating">
                                                 <i class="fa fa-star"></i>
                                                 <i class="fa fa-star"></i>
@@ -85,7 +86,7 @@
                                 <div class="col-md-12">
                                     <div class="alert alert-info text-center">
                                         <h4>Không tìm thấy sản phẩm nào phù hợp.</h4>
-                                        <p>Vui lòng thử lại với từ khóa khác hoặc xem các sản phẩm của chúng tôi <a href="productList">tại đây</a>.</p>
+                                        <p>Vui lòng thử lại với từ khóa khác hoặc xem các sản phẩm của chúng tôi <a href="HomePage.jsp">tại đây</a>.</p>
                                     </div>
                                 </div>
                             </c:if>
