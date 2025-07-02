@@ -1,0 +1,2 @@
+echo "ZoneTech_Web/nbproject/" >> .gitignore
+echo "ZoneTech_Web/build/" >> .gitignore

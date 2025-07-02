@@ -63,83 +63,54 @@
                     <a href="statistics" class="mb-2"><i class="fas fa-chart-bar"></i> Statistics</a>
                 </div>
 
-                <!-- Main Content -->
-                <div class="col-md-10 p-4">
-                    <h2>Product Management</h2>
-                    
-                    <!-- Success Message -->
-                    <c:if test="${not empty sessionScope.successMessage}">
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            ${sessionScope.successMessage}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                        <% session.removeAttribute("successMessage"); %>
-                    </c:if>
-                    
-                    <!-- Error Message -->
-                    <c:if test="${not empty sessionScope.errorMessage}">
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            ${sessionScope.errorMessage}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                        <% session.removeAttribute("errorMessage"); %>
-                    </c:if>
-
-                    <div class="mb-3">
-                        <a href="add-product" class="btn btn-primary"><i class="fas fa-plus"></i> Add New Product</a>
-                    </div>
-                    
-                    <!-- Product List Table -->
-                    <div class="table-responsive product-table">
-                        <table class="table table-striped table-hover">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Description</th>
-                                    <th>Price</th>
-                                    <th>Stock</th>
-                                    <th>Category</th>
-                                    <th>Brand</th>
-                                    <th>Supplier</th>
-                                    <th>Manufacture Date</th>
-                                    <th>Warranty</th>
-                                    <th>Origin</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <c:forEach items="${listProducts}" var="p">
-                                    <tr>
-                                        <td>${p.product_id}</td>
-                                        <td>${p.name}</td>
-                                        <td class="description-cell" title="${p.description}">${p.description}</td>
-                                        <td>$${p.price}</td>
-                                        <td>${p.stock}</td>
-                                        <td>${p.category.name}</td>
-                                        <td>${p.brand.name}</td>
-                                        <td>${p.supplier_id}</td>
-                                        <td>${p.manufacture_date}</td>
-                                        <td>${p.warranty_period} months</td>
-                                        <td>${p.origin}</td>
-                                        <td class="action-buttons">
-                                            <a href="view-product?id=${p.product_id}" class="btn btn-sm btn-info" title="View">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                            <a href="edit-product?productId=${p.product_id}" class="btn btn-sm btn-warning" title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <button class="btn btn-sm btn-danger" title="Delete" 
-                                                    onclick="deleteProduct(${p.product_id}, '${p.name}')">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
+            <!-- Filter Section -->
+            <div class="filter-section fade-in">
+                <form action="manager-product" method="GET" id="filterForm">
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6">
+                            <label for="categoryFilter" class="form-label">
+                                <i class="fas fa-tags me-1"></i>Danh mục
+                            </label>
+                            <select class="form-select" id="categoryFilter" name="categoryId" onchange="submitForm()">
+                                <option value="">Tất cả danh mục</option>
+                                <c:forEach items="${categories}" var="category">
+                                    <option value="${category.category_id}" ${param.categoryId == category.category_id ? 'selected' : ''}>
+                                        ${category.name}
+                                    </option>
                                 </c:forEach>
-                            </tbody>
-                        </table>
-                        <div class="mb-3">
-                        <a href="productList" class="btn btn-primary"><i class="fas fa-plus"></i> Back to home</a>
+                            </select>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label for="brandFilter" class="form-label">
+                                <i class="fas fa-building me-1"></i>Thương hiệu
+                            </label>
+                            <select class="form-select" id="brandFilter" name="brandId" onchange="submitForm()">
+                                <option value="">Tất cả thương hiệu</option>
+                                <c:forEach items="${brands}" var="brand">
+                                    <option value="${brand.brand_id}" ${param.brandId == brand.brand_id ? 'selected' : ''}>
+                                        ${brand.name}
+                                    </option>
+                                </c:forEach>
+                            </select>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label for="supplierFilter" class="form-label">
+                                <i class="fas fa-truck me-1"></i>Nhà cung cấp
+                            </label>
+                            <select class="form-select" id="supplierFilter" name="supplierId" onchange="submitForm()">
+                                <option value="">Tất cả nhà cung cấp</option>
+                                <c:forEach items="${suppliers}" var="supplier">
+                                    <option value="${supplier.supplierID}" ${param.supplierId == supplier.supplierID ? 'selected' : ''}>
+                                        ${supplier.supplierName}
+                                    </option>
+                                </c:forEach>
+                            </select>
+                        </div>
+                        <div class="col-lg-3 col-md-6 d-flex align-items-end">
+                            <button type="button" class="btn btn-reset w-100" onclick="resetFilters()">
+                                <i class="fas fa-refresh"></i> Đặt lại bộ lọc
+                            </button>
+                        </div>
                     </div>
                     </div>
                 </div>

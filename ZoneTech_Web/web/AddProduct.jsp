@@ -86,46 +86,20 @@
                                 </div>
                             </div>
 
-                            <div class="row mb-3">
-                                <div class="col-md-6">
-                                    <label for="stock" class="form-label required">Base Stock</label>
-                                    <input type="number" class="form-control" id="stock" name="stock" min="0" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="warranty" class="form-label required">Warranty Period (months)</label>
-                                    <input type="number" class="form-control" id="warranty" name="warrantyPeriod" min="0" required>
-                                </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="stock" class="form-label required">
+                                    <i class="fas fa-boxes"></i> Số lượng tồn kho
+                                </label>
+                                <input type="number" class="form-control" id="stock" name="stock" min="0" required>
                             </div>
-
-                            <div class="row mb-3">
-                                <div class="col-md-4">
-                                    <label for="category" class="form-label required">Category</label>
-                                    <select class="form-select" id="category" name="categoryId" required>
-                                        <option value="">Select Category</option>
-                                        <c:forEach items="${categories}" var="c">
-                                            <option value="${c.category_id}">${c.name}</option>
-                                        </c:forEach>
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <label for="brand" class="form-label required">Brand</label>
-                                    <select class="form-select" id="brand" name="brandId" required>
-                                        <option value="">Select Brand</option>
-                                        <c:forEach items="${brands}" var="b">
-                                            <option value="${b.brand_id}">${b.name}</option>
-                                        </c:forEach>
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <label for="supplier" class="form-label required">Supplier</label>
-                                    <select class="form-select" id="supplier" name="supplierId" required>
-                                        <option value="">Select Supplier</option>
-                                        <c:forEach items="${suppliers}" var="s">
-                                            <option value="${s.supplierID}">${s.supplierName}</option>
-                                        </c:forEach>
-                                    </select>
-                                </div>
+                            <div class="col-md-6">
+                                <label for="warranty" class="form-label required">
+                                    <i class="fas fa-shield-alt"></i> Bảo hành (tháng)
+                                </label>
+                                <input type="number" class="form-control" id="warranty" name="warrantyPeriod" min="0" required>
                             </div>
+                        </div>
 
                             <div class="mb-3">
                                 <label for="manufactureDate" class="form-label required">Manufacture Date</label>
@@ -137,104 +111,133 @@
                                 <input type="text" class="form-control" id="origin" name="origin" required>
                             </div>
 
-                            <div class="mb-3">
-                                <label for="description" class="form-label">Description</label>
-                                <textarea class="form-control" id="description" name="description" rows="4"></textarea>
-                            </div>
+                        <div class="mb-3">
+                            <label for="description" class="form-label">
+                                <i class="fas fa-align-left"></i> Mô tả sản phẩm
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="4" placeholder="Nhập mô tả sản phẩm..."></textarea>
+                        </div>
+                    </div>
 
-                            <!-- Product Images Section -->
-                            <h4 class="mt-4 mb-3">Product Images</h4>
-                            <div id="imageContainer">
-                                <div class="image-row">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <label class="form-label required">Image</label>
-                                            <input type="file" class="form-control" name="images[]" accept="image/*" required>
+                    <!-- Product Images Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-images"></i>
+                            </div>
+                            <h4>Hình ảnh sản phẩm</h4>
+                        </div>
+                        
+                        <div id="imageContainer">
+                            <div class="image-row">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label required">
+                                            <i class="fas fa-image"></i> Ảnh
+                                        </label>
+                                        <input type="file" class="form-control" name="images[]" accept="image/*" required>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label">
+                                            <i class="fas fa-star"></i> Ảnh chính
+                                        </label>
+                                        <div class="form-check">
+                                            <input class="form-check-input main-image" type="radio" name="mainImage" value="0" checked>
+                                            <label class="form-check-label">Đặt làm ảnh chính</label>
                                         </div>
-                                        <div class="col-md-5">
-                                            <label class="form-label">Is Main Image</label>
-                                            <div class="form-check">
-                                                <input class="form-check-input main-image" type="radio" name="mainImage" value="0" checked>
-                                                <label class="form-check-label">Set as main image</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-1 d-flex align-items-end">
-                                            <i class="fas fa-times remove-btn" onclick="removeImage(this)"></i>
-                                        </div>
+                                    </div>
+                                    <div class="col-md-1 d-flex align-items-end">
+                                        <button type="button" class="remove-btn" onclick="removeImage(this)">
+                                            <i class="fas fa-times"></i>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-outline-primary mb-4" onclick="addImage()">
-                                <i class="fas fa-plus"></i> Add More Images
-                            </button>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary" onclick="addImage()">
+                            <i class="fas fa-plus"></i> Thêm ảnh
+                        </button>
+                    </div>
 
-                            <!-- Product Variants Section -->
-                            <h4 class="mt-4 mb-3">Product Variants</h4>
-                            <div id="variantContainer">
-                                <div class="variant-row">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <label class="form-label required">Specification</label>
-                                            <input type="text" class="form-control" name="specs[]" placeholder="e.g., Color: Red, Size: M" required>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label required">Price ($)</label>
-                                            <input type="number" class="form-control" name="variantPrices[]" step="0.01" min="0" required>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label required">Stock</label>
-                                            <input type="number" class="form-control" name="variantStocks[]" min="0" required>
-                                        </div>
-                                        <div class="col-md-2 d-flex align-items-end">
-                                            <i class="fas fa-times remove-btn" onclick="removeVariant(this)"></i>
-                                        </div>
+                    <!-- Product Variants Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <h4>Biến thể sản phẩm</h4>
+                        </div>
+                        
+                        <!-- Template for spec rows -->
+                        <div id="specRowsTemplate" style="display:none">
+                            <c:forEach items="${specTypes}" var="stype" varStatus="loop">
+                                <div class="spec-row">
+                                    <input type="hidden" name="specTypeIds[]" value="${stype.spec_type_id}">
+                                    <input type="hidden" name="specVariantIndexes[]" value="__VARIANT_INDEX__" class="spec-variant-index">
+                                    <span>${stype.display_name}</span>
+                                    <input type="text" class="form-control" name="specValues[]" placeholder="Nhập giá trị">
+                                    <input type="number" class="form-control" name="displayOrders[]" placeholder="Thứ tự" value="${loop.index + 1}" min="1" style="width:90px;">
+                                </div>
+                            </c:forEach>
+                        </div>
+                        
+                        <div id="variantContainer">
+                            <div class="variant-row">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label class="form-label required">
+                                            <i class="fas fa-list"></i> Thông số
+                                        </label>
+                                        <input type="text" class="form-control" name="specs[]" placeholder="VD: Màu đỏ, Size: M" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label required">
+                                            <i class="fas fa-dollar-sign"></i> Giá (VNĐ)
+                                        </label>
+                                        <input type="number" class="form-control" name="variantPrices[]" step="0.01" min="0" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label required">
+                                            <i class="fas fa-boxes"></i> Số lượng
+                                        </label>
+                                        <input type="number" class="form-control" name="variantStocks[]" min="0" required>
+                                    </div>
+                                    <div class="col-md-2 d-flex align-items-end">
+                                        <button type="button" class="remove-btn" onclick="removeVariant(this)">
+                                            <i class="fas fa-times"></i>
+                                        </button>
                                     </div>
                                 </div>
+                                
+                                <!-- Product Specs for this variant -->
+                                <div class="specs-container">
+                                    <h6>
+                                        <i class="fas fa-wrench"></i>
+                                        Thông số kỹ thuật
+                                    </h6>
+                                    <c:forEach items="${specTypes}" var="stype" varStatus="loop">
+                                        <div class="spec-row">
+                                            <input type="hidden" name="specTypeIds[]" value="${stype.spec_type_id}">
+                                            <input type="hidden" name="specVariantIndexes[]" value="0" class="spec-variant-index">
+                                            <span>${stype.display_name}</span>
+                                            <input type="text" class="form-control" name="specValues[]" placeholder="Nhập giá trị">
+                                            <input type="number" class="form-control" name="displayOrders[]" placeholder="Thứ tự" value="${loop.index + 1}" min="1" style="width:90px;">
+                                        </div>
+                                    </c:forEach>
+                                </div>
                             </div>
-                            <button type="button" class="btn btn-outline-primary mb-4" onclick="addVariant()">
-                                <i class="fas fa-plus"></i> Add More Variants
-                            </button>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary" onclick="addVariant()">
+                            <i class="fas fa-plus"></i> Thêm biến thể
+                        </button>
+                    </div>
 
-                            <!-- Product Specs Section -->
-                            <h4 class="mt-4 mb-3">Product Specifications</h4>
-                            <div id="specContainer">
-                                <c:forEach begin="0" end="4" varStatus="status">
-                                    <div class="row mb-2 spec-row">
-                                        <div class="col-md-4">
-                                            <label class="form-label required">Spec Type</label>
-                                            <select class="form-select" name="specTypeIds[]">
-                                                <option value="">Select Spec Type</option>
-                                                <c:forEach items="${specTypes}" var="type">
-                                                    <option value="${type.specTypeId}">${type.displayName}</option>
-                                                </c:forEach>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label class="form-label required">Spec Value</label>
-                                            <input type="text" class="form-control" name="specValues[]" required>
-                                        </div>
-                                        <div class="col-md-2">
-                                            <label class="form-label">Display Order</label>
-                                            <input type="number" class="form-control" name="displayOrders[]" min="1" value="${status.index + 1}">
-                                        </div>
-                                        <div class="col-md-2 d-flex align-items-end">
-                                            <input type="hidden" name="variantIds[]" value="">
-                                            <button type="button" class="btn btn-danger remove-spec-btn" onclick="removeSpec(this)">X</button>
-                                        </div>
-                                    </div>
-                                </c:forEach>
-                            </div>
-                            <button type="button" class="btn btn-outline-primary mb-4" onclick="addSpec()">
-                                <i class="fas fa-plus"></i> Thêm thông số
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Lưu sản phẩm
                             </button>
-
-                            <!-- Ẩn template option để lấy bằng JS -->
-                            <select id="specTypeTemplate" style="display:none">
-                                <option value="">Select Spec Type</option>
-                                <c:forEach items="${specTypes}" var="type">
-                                    <option value="${type.specTypeId}">${type.displayName}</option>
-                                </c:forEach>
-                            </select>
 
                             <div class="d-flex justify-content-between">
                                 <button type="submit" class="btn btn-primary">
@@ -469,8 +472,7 @@
                     border-color: var(--danger) !important;
                     box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25) !important;
                 }
-            `;
-            document.head.appendChild(style);
+            }
         </script>
     </body>
 </html> 
