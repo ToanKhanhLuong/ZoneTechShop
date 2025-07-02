@@ -1,0 +1,44 @@
+/* Basic styles for the Profile Card avatar */
+.profile-img {
+    text-align: center; /* Center the image and the button below it */
+    position: relative; /* Needed for absolute positioning of change photo button */
+}
+
+.profile-img img {
+    width: 180px; /* Set a fixed size */
+    height: 180px;
+    border-radius: 50%; /* Make it round */
+    object-fit: cover; /* Crop image nicely */
+    margin-bottom: 10px; /* Space below the image */
+}
+
+/* Style for the change photo button */
+.profile-img .file {
+    position: absolute;
+    bottom: 0;
+    right: 10%; /* Adjust as needed */
+    width: 140px;
+    height: 35px;
+    background: #a12a2a;
+    border-radius: .3rem;
+    cursor: pointer;
+}
+
+.profile-img .file input {
+    position: absolute;
+    opacity: 0;
+    right: 0;
+    top: 0;
+}
+
+/* Add styles for the main card container for background and margins */
+.emp-profile {
+    padding: 3%;
+    margin-top: 3%;
+    margin-bottom: 3%;
+    border-radius: 0.5rem;
+    background: #fff; /* White background */
+    /* Add other general styles for the profile card container if available */
+}
+
+/* You might need additional styles from the original template for the full look */ 
