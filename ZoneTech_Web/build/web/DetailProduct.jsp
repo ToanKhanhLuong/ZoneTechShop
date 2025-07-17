@@ -39,7 +39,7 @@
 
         <!-- Back to Home -->
         <div class="d-flex flex-row align-items-center text-danger" style="margin-left: 50px; margin-top: 30px">
-            <i class="fa fa-long-arrow-left mr-2" for="back"></i>
+                    <i class="fa fa-long-arrow-left mr-2" for="back"></i>
             <h6 class="mb-0"><a href="productList" class="text-danger" id="back">Back to Home</a></h6>
         </div>
 
@@ -172,9 +172,9 @@
                                 </div>
                                 <button class="btn btn-buy-now">MUA NGAY</button>
                                 <div class="action-row">
-                                    <button class="add-to-cart-btn btn btn-primary shadow-0" data-product-id="<c:out value='${product.product_id}'/>"><i class="me-1 fa fa-shopping-cart"></i> Thêm vào giỏ</button>
-                                    <button class="add-to-wishlist-btn btn btn-light border border-secondary py-2 icon-hover px-3" 
-                                            onclick="addToWishlist(${product.product_id}, 1)">
+                                    <button class="add-to-cart-btn btn btn-primary shadow-0" data-product-id="${product.product_id}"><i class="me-1 fa fa-shopping-cart"></i> Thêm vào giỏ</button>
+                                    <button class="add-to-wishlist btn btn-light border border-secondary py-2 icon-hover px-3" 
+                                            data-variant-id="${productVariant != null ? productVariant.variantId : 0}">
                                         <i class="me-1 fa fa-heart fa-lg"></i> Thêm vào wishlist
                                     </button>
                                 </div>
@@ -523,6 +523,26 @@
                                 </div>
                             </div>
                         </div>
+                        <%-- Tin tức mới nhất --%>
+                        <div class="px-0 border rounded-2 shadow-0 mt-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Tin tức mới nhất</h5>
+                                    <ul class="list-unstyled">
+                                        <c:forEach var="newsItem" items="${latestNews}">
+                                            <li class="mb-3">
+                                                <a href="newsdetail?newsId=${newsItem.id}">
+                                                    <img src="${newsItem.imageUrl}" alt="${newsItem.title}" style="width: 100%; height: auto; border-radius: 8px; margin-bottom: 10px;">
+                                                </a>
+                                                <h6 class="mb-1"><a href="newsdetail?newsId=${newsItem.id}" class="text-dark">${newsItem.title}</a></h6>
+                                                <p class="text-muted mb-0" style="font-size: 0.9rem;">Ngày đăng: ${newsItem.createdAt}</p>
+                                            </li>
+                                        </c:forEach>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>

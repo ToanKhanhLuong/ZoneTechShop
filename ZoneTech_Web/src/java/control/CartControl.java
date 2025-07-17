@@ -3,10 +3,12 @@ package control;
 import dao.CartDAO;
 import dao.ProductDAO;
 import dao.ProductSpecDAO;
+import dao.OrderItemDao;
 import entity.Cart;
 import entity.CartItem;
 import entity.account;
 import entity.ProductSpec;
+import entity.OrderItem;
 import java.io.IOException;
 import java.util.List;
 import jakarta.servlet.ServletException;
@@ -225,6 +227,25 @@ public class CartControl extends HttpServlet {
                     }
                     response.sendRedirect("CartControl?action=view");
                     break;
+                case "updateCheckout":
+                    int updateCheckoutItemId = Integer.parseInt(request.getParameter("cartItemId"));
+                    int currentQuantity = Integer.parseInt(request.getParameter("currentQuantity"));
+                    String updateType = request.getParameter("updateType");
+                    
+                    int newCheckoutQuantity = currentQuantity;
+                    if ("increase".equals(updateType)) {
+                        newCheckoutQuantity = currentQuantity + 1;
+                    } else if ("decrease".equals(updateType)) {
+                        newCheckoutQuantity = currentQuantity - 1;
+                    }
+                    
+                    if (newCheckoutQuantity <= 0) {
+                        cartDAO.deleteCartItem(updateCheckoutItemId);
+                    } else {
+                        cartDAO.updateCartItemQuantity(updateCheckoutItemId, newCheckoutQuantity);
+                    }
+                    response.sendRedirect("CartControl?action=checkout");
+                    break;
                     //Delete sản phẩm trong Cart
                 case "delete":
                     int deleteItemId = Integer.parseInt(request.getParameter("cart_item_id"));
@@ -249,14 +270,74 @@ public class CartControl extends HttpServlet {
                             }
                         }
                         double total = calculateCartTotal(cartItems);
+                        // Lấy phí ship từ request
+                        String shipFeeStr = request.getParameter("shipFee");
+                        double shipFee = 0;
+                        try {
+                            shipFee = Double.parseDouble(shipFeeStr);
+                        } catch (Exception e) {
+                            // Nếu không có phí ship, giữ mặc định là 0
+                        }
+                        double totalPayment = total + shipFee;
                         request.setAttribute("cartItems", cartItems);
                         request.setAttribute("cartTotal", total);
+                        request.setAttribute("shipFee", shipFee);
+                        request.setAttribute("totalPayment", totalPayment);
+                        // Lấy danh sách phương thức thanh toán
+                        dao.PaymentMethodDAO pmDAO = new dao.PaymentMethodDAO();
+                        java.util.List<entity.PaymentMethod> paymentMethods = pmDAO.getAll();
+                        request.setAttribute("paymentMethods", paymentMethods);
                         request.getRequestDispatcher("payment.jsp").forward(request, response);
                     } catch (Exception e) {
                         request.setAttribute("error", "An error occurred: " + e.getMessage());
                         request.getRequestDispatcher("Cart.jsp").forward(request, response);
                     }
                     break;
+                case "repeatOrder":
+                    try {
+                        int repeatOrderId = Integer.parseInt(request.getParameter("orderId"));
+                        // Lấy danh sách sản phẩm từ đơn hàng cũ
+                        OrderItemDao orderItemDao = new OrderItemDao();
+                        List<OrderItem> orderItems = orderItemDao.getOrderItemsByOrderId(repeatOrderId);
+                        Cart userCart = cartDAO.getCartByUserId(user.getUser_id());
+                        if (userCart == null) {
+                            int cartId = cartDAO.createCart(user.getUser_id());
+                            userCart = new Cart();
+                            userCart.setCart_id(cartId);
+                            userCart.setUser_id(user.getUser_id());
+                        }
+                        List<CartItem> existingItems = cartDAO.getCartItemsByCartId(userCart.getCart_id());
+                        for (OrderItem orderItem : orderItems) {
+                            int productId = orderItem.getProductId();
+                            int quantity = orderItem.getQuantity();
+                            int variantId = 0; // Nếu có variant thì lấy từ orderItem, nếu không thì 0
+                            boolean productExists = false;
+                            int existingItemId = -1;
+                            int currentQuantity1 = 0;
+                            for (CartItem item : existingItems) {
+                                if (item.getProduct_id() == productId && item.getVariant_id() == variantId) {
+                                    productExists = true;
+                                    existingItemId = item.getCart_item_id();
+                                    currentQuantity1 = item.getQuantity();
+                                    break;
+                                }
+                            }
+                            if (productExists) {
+                                // Nếu đã có thì cộng thêm số lượng
+                                cartDAO.updateCartItemQuantity(existingItemId, currentQuantity1 + quantity);
+                            } else {
+                                cartDAO.addOrUpdateCartItem(userCart.getCart_id(), productId, variantId, quantity);
+                            }
+                        }
+                        response.sendRedirect("CartControl?action=view");
+                        return;
+                    } catch (Exception e) {
+                        System.out.println("Debug - Error in repeatOrder: " + e.getMessage());
+                        e.printStackTrace();
+                        request.setAttribute("error", "Không thể mua lại đơn hàng: " + e.getMessage());
+                        request.getRequestDispatcher("Cart.jsp").forward(request, response);
+                        return;
+                    }
                 default:
                     response.sendRedirect("CartControl?action=view");
                     break;

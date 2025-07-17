@@ -270,8 +270,8 @@ public class CartDAO extends DBContext {
         }
     }
 
-    // Xóa toàn bộ sản phẩm trong giỏ hàng
-    public void clearCart(int cartId) {
+    // Xóa toàn bộ sản phẩm trong giỏ hàng (chỉ xóa CartItem, không xóa Cart)
+        public void clearCart(int cartId) {
         String sql = "DELETE FROM Cart_Item WHERE cart_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, cartId);
@@ -284,7 +284,7 @@ public class CartDAO extends DBContext {
 
     public static void main(String[] args) {
         CartDAO cartDAO = new CartDAO();
-        int userId = 8; // Assuming user with ID 1 exists for testing
+        int userId = 3; // Assuming user with ID 1 exists for testing
 
         // 1. Get or create cart
         System.out.println("\n--- Testing getCartByUserId and createCart ---");
@@ -436,6 +436,21 @@ public class CartDAO extends DBContext {
             }
         } else {
             System.out.println("Not enough items in cart to test deletion (need at least 2).");
+        }
+
+        // 6. Test clearCart
+        System.out.println("\n--- Testing clearCart ---");
+        cartDAO.clearCart(cartId);
+        List<CartItem> itemsAfterClear = cartDAO.getCartItemsByCartId(cartId);
+        if (itemsAfterClear.isEmpty()) {
+            System.out.println("✅ Cart cleared successfully. No items left in cart.");
+        } else {
+            System.out.println("❌ Cart not cleared. Items remaining:");
+            for (CartItem item : itemsAfterClear) {
+                System.out.println("  CartItem ID: " + item.getCart_item_id() +
+                                   ", Product: " + item.getProduct().getName() +
+                                   ", Quantity: " + item.getQuantity());
+            }
         }
     }
 

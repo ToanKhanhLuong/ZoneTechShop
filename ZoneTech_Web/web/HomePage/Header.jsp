@@ -38,11 +38,22 @@
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
                     </li>
 
-                </c:if> 
+                </c:if>
+                    
+                <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 6}">
+                    <li class="nav-item">
+                        <a class="nav-link" href="manager-product">Warehouse Console</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
+                    </li>
+
+                </c:if>
+                    
                 <!--                    2.Quyền Manager-->
                 <c:if test="${sessionScope.acc != null && sessionScope.acc.role_id == 4}">
                     <li class="nav-item">
-                        <a class="nav-link" href="manager-product">Manager Console</a>
+                        <a class="nav-link" href="manager">Manager Console</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="Profile.jsp">Hello ${sessionScope.acc.name}</a>
@@ -102,29 +113,41 @@
 
                 <!-- LOGO (mới, bên trái cạnh search) -->
                 <div class="col-md-1">
-                    <div class="header-logo" style="display: flex; align-items: center; gap: 15px;">
+                    <div class="header-logo" style="display: flex; align-items: center; gap: 15px; padding-top: 5px">
                         <a href="productList" class="logo">
                             <img src="img/logoWebsite.jpg" alt="ZoneTech Logo" style="height:60px; width:auto; padding-top: 10px">
                         </a>
-                       
+
                     </div>
                 </div>
                 <!-- /LOGO -->
 
                 <!-- SEARCH BAR (dịch sang trái, sát logo) -->
                 <div class="col-md-5">
-                    <div class="header-search">
+                    <div class="header-search" style="padding-top: 22px">
                         <form action="search" method="post" >
                             <input name="txt" type="text" class="input" placeholder="Search here">
                             <button type="submit" class="search-btn">Tìm kiếm</button>
                         </form>
                     </div>
+
                 </div>
                 <!-- /SEARCH BAR -->
+
+
+
 
                 <!-- ACCOUNT (các nút sang phải) -->
                 <div class="col-md-6 clearfix">
                     <div class="header-ctn">
+                        
+                        <!-- Filter -->
+                        <div>
+                            <a href="home-filter" class="btn btn-outline-danger btn-sm" style="min-width: 120px;">
+                                <i class="fa fa-sliders" style="margin-right: 3px;"></i> Bộ lọc
+                            </a>
+                        </div>
+                        <!-- /Filter -->
                         
                         <!-- Wishlist -->
                         <div>
@@ -138,23 +161,24 @@
 
                         <!-- My Orders (only show if logged in) -->
                         <c:if test="${sessionScope.acc != null}">
-                        <div>
-                            <a href="OrderListControl">
-                                <i class="fa fa-list-alt"></i>
-                                <span>Đơn hàng của bạn</span>
-                            </a>
-                        </div>
+                            <div>
+                                <a href="orderView">
+                                    <i class="fa fa-list-alt"></i>
+                                    <span>Đơn hàng của bạn</span>
+                                </a>
+                            </div>
                         </c:if>
                         <!-- /My Orders -->
 
                         <!-- Build PC -->
                         <div>
-                            <a href="BuildingPC.jsp">
+                            <a href="pc-config">
                                 <i class="fa fa-wrench"></i>
                                 <span>Xây dựng cấu hình</span>
                             </a>
                         </div>
                         <!-- /Build PC -->
+                        
 
                         <!-- Order Lookup -->
                         <div>
@@ -229,35 +253,35 @@
 <!-- /HEADER -->
 
 <style>
-.header-ctn {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-}
-.header-ctn > div {
-    margin: 0;
-}
-.header-ctn a {
-    display: flex;
-    align-items: center;
-    padding: 8px 10px;
-    font-size: 14px;
-    color: #333;
-    text-decoration: none;
-    min-width: 120px;
-    justify-content: center;
-}
-.header-ctn a i {
-    font-size: 18px;
-    margin-right: 6px;
-}
-.header-ctn .qty {
-    background: #D10024;
-    color: #fff;
-    border-radius: 50%;
-    padding: 2px 6px;
-    font-size: 12px;
-    margin-left: 4px;
-}
+    .header-ctn {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 4px;
+    }
+    .header-ctn > div {
+        margin: 0;
+    }
+    .header-ctn a {
+        display: flex;
+        align-items: center;
+        padding: 6px 6px;
+        font-size: 14px;
+        color: #333;
+        text-decoration: none;
+        min-width: 80px;
+        justify-content: center;
+    }
+    .header-ctn a i {
+        font-size: 18px;
+        margin-right: 4px;
+    }
+    .header-ctn .qty {
+        background: #D10024;
+        color: #fff;
+        border-radius: 50%;
+        padding: 2px 6px;
+        font-size: 12px;
+        margin-left: 4px;
+    }
 </style>

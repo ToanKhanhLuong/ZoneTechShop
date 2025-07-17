@@ -52,6 +52,7 @@
                     </c:forEach>
                 </ul>
             </div>
+            
         </nav>
         <!-- /NAVIGATION -->
     </body>

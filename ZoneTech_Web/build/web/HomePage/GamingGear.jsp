@@ -31,20 +31,20 @@
                             <div>
                                 <c:forEach var="product" items="${gamingGearProducts}" varStatus="status">
                                     <c:if test="${status.index < 3}">
-                                        <!-- product widget -->
-                                        <div class="product-widget">
-                                            <div class="product-img">
+                                <!-- product widget -->
+                                <div class="product-widget">
+                                    <div class="product-img">
                                                 <img src="<c:out value='${(product.mainImage.image_url != null) ? product.mainImage.image_url : "./img/product07.png"}'/>" alt="<c:out value='${product.name}'/>" style="width: 60px; height: 60px; object-fit: cover;">
-                                            </div>
-                                            <div class="product-body">
+                                    </div>
+                                    <div class="product-body">
                                                 <p class="product-category"><c:out value='${product.category.name}'/></p>
                                                 <h3 class="product-name"><a href="DetailProductControl?product_id=${product.product_id}"><c:out value='${product.name}'/></a></h3>
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
-                                            </div>
-                                        </div>
-                                        <!-- /product widget -->
+                                    </div>
+                                </div>
+                                <!-- /product widget -->
                                     </c:if>
                                 </c:forEach>
                             </div>
@@ -52,20 +52,20 @@
                             <div>
                                 <c:forEach var="product" items="${gamingGearProducts}" varStatus="status">
                                     <c:if test="${status.index >= 3 && status.index < 6}">
-                                        <!-- product widget -->
-                                        <div class="product-widget">
-                                            <div class="product-img">
+                                <!-- product widget -->
+                                <div class="product-widget">
+                                    <div class="product-img">
                                                 <img src="<c:out value='${(product.mainImage.image_url != null) ? product.mainImage.image_url : "./img/product01.png"}'/>" alt="<c:out value='${product.name}'/>" style="width: 60px; height: 60px; object-fit: cover;">
-                                            </div>
-                                            <div class="product-body">
+                                    </div>
+                                    <div class="product-body">
                                                 <p class="product-category"><c:out value='${product.category.name}'/></p>
                                                 <h3 class="product-name"><a href="DetailProductControl?product_id=${product.product_id}"><c:out value='${product.name}'/></a></h3>
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
-                                            </div>
-                                        </div>
-                                        <!-- /product widget -->
+                                    </div>
+                                </div>
+                                <!-- /product widget -->
                                     </c:if>
                                 </c:forEach>
                             </div>
@@ -84,20 +84,20 @@
                             <div>
                                 <c:forEach var="product" items="${linhKienProducts}" varStatus="status">
                                     <c:if test="${status.index < 3}">
-                                        <!-- product widget -->
-                                        <div class="product-widget">
-                                            <div class="product-img">
+                                <!-- product widget -->
+                                <div class="product-widget">
+                                    <div class="product-img">
                                                 <img src="<c:out value='${(product.mainImage.image_url != null) ? product.mainImage.image_url : "./img/product04.png"}'/>" alt="<c:out value='${product.name}'/>" style="width: 60px; height: 60px; object-fit: cover;">
-                                            </div>
-                                            <div class="product-body">
+                                    </div>
+                                    <div class="product-body">
                                                 <p class="product-category"><c:out value='${product.category.name}'/></p>
                                                 <h3 class="product-name"><a href="DetailProductControl?product_id=${product.product_id}"><c:out value='${product.name}'/></a></h3>
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
-                                            </div>
-                                        </div>
-                                        <!-- /product widget -->
+                                    </div>
+                                </div>
+                                <!-- /product widget -->
                                     </c:if>
                                 </c:forEach>
                             </div>
@@ -105,20 +105,20 @@
                             <div>
                                 <c:forEach var="product" items="${linhKienProducts}" varStatus="status">
                                     <c:if test="${status.index >= 3 && status.index < 6}">
-                                        <!-- product widget -->
-                                        <div class="product-widget">
-                                            <div class="product-img">
+                                <!-- product widget -->
+                                <div class="product-widget">
+                                    <div class="product-img">
                                                 <img src="<c:out value='${(product.mainImage.image_url != null) ? product.mainImage.image_url : "./img/product07.png"}'/>" alt="<c:out value='${product.name}'/>" style="width: 60px; height: 60px; object-fit: cover;">
-                                            </div>
-                                            <div class="product-body">
+                                    </div>
+                                    <div class="product-body">
                                                 <p class="product-category"><c:out value='${product.category.name}'/></p>
                                                 <h3 class="product-name"><a href="DetailProductControl?product_id=${product.product_id}"><c:out value='${product.name}'/></a></h3>
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
-                                            </div>
-                                        </div>
-                                        <!-- /product widget -->
+                                    </div>
+                                </div>
+                                <!-- /product widget -->
                                     </c:if>
                                 </c:forEach>
                             </div>
@@ -139,20 +139,20 @@
                             <div>
                                 <c:forEach var="product" items="${pcWorkstationProducts}" varStatus="status">
                                     <c:if test="${status.index < 3}">
-                                        <!-- product widget -->
-                                        <div class="product-widget">
-                                            <div class="product-img">
+                                <!-- product widget -->
+                                <div class="product-widget">
+                                    <div class="product-img">
                                                 <img src="<c:out value='${(product.mainImage.image_url != null) ? product.mainImage.image_url : "./img/product01.png"}'/>" alt="<c:out value='${product.name}'/>" style="width: 60px; height: 60px; object-fit: cover;">
-                                            </div>
-                                            <div class="product-body">
+                                    </div>
+                                    <div class="product-body">
                                                 <p class="product-category"><c:out value='${product.category.name}'/></p>
                                                 <h3 class="product-name"><a href="DetailProductControl?product_id=${product.product_id}"><c:out value='${product.name}'/></a></h3>
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
-                                            </div>
-                                        </div>
-                                        <!-- /product widget -->
+                                    </div>
+                                </div>
+                                <!-- /product widget -->
                                     </c:if>
                                 </c:forEach>
                             </div>
@@ -160,20 +160,20 @@
                             <div>
                                 <c:forEach var="product" items="${pcWorkstationProducts}" varStatus="status">
                                     <c:if test="${status.index >= 3 && status.index < 6}">
-                                        <!-- product widget -->
-                                        <div class="product-widget">
-                                            <div class="product-img">
+                                <!-- product widget -->
+                                <div class="product-widget">
+                                    <div class="product-img">
                                                 <img src="<c:out value='${(product.mainImage.image_url != null) ? product.mainImage.image_url : "./img/product04.png"}'/>" alt="<c:out value='${product.name}'/>" style="width: 60px; height: 60px; object-fit: cover;">
-                                            </div>
-                                            <div class="product-body">
+                                    </div>
+                                    <div class="product-body">
                                                 <p class="product-category"><c:out value='${product.category.name}'/></p>
                                                 <h3 class="product-name"><a href="DetailProductControl?product_id=${product.product_id}"><c:out value='${product.name}'/></a></h3>
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
-                                            </div>
-                                        </div>
-                                        <!-- /product widget -->
+                                    </div>
+                                </div>
+                                <!-- /product widget -->
                                     </c:if>
                                 </c:forEach>
                             </div>

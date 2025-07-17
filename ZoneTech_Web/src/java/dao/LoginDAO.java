@@ -25,6 +25,9 @@ public class LoginDAO extends DBContext {
                     rs.getString("phone"),
                     rs.getString("password"),     // hashed password
                     rs.getString("address"),
+                    rs.getString("ward"),
+                    rs.getString("district"),
+                    rs.getString("province"),
                     rs.getString("email"),
                     rs.getString("name"),
                     rs.getString("profileUser"),
@@ -46,7 +49,7 @@ public class LoginDAO extends DBContext {
 
     // Register new account
     public boolean registerAccount(account acc) {
-        String query = "INSERT INTO Users (name, email, password, phone, address, profileUser, role_ID) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String query = "INSERT INTO Users (name, email, password, phone, address, ward, district, province, profileUser, role_ID) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         PreparedStatement ps = null;
         
         try {
@@ -57,8 +60,11 @@ public class LoginDAO extends DBContext {
             ps.setString(3, acc.getPassword()); // This is already hashed
             ps.setString(4, acc.getPhone());
             ps.setString(5, acc.getAddress());
-            ps.setString(6, acc.getAvatar());
-            ps.setInt(7, acc.getRole_id());
+            ps.setString(6, acc.getWard());
+            ps.setString(7, acc.getDistrict());
+            ps.setString(8, acc.getProvince());
+            ps.setString(9, acc.getAvatar());
+            ps.setInt(10, acc.getRole_id());
             
             System.out.println("Executing SQL query...");
             int result = ps.executeUpdate();
@@ -81,18 +87,21 @@ public class LoginDAO extends DBContext {
     }
 
     public boolean updateProfile(account acc) {
-        String query = "UPDATE Users SET name = ?, phone = ?, password = ?, address = ?, profileUser = ? WHERE user_id = ?";
+        String query = "UPDATE Users SET name = ?, phone = ?, password = ?, address = ?, ward = ?, district = ?, province = ?, profileUser = ? WHERE user_id = ?";
         PreparedStatement ps = null;
-        
         try {
             ps = connection.prepareStatement(query);
             ps.setString(1, acc.getName());
             ps.setString(2, acc.getPhone());
             ps.setString(3, acc.getPassword());
             ps.setString(4, acc.getAddress());
-            ps.setString(5, acc.getAvatar());
-            ps.setInt(6, acc.getUser_id());
-            
+            ps.setString(5, acc.getWard());
+            ps.setString(6, acc.getDistrict());
+            ps.setString(7, acc.getProvince());
+            ps.setString(8, acc.getAvatar());
+            ps.setInt(9, acc.getUser_id());
+                    
+
             int result = ps.executeUpdate();
             return result > 0;
             

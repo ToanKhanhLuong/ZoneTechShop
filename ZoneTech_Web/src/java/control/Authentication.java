@@ -41,9 +41,31 @@ public class Authentication extends HttpServlet {
                 } else {
                     HttpSession session = request.getSession();
                     session.setAttribute("acc", a);
-                    session.setMaxInactiveInterval(1000); // In seconds
+                    session.setMaxInactiveInterval(5000); // In seconds
                     System.out.println("Login successful, redirecting to productList");
-                    response.sendRedirect("productList");
+                    switch (a.getRole_id()) {
+                        case 1:
+                            response.sendRedirect("productList");
+                            break;
+                        case 2: 
+                            response.sendRedirect("shipper-console");
+                            break;
+                        case 3: 
+                            response.sendRedirect("manager-news");
+                            break;
+                        case 4: 
+                            response.sendRedirect("manager");
+                            break;
+                        case 5:
+                            response.sendRedirect("editProfile?service=access");
+                            break;
+                        case 6:
+                            response.sendRedirect("manager-product");
+                            break;
+                        default:
+                            response.sendRedirect("Login.jsp");
+                    }
+                    
                 }
             } else {
                 System.out.println("Account not found for email: " + email);
@@ -95,6 +117,9 @@ public class Authentication extends HttpServlet {
                         "", // phone
                         hashedPassword,
                         "", // address
+                        "", // ward
+                        "", // district
+                        "", // province
                         email,
                         username,
                         "", // avatar

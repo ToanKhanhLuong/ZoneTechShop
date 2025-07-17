@@ -89,6 +89,7 @@
         <div class="col-md-3">
           <div class="category-nav" style="background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #eee; padding: 16px 0;">
             <h4 style="padding-left: 24px; font-weight: 600;">Danh mục sản phẩm</h4>
+            
             <ul style="list-style: none; padding: 0; margin: 0;">
               <c:forEach items="${categoryList}" var="category">
                 <li>

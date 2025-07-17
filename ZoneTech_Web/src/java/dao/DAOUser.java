@@ -73,7 +73,7 @@ public class DAOUser extends DBContext {
     public List<account> getAllUser() {
         List<account> allUser = new ArrayList<>();
         // SQL query to join Product, Category, Brand, and ProductImage (main image)
-        String query = "select [user_id], phone, address, email, name, profileUser, role_ID from Users";
+        String query = "select [user_id], phone, address, ward, district, province, email, name, profileUser, role_ID from Users";
 
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             try (ResultSet rs = ps.executeQuery()) {
@@ -83,6 +83,9 @@ public class DAOUser extends DBContext {
                             rs.getString("phone"), 
                             null, 
                             rs.getString("address"), 
+                            rs.getString("ward"),
+                            rs.getString("district"),
+                            rs.getString("province"),
                             rs.getString("email"), 
                             rs.getString("name"), 
                             rs.getString("profileUser"), 
@@ -124,6 +127,34 @@ public class DAOUser extends DBContext {
             e.printStackTrace();
         }
         return false;
+    }
+
+    // Lấy danh sách shipper (role_ID = 2)
+    public List<account> getAllShippers() {
+        List<account> shippers = new ArrayList<>();
+        String query = "select [user_id], phone, address, ward, district, province, email, name, profileUser, role_ID from Users where role_ID = 2";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    account acc = new account(rs.getInt("user_id"),
+                            rs.getString("phone"),
+                            null,
+                            rs.getString("address"),
+                            rs.getString("ward"),
+                            rs.getString("district"),
+                            rs.getString("province"),
+                            rs.getString("email"),
+                            rs.getString("name"),
+                            rs.getString("profileUser"),
+                            rs.getInt("role_ID"));
+                    shippers.add(acc);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getAllShippers: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return shippers;
     }
 
     public static void main(String[] args) {

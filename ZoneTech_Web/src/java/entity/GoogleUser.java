@@ -7,6 +7,9 @@ public class GoogleUser {
     private String avatar;
     private String phone;     // thêm
     private String address;   // thêm
+    private String ward;
+    private String district;
+    private String province;
     private int role_id = 3;  // mặc định role_id là 1 (customer)
 
     // Getters & Setters
@@ -57,6 +60,25 @@ public class GoogleUser {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public String getWard() {
+        return ward;
+    }
+    public void setWard(String ward) {
+        this.ward = ward;
+    }
+    public String getDistrict() {
+        return district;
+    }
+    public void setDistrict(String district) {
+        this.district = district;
+    }
+    public String getProvince() {
+        return province;
+    }
+    public void setProvince(String province) {
+        this.province = province;
     }
 
     public int getRole_id() {

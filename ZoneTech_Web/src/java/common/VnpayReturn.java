@@ -5,6 +5,11 @@
 package common;
 
 import dao.OrderDao;
+import dao.PaymentDAO;
+import dao.CartDAO;
+import entity.Order;
+import entity.Payment;
+import entity.Cart;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -16,7 +21,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
-import entity.Order;
 
 /**
  *
@@ -40,10 +44,10 @@ public class VnpayReturn extends HttpServlet {
         try (PrintWriter out = response.getWriter()) {
             Map fields = new HashMap();
             for (Enumeration params = request.getParameterNames(); params.hasMoreElements();) {
-                String fieldName = (String) params.nextElement(); // KHÔNG encode tên
-                String fieldValue = request.getParameter(fieldName);
+                String fieldName = URLEncoder.encode((String) params.nextElement(), StandardCharsets.US_ASCII.toString());
+                String fieldValue = URLEncoder.encode(request.getParameter(fieldName), StandardCharsets.US_ASCII.toString());
                 if ((fieldValue != null) && (fieldValue.length() > 0)) {
-                    fields.put(fieldName, URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII.toString()));
+                    fields.put(fieldName, fieldValue);
                 }
             }
 
@@ -57,33 +61,47 @@ public class VnpayReturn extends HttpServlet {
             }
             String signValue = Config.hashAllFields(fields);
             if (signValue.equals(vnp_SecureHash)) {
-                String paymentCode = request.getParameter("vnp_TransactionNo");
+                String txnId = request.getParameter("vnp_TxnRef");
+                
 
-                //Mã đơn hàng
-                String orderId = request.getParameter("vnp_TxnRef");
+                PaymentDAO paymentDAO = new PaymentDAO();
+                Payment payment = paymentDAO.getByTransactionId(txnId).orElse(null);
 
-                Order order = new Order();
-                order.setOrderId(51);
-                boolean transSuccess = false;
-                String newStatus;
-                if ("00".equals(request.getParameter("vnp_TransactionStatus"))) {
-                    //update banking system
-                    newStatus = "Completed";
-                    transSuccess = true;
+                if (payment != null && "Pending".equalsIgnoreCase(payment.getPaymentStatus())) {
+                    String status = request.getParameter("vnp_TransactionStatus");
+                    if ("00".equals(status != null ? status.trim() : null)) {
+                        // Thành công - Xóa giỏ hàng và cập nhật trạng thái
+                        CartDAO cartDAO = new CartDAO();
+                        Cart cart = cartDAO.getCartByUserId(payment.getUserId());
+                        if (cart != null) {
+                            cartDAO.clearCart(cart.getCart_id());
+                        }
+
+                        payment.setPaymentStatus("Success");
+                        paymentDAO.update(payment);
+                        request.setAttribute("transResult", true);
+                        // Cập nhật trạng thái Invoice thành 'Paid'
+                        dao.InvoiceDAO invoiceDAO = new dao.InvoiceDAO();
+                        entity.Invoice invoice = invoiceDAO.getInvoiceByOrderId(payment.getOrderId());
+                        if (invoice != null) {
+                            invoiceDAO.updateInvoiceStatus(invoice.getInvoiceId(), "Paid");
+                        }
+                    } else {
+                        // Thất bại - Chỉ cập nhật trạng thái, không xóa giỏ hàng
+                        payment.setPaymentStatus("Failed");
+                        paymentDAO.update(payment);
+                        request.setAttribute("transResult", false);
+                    }
                 } else {
-                    newStatus = "Failed";
+                    // Payment không tồn tại hoặc đã xử lý
+                    request.setAttribute("transResult", false);
                 }
-                OrderDao orderDao = new OrderDao();
-                order.setStatus(newStatus);
-                boolean updateResult = orderDao.updateOrderStatus(order);
 
-                System.out.println("[DEBUG] vnp_TxnRef = " + orderId);
-                System.out.println("[DEBUG] vnp_TransactionStatus = " + request.getParameter("vnp_TransactionStatus"));
-                System.out.println("[DEBUG] status to update = " + newStatus);
-                System.out.println("[DEBUG] orderId int = " + order.getOrderId());
+                System.out.println("[DEBUG] vnp_TxnRef = " + txnId);
+                System.out.println("[DEBUG] Payment found = " + (payment != null));
                 System.out.println("[DEBUG] SecureHash OK = " + signValue.equals(vnp_SecureHash));
 
-                request.setAttribute("transResult", transSuccess);
+                // Luôn forward về paymentResult.jsp, không redirect orderView nữa
                 request.getRequestDispatcher("paymentResult.jsp").forward(request, response);
             } else {
                 //RETURN PAGE ERROR

@@ -14,7 +14,11 @@ public class Order {
     private java.sql.Date orderDate;
     private double totalPrice;
     private String status;
-    private int promotionId;
+    private Integer promotionId;
+    private String address;
+    private String ward;
+    private String district;
+    private String province;
 
     // Constructors
     public Order() {
@@ -70,12 +74,37 @@ public class Order {
         this.status = status;
     }
 
-    public int getPromotionId() {
+    public Integer getPromotionId() {
         return promotionId;
     }
 
     public void setPromotionId(int promotionId) {
         this.promotionId = promotionId;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+    public void setAddress(String address) {
+        this.address = address;
+    }
+    public String getWard() {
+        return ward;
+    }
+    public void setWard(String ward) {
+        this.ward = ward;
+    }
+    public String getDistrict() {
+        return district;
+    }
+    public void setDistrict(String district) {
+        this.district = district;
+    }
+    public String getProvince() {
+        return province;
+    }
+    public void setProvince(String province) {
+        this.province = province;
     }
 
     // toString method

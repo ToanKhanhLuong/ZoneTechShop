@@ -140,6 +140,12 @@
 
                             <label class="form-label">Address</label>
                             <input type="text" class="form-control" value="${sessionScope.acc.address}" readonly/>
+                            <label class="form-label">Ward</label>
+                            <input type="text" class="form-control" value="${sessionScope.acc.ward}" readonly/>
+                            <label class="form-label">District</label>
+                            <input type="text" class="form-control" value="${sessionScope.acc.district}" readonly/>
+                            <label class="form-label">Province</label>
+                            <input type="text" class="form-control" value="${sessionScope.acc.province}" readonly/>
                         </div>
                     </div>
                     <a href="EditProfile.jsp" type="submit"class="btn btn-danger btn-save">Edit Profile</a>

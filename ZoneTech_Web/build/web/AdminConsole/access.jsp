@@ -131,6 +131,9 @@
                                                     <td>${u.name}</td>
                                                     <td>${u.email}</td>
                                                     <td>${u.address}</td>
+                                                    <td>${u.ward}</td>
+                                                    <td>${u.district}</td>
+                                                    <td>${u.province}</td>
                                                     <td>${u.phone}</td>
                                                     <td>${u.role_id}</td>
                                                     <td>

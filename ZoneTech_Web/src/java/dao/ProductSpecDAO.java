@@ -37,6 +37,20 @@ public class ProductSpecDAO extends DBContext {
         }
         return specs;
     }
+    public boolean addProductSpec(ProductSpec pspec) {
+        String query = "INSERT INTO ProductSpec (variant_id, spec_type_id, spec_value, display_order) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setInt(1, pspec.getVariantId());
+            ps.setInt(2, pspec.getSpecTypeId());
+            ps.setString(3, pspec.getSpecValue());
+            ps.setInt(4, pspec.getDisplayOrder());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Error in addProductSpec: " + e.getMessage());
+            return false;
+        }
+    }
+
 
     public boolean insertProductSpec(ProductSpec spec, int variantId) {
         String sql = "INSERT INTO ProductSpec (variant_id, spec_type_id, spec_value, display_order) VALUES (?, ?, ?, ?)";

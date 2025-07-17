@@ -1,68 +1,542 @@
+<%-- 
+    Document   : EditProduct
+    Created on : Jun 29, 2025, 3:03:28 PM
+    Author     : admin
+--%>
+
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html>
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>Edit Product</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Edit Product - Electronics Shop Manager</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
         <style>
+            :root {
+                --primary-color: #D10024;
+                --primary-hover: #a8001a;
+                --secondary-color: #0f172a;
+                --secondary-light: #1e293b;
+                --accent-color: #ff3b3f;
+                --accent-light: #ffb3b5;
+                --text-primary: #0f172a;
+                --text-secondary: #64748b;
+                --text-muted: #94a3b8;
+                --bg-primary: #ffffff;
+                --bg-secondary: #f8fafc;
+                --bg-tertiary: #f1f5f9;
+                --border-color: #e2e8f0;
+                --border-light: #f1f5f9;
+                --success: #10b981;
+                --warning: #f59e0b;
+                --danger: #ef4444;
+                --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+                --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+                --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+                --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+                color: var(--text-primary);
+                line-height: 1.6;
+                min-height: 100vh;
+            }
+
+            /* Sidebar Styles */
             .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
                 height: 100vh;
-                background-color: #343a40;
-                padding-top: 20px;
+                width: 280px;
+                background: linear-gradient(180deg, var(--secondary-color) 0%, var(--secondary-light) 100%);
+                padding: 0;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                box-shadow: var(--shadow-xl);
+                z-index: 1000;
+                overflow-y: auto;
             }
-            .sidebar a {
-                color: white;
+
+            .sidebar.collapsed {
+                transform: translateX(-280px);
+            }
+
+            .sidebar-header {
+                padding: 24px 20px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(0, 0, 0, 0.2);
+            }
+
+            .sidebar-header h3 {
+                color: var(--bg-primary);
+                font-size: 1.25rem;
+                font-weight: 700;
+                margin: 0;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .sidebar-header .header-icon {
+                width: 32px;
+                height: 32px;
+                background: var(--primary-color);
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 16px;
+            }
+
+            .sidebar-nav {
+                padding: 20px 0;
+            }
+
+            .sidebar-nav a {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                color: rgba(255, 255, 255, 0.8);
                 text-decoration: none;
-                display: block;
-                padding: 10px 20px;
+                padding: 12px 20px;
+                margin: 2px 16px;
+                border-radius: 8px;
+                transition: all 0.2s ease;
+                font-weight: 500;
+                position: relative;
             }
-            .sidebar a:hover {
-                background-color: #495057;
+
+            .sidebar-nav a:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: var(--bg-primary);
+                transform: translateX(4px);
             }
-            .sidebar i {
-                margin-right: 10px;
+
+            .sidebar-nav a.active {
+                background: var(--primary-color);
+                color: var(--bg-primary);
+                box-shadow: var(--shadow-md);
             }
+
+            .sidebar-nav a i {
+                width: 20px;
+                font-size: 16px;
+                text-align: center;
+            }
+
+            /* Main Content */
+            .main-content {
+                margin-left: 280px;
+                padding: 24px;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                min-height: 100vh;
+            }
+
+            .main-content.expanded {
+                margin-left: 0;
+            }
+
+            .page-header {
+                background: var(--bg-primary);
+                padding: 32px;
+                border-radius: 16px;
+                box-shadow: var(--shadow-md);
+                margin-bottom: 24px;
+                border: 1px solid var(--border-light);
+            }
+
+            .page-header h2 {
+                font-size: 2rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin: 0;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .page-header .header-icon {
+                width: 40px;
+                height: 40px;
+                background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                font-size: 18px;
+            }
+
+            /* Form Container */
             .form-container {
-                max-width: 800px;
-                margin: 0 auto;
-                padding: 20px;
+                background: var(--bg-primary);
+                border-radius: 16px;
+                box-shadow: var(--shadow-md);
+                border: 1px solid var(--border-light);
+                overflow: hidden;
             }
+
+            .form-section {
+                padding: 32px;
+                border-bottom: 1px solid var(--border-light);
+            }
+
+            .form-section:last-child {
+                border-bottom: none;
+            }
+
+            .section-header {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 24px;
+                padding-bottom: 16px;
+                border-bottom: 2px solid var(--border-light);
+            }
+
+            .section-header h4 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin: 0;
+            }
+
+            .section-header .section-icon {
+                width: 32px;
+                height: 32px;
+                background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                font-size: 14px;
+            }
+
+            /* Form Controls */
+            .form-label {
+                font-weight: 600;
+                color: var(--text-primary);
+                margin-bottom: 8px;
+                font-size: 0.875rem;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+
             .required::after {
                 content: " *";
-                color: red;
+                color: var(--danger);
+                font-weight: 700;
             }
-            .variant-row, .image-row {
-                background-color: #f8f9fa;
-                padding: 10px;
-                margin-bottom: 10px;
-                border-radius: 5px;
+
+            .form-control, .form-select {
+                border: 2px solid var(--border-color);
+                border-radius: 10px;
+                padding: 12px 16px;
+                font-size: 0.9375rem;
+                font-weight: 500;
+                transition: all 0.2s ease;
+                background-color: var(--bg-secondary);
+                color: var(--text-primary);
             }
+
+            .form-control:focus, .form-select:focus {
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+                outline: none;
+                background-color: var(--bg-primary);
+            }
+
+            textarea.form-control {
+                resize: vertical;
+                min-height: 120px;
+            }
+
+            /* Dynamic Rows */
+            .dynamic-row {
+                background: var(--bg-secondary);
+                border: 1px solid var(--border-light);
+                border-radius: 12px;
+                padding: 20px;
+                margin-bottom: 16px;
+                position: relative;
+                transition: all 0.3s ease;
+            }
+
+            .dynamic-row:hover {
+                box-shadow: var(--shadow-md);
+                border-color: var(--primary-color);
+            }
+
             .remove-btn {
-                color: red;
+                position: absolute;
+                top: 16px;
+                right: 16px;
+                width: 32px;
+                height: 32px;
+                background: var(--danger);
+                color: white;
+                border: none;
+                border-radius: 50%;
                 cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 14px;
+                transition: all 0.2s ease;
+                opacity: 0.8;
             }
-            .current-image {
+
+            .remove-btn:hover {
+                opacity: 1;
+                transform: scale(1.1);
+                box-shadow: var(--shadow-md);
+            }
+
+            .image-row {
+                background: var(--bg-secondary);
+                border: 1px solid var(--border-light);
+                border-radius: 12px;
+                padding: 20px;
+                margin-bottom: 16px;
+                position: relative;
+                transition: all 0.3s ease;
+            }
+
+            .image-row:hover {
+                box-shadow: var(--shadow-md);
+                border-color: var(--accent-color);
+            }
+
+            .variant-row {
+                background: var(--bg-secondary);
+                border: 1px solid var(--border-light);
+                border-radius: 12px;
+                padding: 24px;
+                margin-bottom: 20px;
+                position: relative;
+                transition: all 0.3s ease;
+            }
+
+            .variant-row:hover {
+                box-shadow: var(--shadow-md);
+                border-color: var(--warning);
+            }
+
+            .specs-container {
+                background: var(--bg-primary);
+                border-radius: 10px;
+                padding: 20px;
+                margin-top: 20px;
+                border: 1px solid var(--border-light);
+            }
+
+            .specs-container h6 {
+                color: var(--text-primary);
+                font-weight: 700;
+                margin-bottom: 16px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .spec-row {
+                background: var(--bg-tertiary);
+                border-radius: 8px;
+                padding: 12px;
+                margin-bottom: 12px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .spec-row span {
+                min-width: 120px;
+                font-weight: 600;
+                color: var(--text-secondary);
+                font-size: 0.875rem;
+            }
+
+            /* Buttons */
+            .btn {
+                border-radius: 10px;
+                font-weight: 600;
+                padding: 12px 24px;
+                font-size: 0.9375rem;
+                transition: all 0.3s ease;
+                border: none;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                text-decoration: none;
+            }
+
+            .btn:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-lg);
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+                color: white;
+                box-shadow: var(--shadow-md);
+            }
+
+            .btn-primary:hover {
+                background: linear-gradient(135deg, var(--primary-hover), var(--primary-color));
+                color: white;
+            }
+
+            .btn-outline-primary {
+                background: var(--bg-primary);
+                color: var(--primary-color);
+                border: 2px solid var(--primary-color);
+            }
+
+            .btn-outline-primary:hover {
+                background: var(--primary-color);
+                color: white;
+                border-color: var(--primary-color);
+            }
+
+            .btn-secondary {
+                background: linear-gradient(135deg, var(--text-secondary), var(--text-muted));
+                color: white;
+                box-shadow: var(--shadow-md);
+            }
+
+            .btn-secondary:hover {
+                background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+                color: white;
+            }
+
+            .btn-success {
+                background: linear-gradient(135deg, var(--success), #34d399);
+                color: white;
+                box-shadow: var(--shadow-md);
+            }
+
+            .btn-success:hover {
+                background: linear-gradient(135deg, #059669, var(--success));
+                color: white;
+            }
+
+            /* Alerts */
+            .alert {
+                border-radius: 12px;
+                box-shadow: var(--shadow-md);
+                padding: 16px 20px;
+                margin-bottom: 24px;
+                border: none;
+                font-weight: 500;
+            }
+
+            .alert-danger {
+                background: rgba(239, 68, 68, 0.1);
+                color: #991b1b;
+                border-left: 4px solid var(--danger);
+            }
+
+            .alert-success {
+                background: rgba(16, 185, 129, 0.1);
+                color: #065f46;
+                border-left: 4px solid var(--success);
+            }
+
+            /* Form Actions */
+            .form-actions {
+                padding: 32px;
+                background: var(--bg-secondary);
+                border-top: 1px solid var(--border-light);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+
+            /* Animations */
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* Existing Image Preview */
+            .existing-image {
                 max-width: 100px;
-                margin-bottom: 10px;
+                max-height: 100px;
+                border-radius: 8px;
+                border: 2px solid var(--border-color);
+                object-fit: cover;
+            }
+
+            .existing-image-container {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 12px;
             }
         </style>
     </head>
     <body>
-        <div class="container-fluid">
-            <div class="row">
-                <!-- Sidebar Menu -->
-                <div class="col-md-2 sidebar">
-                    <h3 class="text-white text-center mb-4">Manager Menu</h3>
-                    <a href="add-product" class="mb-2"><i class="fas fa-plus"></i> Add New Product</a>
-                    <a href="manager-product" class="mb-2"><i class="fas fa-list"></i> Product List</a>
-                    <a href="manager-category" class="mb-2"><i class="fas fa-tags"></i> Categories</a>
-                    <a href="manager-brand" class="mb-2"><i class="fas fa-building"></i> Brands</a>
-                    <a href="manager-supplier" class="mb-2"><i class="fas fa-truck"></i> Suppliers</a>
-                    <a href="statistics" class="mb-2"><i class="fas fa-chart-bar"></i> Statistics</a>
-                </div>
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>
+                    <div class="header-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    Bảng quản trị
+                </h3>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="manager-product" class="active">
+                    <i class="fas fa-box"></i>
+                    Quản lý sản phẩm
+                </a>
+                <a href="manager-shop">
+                    <i class="fas fa-store"></i>
+                    Quản lý cửa hàng
+                </a>
+                <a href="sale-management">
+                    <i class="fas fa-chart-line"></i>
+                    Quản lý bán hàng
+                </a>
+                <a href="view-feedback">
+                    <i class="fas fa-comments"></i>
+                    Quản lý phản hồi
+                </a>
+                <a href="admin-console">
+                    <i class="fas fa-users-cog"></i>
+                    Quản lý người dùng
+                </a>
+            </nav>
+        </div>
 
         <!-- Main Content -->
         <div class="main-content" id="main-content">
@@ -175,10 +649,12 @@
                             </div>
                         </div>
 
-                            <div class="mb-3">
-                                <label for="manufactureDate" class="form-label required">Manufacture Date</label>
-                                <input type="date" class="form-control" id="manufactureDate" 
-                                       name="manufactureDate" value="${product.manufactureDate}" required>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="manufactureDate" class="form-label required">
+                                    <i class="fas fa-calendar"></i> Ngày sản xuất
+                                </label>
+                                <input type="date" class="form-control" id="manufactureDate" name="manufactureDate" value="${product.manufacture_date}" required>
                             </div>
                             <div class="col-md-6">
                                 <label for="origin" class="form-label required">
@@ -353,82 +829,154 @@
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+        
         <script>
-            // Function to add new image row
+            let imageIndex = 1;
+            let variantIndex = 0;
+
+            // Add new image row
             function addImage() {
                 const container = document.getElementById('imageContainer');
-                const newRow = document.createElement('div');
-                newRow.className = 'image-row';
-                newRow.innerHTML = `
+                const newImageRow = document.createElement('div');
+                newImageRow.className = 'image-row fade-in';
+                
+                newImageRow.innerHTML = `
                     <div class="row">
                         <div class="col-md-6">
-                            <label class="form-label required">Image</label>
-                            <input type="file" class="form-control" name="images[]" accept="image/*" required>
+                            <label class="form-label">
+                                <i class="fas fa-image"></i> Ảnh mới (không bắt buộc)
+                            </label>
+                            <input type="file" class="form-control" name="images[]" accept="image/*">
                         </div>
                         <div class="col-md-5">
-                            <label class="form-label">Is Main Image</label>
+                            <label class="form-label">
+                                <i class="fas fa-star"></i> Ảnh chính
+                            </label>
                             <div class="form-check">
-                                <input class="form-check-input main-image" type="radio" name="mainImage" value="${container.children.length}">
-                                <label class="form-check-label">Set as main image</label>
+                                <input class="form-check-input main-image" type="radio" name="mainImage" value="new_${imageIndex}">
+                                <label class="form-check-label">Đặt làm ảnh chính</label>
                             </div>
                         </div>
                         <div class="col-md-1 d-flex align-items-end">
-                            <i class="fas fa-times remove-btn" onclick="removeImage(this)"></i>
+                            <button type="button" class="remove-btn" onclick="removeImage(this)">
+                                <i class="fas fa-times"></i>
+                            </button>
                         </div>
                     </div>
                 `;
-                container.appendChild(newRow);
+                container.appendChild(newImageRow);
+                imageIndex++;
             }
-            
-            // Function to remove image row
-            function removeImage(element) {
-                const row = element.closest('.image-row');
-                if (document.getElementsByClassName('image-row').length > 1) {
-                    row.remove();
-                    // Update main image radio values
-                    document.querySelectorAll('.main-image').forEach((radio, index) => {
-                        radio.value = index;
-                    });
-                } else {
-                    alert('At least one image is required!');
+
+            // Remove image row
+            function removeImage(button) {
+                const imageRow = button.closest('.image-row');
+                const container = document.getElementById('imageContainer');
+                
+                // Don't allow removing the last new image row if no existing images
+                const existingImages = document.querySelectorAll('.existing-image-container');
+                if (container.children.length <= 1 && existingImages.length === 0) {
+                    alert('At least one image is required');
+                    return;
                 }
+                
+                // Check if this was the main image
+                const wasMainImage = imageRow.querySelector('.main-image').checked;
+                
+                // Remove the row with animation
+                imageRow.style.animation = 'fadeOut 0.3s ease-out forwards';
+                setTimeout(() => {
+                    imageRow.remove();
+                    
+                    // If we removed the main image, set the first remaining image as main
+                    if (wasMainImage) {
+                        const firstRadio = document.querySelector('.main-image');
+                        if (firstRadio) {
+                            firstRadio.checked = true;
+                        }
+                    }
+                }, 300);
             }
-            
-            // Function to add new variant row
+
+            // Remove existing image
+            function removeExistingImage(button) {
+                const imageContainer = button.closest('.existing-image-container');
+                const wasMainImage = imageContainer.querySelector('.main-image').checked;
+                
+                // Remove the container with animation
+                imageContainer.style.animation = 'fadeOut 0.3s ease-out forwards';
+                setTimeout(() => {
+                    imageContainer.remove();
+                    
+                    // If we removed the main image, set the first remaining image as main
+                    if (wasMainImage) {
+                        const firstRadio = document.querySelector('.main-image');
+                        if (firstRadio) {
+                            firstRadio.checked = true;
+                        }
+                    }
+                }, 300);
+            }
+
+            // Add new variant row
             function addVariant() {
                 const container = document.getElementById('variantContainer');
-                const newRow = document.createElement('div');
-                newRow.className = 'variant-row';
-                newRow.innerHTML = `
+                const newVariantRow = document.createElement('div');
+                newVariantRow.className = 'variant-row fade-in';
+                
+                newVariantRow.innerHTML = `
                     <div class="row">
-                        <input type="hidden" name="variantIds[]" value="0">
                         <div class="col-md-4">
-                            <label class="form-label required">Specification</label>
-                            <input type="text" class="form-control" name="specs[]" placeholder="e.g., Color: Red, Size: M" required>
+                            <label class="form-label required">
+                                <i class="fas fa-list"></i> Thông số
+                            </label>
+                            <input type="text" class="form-control" name="specs[]" placeholder="e.g., Color: Blue, Size: L" required>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label required">Price ($)</label>
+                            <label class="form-label required">
+                                <i class="fas fa-dollar-sign"></i> Giá (VNĐ)
+                            </label>
                             <input type="number" class="form-control" name="variantPrices[]" step="0.01" min="0" required>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label required">Stock</label>
+                            <label class="form-label required">
+                                <i class="fas fa-boxes"></i> Số lượng
+                            </label>
                             <input type="number" class="form-control" name="variantStocks[]" min="0" required>
                         </div>
                         <div class="col-md-2 d-flex align-items-end">
-                            <i class="fas fa-times remove-btn" onclick="removeVariant(this)"></i>
+                            <button type="button" class="remove-btn" onclick="removeVariant(this)">
+                                <i class="fas fa-times"></i>
+                            </button>
                         </div>
                     </div>
                 `;
-                container.appendChild(newRow);
+                container.appendChild(newVariantRow);
+                variantIndex++;
             }
-            
-            // Function to remove variant row
-            function removeVariant(element) {
-                const row = element.closest('.variant-row');
-                if (document.getElementsByClassName('variant-row').length > 1) {
-                    row.remove();
-                } else {
-                    alert('At least one variant is required!');
+
+            // Remove variant row
+            function removeVariant(button) {
+                const variantRow = button.closest('.variant-row');
+                const container = document.getElementById('variantContainer');
+                
+                // Don't allow removing the last variant
+                if (container.children.length <= 1) {
+                    alert('At least one variant is required');
+                    return;
+                }
+                
+                // Remove the row with animation
+                variantRow.style.animation = 'fadeOut 0.3s ease-out forwards';
+                setTimeout(() => {
+                    variantRow.remove();
+                }, 300);
+            }
+
+            // Reset form
+            function resetForm() {
+                if (confirm('Are you sure you want to reset the form? All changes will be lost.')) {
+                    location.reload();
                 }
             }
 
@@ -509,4 +1057,4 @@
             document.head.appendChild(style);
         </script>
     </body>
-</html> 
+</html>

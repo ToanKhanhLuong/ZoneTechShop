@@ -17,12 +17,18 @@ public class account {
     private String name;
     private String avatar;
     private int role_id;
+    private String ward;
+    private String district;
+    private String province;
 
-    public account(int user_id, String phone, String password, String address, String email, String name, String avatar, int role_id) {
+    public account(int user_id, String phone, String password, String address, String ward, String district, String province, String email, String name, String avatar, int role_id) {
         this.user_id = user_id;
         this.phone = phone;
         this.password = password;
         this.address = address;
+        this.ward = ward;
+        this.district = district;
+        this.province = province;
         this.email = email;
         this.name = name;
         this.avatar = avatar;
@@ -93,9 +99,40 @@ public class account {
         this.role_id = role_id;
     }
 
+    public String getWard() {
+        return ward;
+    }
+    public void setWard(String ward) {
+        this.ward = ward;
+    }
+    public String getDistrict() {
+        return district;
+    }
+    public void setDistrict(String district) {
+        this.district = district;
+    }
+    public String getProvince() {
+        return province;
+    }
+    public void setProvince(String province) {
+        this.province = province;
+    }
+
     @Override
     public String toString() {
-        return "account{" + "user_id=" + user_id + ", phone=" + phone + ", password=" + password + ", address=" + address + ", email=" + email + ", name=" + name + ", avatar=" + avatar + ", role_id=" + role_id + '}';
+        return "account{" +
+                "user_id=" + user_id +
+                ", phone='" + phone + '\'' +
+                ", password='" + password + '\'' +
+                ", address='" + address + '\'' +
+                ", ward='" + ward + '\'' +
+                ", district='" + district + '\'' +
+                ", province='" + province + '\'' +
+                ", email='" + email + '\'' +
+                ", name='" + name + '\'' +
+                ", avatar='" + avatar + '\'' +
+                ", role_id=" + role_id +
+                '}';
     }
     
 

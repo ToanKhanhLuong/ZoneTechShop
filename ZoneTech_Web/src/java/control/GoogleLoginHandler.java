@@ -43,6 +43,9 @@ public class GoogleLoginHandler extends HttpServlet {
                 "",                             // phone
                 "",                             // password (Google user không có)
                 "",                             // address
+                "",                             // ward
+                "",                             // district
+                "",                             // province
                 googleUser.getEmail(),          // email
                 googleUser.getName(),           // name
                 googleUser.getAvatar(),         // avatar

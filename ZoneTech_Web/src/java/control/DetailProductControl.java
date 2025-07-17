@@ -4,6 +4,7 @@
  */
 package control;
 
+import dao.NewsDAO;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;
@@ -17,6 +18,7 @@ import java.util.List;
 import dao.ProductVariantDAO;
 import entity.ProductVariant;
 import dao.ProductReviewArticleDAO;
+import entity.News;
 import entity.ProductReviewArticle;
 import jakarta.servlet.http.Cookie;
 import java.util.ArrayList;
@@ -47,7 +49,9 @@ public class DetailProductControl extends HttpServlet {
                 int idsp = Integer.parseInt(productId);
                 ProductDAO productDAO = new ProductDAO();
                 Product product = productDAO.getProductById(idsp);
-
+                NewsDAO newsDAO = new NewsDAO();
+                
+                List<News> latestNews = newsDAO.getLatestNews(4);
                 if (product != null) {
                     // Get related products from the same category
                     List<Product> relatedProducts = productDAO.getProductsByCategoryId(product.getCategory_id());
@@ -159,6 +163,7 @@ public class DetailProductControl extends HttpServlet {
                     request.setAttribute("product", product);
                     request.setAttribute("relatedProducts", relatedProducts);
                     request.setAttribute("productVariant", productVariant);
+                    request.setAttribute("latestNews", latestNews);
                     request.getRequestDispatcher("DetailProduct.jsp").forward(request, response);
                 } else {
                     response.sendRedirect("productList");

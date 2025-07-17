@@ -8,6 +8,7 @@ public class ProductSpec {
     private String specValue;
     private String unit;
     private int displayOrder;
+    private int variantId;
 
     public ProductSpec() {
     }
@@ -76,5 +77,13 @@ public class ProductSpec {
 
     public void setDisplayOrder(int displayOrder) {
         this.displayOrder = displayOrder;
+    }
+
+    public int getVariantId() {
+        return variantId;
+    }
+
+    public void setVariantId(int variantId) {
+        this.variantId = variantId;
     }
 } 

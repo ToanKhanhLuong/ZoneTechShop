@@ -7,17 +7,19 @@ public class OrderItem {
     private Integer variantId; // Có thể null nếu không có variant
     private int quantity;
     private double price;
+    private String productName;
 
     // Constructors
     public OrderItem() {}
 
-    public OrderItem(int orderItemId, int orderId, int productId, Integer variantId, int quantity, double price) {
+    public OrderItem(int orderItemId, int orderId, int productId, Integer variantId, int quantity, double price, String productName) {
         this.orderItemId = orderItemId;
         this.orderId = orderId;
         this.productId = productId;
         this.variantId = variantId;
         this.quantity = quantity;
         this.price = price;
+        this.productName = productName;
     }
 
     // Getters and Setters
@@ -39,6 +41,9 @@ public class OrderItem {
     public double getPrice() { return price; }
     public void setPrice(double price) { this.price = price; }
 
+    public String getProductName() { return productName; }
+    public void setProductName(String productName) { this.productName = productName; }
+
     @Override
     public String toString() {
         return "OrderItem{" +
@@ -48,6 +53,7 @@ public class OrderItem {
                 ", variantId=" + variantId +
                 ", quantity=" + quantity +
                 ", price=" + price +
+                ", productName='" + productName + '\'' +
                 '}';
     }
 } 

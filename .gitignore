@@ -1,2 +1,22 @@
-echo "ZoneTech_Web/nbproject/" >> .gitignore
-echo "ZoneTech_Web/build/" >> .gitignore
+# =============================
+# JAVA SERVLET / NETBEANS .gitignore
+# =============================
+
+# 🧱 Thư mục biên dịch (compiled classes, build)
+build/
+nbbuild/
+dist/
+generated/
+*.class
+
+# 🧠 NetBeans cấu hình cá nhân
+nbproject/private/
+
+# 💣 Backup, logs, tạm thời
+*.log
+*.bak
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+*.jar

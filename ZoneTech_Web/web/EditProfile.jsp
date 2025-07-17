@@ -174,6 +174,15 @@
 
                                 <label class="form-label">Address:</label>
                                 <input type="text" name="address" class="form-control" value="${sessionScope.acc.address}" />
+
+                                <label class="form-label">Ward:</label>
+                                <input type="text" name="ward" class="form-control" value="${sessionScope.acc.ward}" />
+
+                                <label class="form-label">District:</label>
+                                <input type="text" name="district" class="form-control" value="${sessionScope.acc.district}" />
+
+                                <label class="form-label">Province:</label>
+                                <input type="text" name="province" class="form-control" value="${sessionScope.acc.province}" />
                             </div>
                         </div>
 

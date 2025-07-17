@@ -191,7 +191,7 @@ CREATE TABLE Orders (
     user_id INT FOREIGN KEY REFERENCES Users(user_id),
     order_date DATE,
     total_price DECIMAL(10, 2),
-    status NVARCHAR(50),
+    status NVARCHAR(50) CHECK (status IN ('Pending', 'Confirmed', 'Packed', 'ReadyToShip', 'Shipping', 'Delivered', 'Cancelled')),
     promotion_id INT FOREIGN KEY REFERENCES Promotion(promotion_id)
 );
 

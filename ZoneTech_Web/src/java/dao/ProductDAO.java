@@ -182,15 +182,13 @@ public class ProductDAO extends DBContext {
         return null;
     }
 
-    public boolean addProductWithImagesAndVariants(Product product, List<ProductImage> images, List<ProductVariant> variants) {
+    public Integer addProductWithImagesAndVariants(Product product, List<ProductImage> images, List<ProductVariant> variants) {
         try {
             connection.setAutoCommit(false);
-            
             // Add product first
             String productQuery = "INSERT INTO Product (name, description, price, stock, " +
                           "category_id, brand_id, supplier_id, manufacture_date, " +
                           "warranty_period, origin) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            
             PreparedStatement productPs = connection.prepareStatement(productQuery, PreparedStatement.RETURN_GENERATED_KEYS);
             productPs.setString(1, product.getName());
             productPs.setString(2, product.getDescription());
@@ -202,28 +200,24 @@ public class ProductDAO extends DBContext {
             productPs.setDate(8, product.getManufacture_date());
             productPs.setInt(9, product.getWarranty_period());
             productPs.setString(10, product.getOrigin());
-            
             int affectedRows = productPs.executeUpdate();
-            
             if (affectedRows == 0) {
                 connection.rollback();
-                return false;
+                return null;
             }
-            
             ResultSet generatedKeys = productPs.getGeneratedKeys();
             int productId;
             if (generatedKeys.next()) {
                 productId = generatedKeys.getInt(1);
+                product.setProduct_id(productId);
             } else {
                 connection.rollback();
-                return false;
+                return null;
             }
-            
             // Add images
             if (images != null && !images.isEmpty()) {
                 String imageQuery = "INSERT INTO ProductImage (product_id, image_url, is_main) VALUES (?, ?, ?)";
                 PreparedStatement imagePs = connection.prepareStatement(imageQuery);
-                
                 for (ProductImage image : images) {
                     imagePs.setInt(1, productId);
                     imagePs.setString(2, image.getImage_url());
@@ -232,12 +226,10 @@ public class ProductDAO extends DBContext {
                 }
                 imagePs.executeBatch();
             }
-            
             // Add variants
             if (variants != null && !variants.isEmpty()) {
                 String variantQuery = "INSERT INTO ProductVariant (product_id, spec, stock, price) VALUES (?, ?, ?, ?)";
                 PreparedStatement variantPs = connection.prepareStatement(variantQuery);
-                
                 for (ProductVariant variant : variants) {
                     variantPs.setInt(1, productId);
                     variantPs.setString(2, variant.getSpec());
@@ -247,10 +239,8 @@ public class ProductDAO extends DBContext {
                 }
                 variantPs.executeBatch();
             }
-            
             connection.commit();
-            return true;
-            
+            return productId;
         } catch (SQLException e) {
             try {
                 if (connection != null) {
@@ -260,7 +250,7 @@ public class ProductDAO extends DBContext {
                 System.out.println("Error rolling back transaction: " + ex.getMessage());
             }
             System.out.println("Error in addProductWithImagesAndVariants: " + e.getMessage());
-            return false;
+            return null;
         } finally {
             try {
                 if (connection != null) {
@@ -271,6 +261,76 @@ public class ProductDAO extends DBContext {
             }
         }
     }
+    
+    public List<Product> getFilteredProductsPaged(Integer categoryId, Integer brandId, Integer supplierId, int page, int pageSize) {
+        List<Product> productList = new ArrayList<>();
+        StringBuilder query = new StringBuilder(
+            "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
+            "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, " +
+            "c.category_id, c.name AS category_name, " +
+            "b.brand_id, b.name AS brand_name, " +
+            "pi.image_url " +
+            "FROM Product p " +
+            "JOIN Category c ON p.category_id = c.category_id " +
+            "JOIN Brand b ON p.brand_id = b.brand_id " +
+            "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 " +
+            "WHERE 1=1 "
+        );
+        List<Object> params = new ArrayList<>();
+        if (categoryId != null) {
+            query.append("AND p.category_id = ? ");
+            params.add(categoryId);
+        }
+        if (brandId != null) {
+            query.append("AND p.brand_id = ? ");
+            params.add(brandId);
+        }
+        if (supplierId != null) {
+            query.append("AND p.supplier_id = ? ");
+            params.add(supplierId);
+        }
+        query.append("ORDER BY p.product_id DESC ");
+        query.append("OFFSET ? ROWS FETCH NEXT ? ROWS ONLY");
+        try (PreparedStatement ps = connection.prepareStatement(query.toString())) {
+            int idx = 1;
+            for (Object param : params) {
+                ps.setObject(idx++, param);
+            }
+            int offset = (page - 1) * pageSize;
+            ps.setInt(idx++, offset);
+            ps.setInt(idx, pageSize);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
+                    Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
+                    Product product = new Product(
+                        rs.getInt("product_id"),
+                        rs.getString("name"),
+                        rs.getString("description"),
+                        rs.getDouble("price"),
+                        rs.getInt("stock"),
+                        category.getCategory_id(),
+                        brand.getBrand_id(),
+                        rs.getInt("supplier_id"),
+                        rs.getDate("manufacture_date"),
+                        rs.getInt("warranty_period"),
+                        rs.getString("origin"),
+                        category,
+                        brand,
+                        mainImage
+                    );
+                    productList.add(product);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getFilteredProductsPaged: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return productList;
+    }
+
+
     
     public Product getProductWithImagesAndVariants(int productId) {
         Product product = getProductById(productId);
@@ -626,6 +686,73 @@ public class ProductDAO extends DBContext {
         }
         return productList;
     }
+    public List<Product> getProductsByCategoryIdWithFilter(int categoryId, Double minPrice, Double maxPrice, String sort) {
+        List<Product> productList = new ArrayList<>();
+        StringBuilder query = new StringBuilder(
+            "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
+            "c.category_id, c.name AS category_name, " +
+            "b.brand_id, b.name AS brand_name, " +
+            "pi.image_url " +
+            "FROM Product p " +
+            "JOIN Category c ON p.category_id = c.category_id " +
+            "JOIN Brand b ON p.brand_id = b.brand_id " +
+            "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 " +
+            "WHERE p.category_id = ? "
+        );
+        if (minPrice != null) {
+            query.append("AND p.price >= ? ");
+        }
+        if (maxPrice != null) {
+            query.append("AND p.price <= ? ");
+        }
+        if (sort != null) {
+            switch (sort) {
+                case "price_asc":
+                    query.append("ORDER BY p.price ASC ");
+                    break;
+                case "price_desc":
+                    query.append("ORDER BY p.price DESC ");
+                    break;
+                case "name_az":
+                    query.append("ORDER BY p.name ASC ");
+                    break;
+                default:
+                    query.append("ORDER BY p.product_id DESC ");
+            }
+        } else {
+            query.append("ORDER BY p.product_id DESC ");
+        }
+        try (PreparedStatement ps = connection.prepareStatement(query.toString())) {
+            int idx = 1;
+            ps.setInt(idx++, categoryId);
+            if (minPrice != null) ps.setDouble(idx++, minPrice);
+            if (maxPrice != null) ps.setDouble(idx++, maxPrice);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
+                    Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
+                    Product product = new Product(
+                        rs.getInt("product_id"),
+                        rs.getString("name"),
+                        rs.getString("description"),
+                        rs.getDouble("price"),
+                        rs.getInt("stock"),
+                        category.getCategory_id(),
+                        brand.getBrand_id(),
+                        0, null, 0, null,
+                        category, brand, mainImage
+                    );
+                    productList.add(product);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getProductsByCategoryIdWithFilter: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return productList;
+    }
+
 
 
     // Test method
@@ -636,7 +763,19 @@ public class ProductDAO extends DBContext {
             System.out.println("✅ Database connection successful!");
 
             int testProductId = 2; // 👉 Bạn có thể thay đổi productId này theo dữ liệu có thật trong DB
-            Product product = dao.getProductWithImagesAndVariants(testProductId);
+            // Test getProductById
+            Product productById = dao.getProductById(testProductId);
+            if (productById != null) {
+                System.out.println("----- PRODUCT DETAILS (getProductById) -----");
+                System.out.println("ID: " + productById.getProduct_id());
+                System.out.println("Name: " + productById.getName());
+                System.out.println("Description: " + productById.getDescription());
+                System.out.println("Price: $" + productById.getPrice());
+                System.out.println("Stock: " + productById.getStock());
+            } else {
+                System.out.println("❌ Product not found by getProductById.");
+            }
+
             int testCategoryId = 1;
             List<Product> pro = new ArrayList<>();
             pro = dao.getProductsByCategoryId(testCategoryId);
@@ -647,23 +786,23 @@ public class ProductDAO extends DBContext {
             
             
             
-            if (product != null) {
+            if (productById != null) {
                 System.out.println("----- PRODUCT DETAILS -----");
-                System.out.println("ID: " + product.getProduct_id());
-                System.out.println("Name: " + product.getName());
-                System.out.println("Description: " + product.getDescription());
-                System.out.println("Price: $" + product.getPrice());
-                System.out.println("Stock: " + product.getStock());
-                System.out.println("Category ID: " + product.getCategory_id());
-                System.out.println("Brand ID: " + product.getBrand_id());
-                System.out.println("Supplier ID: " + product.getSupplier_id());
-                System.out.println("Manufacture Date: " + product.getManufacture_date());
-                System.out.println("Warranty Period: " + product.getWarranty_period() + " months");
-                System.out.println("Origin: " + product.getOrigin());
+                System.out.println("ID: " + productById.getProduct_id());
+                System.out.println("Name: " + productById.getName());
+                System.out.println("Description: " + productById.getDescription());
+                System.out.println("Price: $" + productById.getPrice());
+                System.out.println("Stock: " + productById.getStock());
+                System.out.println("Category ID: " + productById.getCategory_id());
+                System.out.println("Brand ID: " + productById.getBrand_id());
+                System.out.println("Supplier ID: " + productById.getSupplier_id());
+                System.out.println("Manufacture Date: " + productById.getManufacture_date());
+                System.out.println("Warranty Period: " + productById.getWarranty_period() + " months");
+                System.out.println("Origin: " + productById.getOrigin());
 
                 System.out.println("\nImages:");
-                if (product.getImages() != null) {
-                    for (ProductImage img : product.getImages()) {
+                if (productById.getImages() != null) {
+                    for (ProductImage img : productById.getImages()) {
                         System.out.println(" - ID: " + img.getImage_id()
                                 + ", URL: " + img.getImage_url()
                                 + ", Main: " + img.isIs_main());
@@ -673,8 +812,8 @@ public class ProductDAO extends DBContext {
                 }
 
                 System.out.println("\nVariants:");
-                if (product.getVariants() != null) {
-                    for (ProductVariant v : product.getVariants()) {
+                if (productById.getVariants() != null) {
+                    for (ProductVariant v : productById.getVariants()) {
                         System.out.println(" - ID: " + v.getVariantId()
                                 + ", Spec: " + v.getSpec()
                                 + ", Stock: " + v.getStock()

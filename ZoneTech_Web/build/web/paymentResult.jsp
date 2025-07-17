@@ -30,7 +30,7 @@
                         <i class="fas fa-check-circle"></i>
                     </h3>
                     <p style="font-size: 18px; margin-top: 15px;">Vui lòng để ý số điện thoại của nhân viên tư vấn:</p>
-                    <strong style="color: red; font-size: 24px;">0383459560</strong>
+                    <strong style="color: red; font-size: 24px;">0353923012</strong>
                     <br/>
                     <a href="CartControl?action=view" style="display:inline-block;margin-top:20px;padding:10px 20px;background:#007bff;color:#fff;text-decoration:none;border-radius:5px;">Tiếp tục mua hàng</a>
                 </div>
@@ -44,7 +44,7 @@
                     </h3>
                     <p style="font-size: 18px; margin-top: 15px;">Cảm ơn quý khách đã dùng dịch vụ của chúng tôi.</p>
                     <p style="font-size: 18px;">Liên hệ tổng đài để được tư vấn:</p>
-                    <strong style="color: red; font-size: 24px;">0383456xxx</strong>
+                    <strong style="color: red; font-size: 24px;">0353923012</strong>
                     <br/>
                     <a href="CartControl?action=view" style="display:inline-block;margin-top:20px;padding:10px 20px;background:#007bff;color:#fff;text-decoration:none;border-radius:5px;">Quay lại giỏ hàng</a>
                 </div>
@@ -57,7 +57,7 @@
                         Chúng tôi đã tiếp nhận đơn hàng, xin chờ quá trình xử lý!
                     </h3>
                     <p style="font-size: 18px; margin-top: 15px;">Vui lòng để ý số điện thoại của nhân viên tư vấn:</p>
-                    <strong style="color: red; font-size: 24px;">0383456xxx</strong>
+                    <strong style="color: red; font-size: 24px;">0353923012</strong>
                     <a href="CartControl?action=view" style="display:inline-block;margin-top:20px;padding:10px 20px;background:#007bff;color:#fff;text-decoration:none;border-radius:5px;">Quay lại giỏ hàng</a>
 
                 </div>

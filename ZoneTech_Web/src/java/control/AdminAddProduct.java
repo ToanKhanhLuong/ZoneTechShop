@@ -134,14 +134,14 @@ public class AdminAddProduct extends HttpServlet {
 
             // Lưu vào database
             ProductDAO productDAO = new ProductDAO();
-            boolean success = productDAO.addProductWithImagesAndVariants(product, images, variants);
+//            boolean success = productDAO.addProductWithImagesAndVariants(product, images, variants);
 
-            if (success) {
-                response.sendRedirect("manager-product");
-            } else {
-                request.setAttribute("errorMessage", "Failed to add product. Please try again.");
-                doGet(request, response);
-            }
+//            if (success) {
+//                response.sendRedirect("manager-product");
+//            } else {
+//                request.setAttribute("errorMessage", "Failed to add product. Please try again.");
+//                doGet(request, response);
+//            }
         } catch (NumberFormatException e) {
             request.setAttribute("errorMessage", "Invalid number format. Please check your input.");
             doGet(request, response);

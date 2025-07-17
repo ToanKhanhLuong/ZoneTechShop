@@ -46,6 +46,9 @@ public class AccountManagement extends HttpServlet {
             String name = request.getParameter("name");
             String phone = request.getParameter("phone");
             String address = request.getParameter("address");
+            String ward = request.getParameter("ward");
+            String district = request.getParameter("district");
+            String province = request.getParameter("province");
             String oldPassword = request.getParameter("oldPassword");
             String newPassword = request.getParameter("newPassword");
             String confirmPassword = request.getParameter("confirmPassword");
@@ -94,6 +97,9 @@ public class AccountManagement extends HttpServlet {
             currentUser.setName(name);
             currentUser.setPhone(phone);
             currentUser.setAddress(address);
+            currentUser.setWard(ward);
+            currentUser.setDistrict(district);
+            currentUser.setProvince(province);
             currentUser.setAvatar(avatarPath);
 
             // Save to database
