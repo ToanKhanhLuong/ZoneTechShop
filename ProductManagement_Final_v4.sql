@@ -1,5 +1,4 @@
-
--- Database Creation
+﻿-- Database Creation
 CREATE DATABASE ProductManagement;
 GO
 USE ProductManagement;
@@ -18,7 +17,8 @@ INSERT INTO Role (role_ID, role_name) VALUES
 (2, 'Shipper'), 
 (3, 'Sale'), 
 (4, 'Manager'), 
-(5, 'Admin');
+(5, 'Admin'),
+(6, 'Warehouse');
 SET IDENTITY_INSERT Role OFF;
 GO
 
@@ -27,11 +27,15 @@ CREATE TABLE Users (
     phone NVARCHAR(15),
     password NVARCHAR(100),
     address NVARCHAR(255),
+	ward NVARCHAR(100),            -- VD: Trung Liệt
+	district NVARCHAR(100),        -- VD: Đống Đa
+    province NVARCHAR(100);        -- VD: Hà Nội
     email NVARCHAR(100),
     name NVARCHAR(100),
 	profileUser NVARCHAR(255),
     role_ID INT FOREIGN KEY REFERENCES Role(role_ID)
 );
+
 
 CREATE TABLE Category (
     category_id INT PRIMARY KEY IDENTITY(1,1),
@@ -116,14 +120,6 @@ CREATE TABLE Inventory (
     quantity INT
 );
 
-CREATE TABLE Bills (
-    bills_id INT PRIMARY KEY IDENTITY(1,1),
-    billsName NVARCHAR(100),
-    billsQuantity INT,
-    billsDate DATE,
-    billsAmount DECIMAL(10, 2),
-    SupplierID INT FOREIGN KEY REFERENCES Supplier(SupplierID)
-);
 
 CREATE TABLE PostCategory (
     category_id INT PRIMARY KEY IDENTITY(1,1),
@@ -172,9 +168,22 @@ CREATE TABLE Orders (
     user_id INT FOREIGN KEY REFERENCES Users(user_id),
     order_date DATE,
     total_price DECIMAL(10, 2),
-    status NVARCHAR(50),
+	address NVARCHAR(255),
+    ward NVARCHAR(100),
+    district NVARCHAR(100),
+    province NVARCHAR(100),
+    status NVARCHAR(50) NOT NULL CHECK (status IN (
+        'Pending', 
+        'Confirmed', 
+        'Packed', 
+        'ReadyToShip', 
+        'Shipping', 
+        'Delivered', 
+        'Cancelled'
+    )),
     promotion_id INT FOREIGN KEY REFERENCES Promotion(promotion_id)
 );
+
 
 CREATE TABLE Order_Item (
     order_item_id INT PRIMARY KEY IDENTITY(1,1),
@@ -190,15 +199,19 @@ CREATE TABLE PaymentMethod (
     type NVARCHAR(50)
 );
 
+
+-- Tạo lại bảng Payment với user_id
 CREATE TABLE Payment (
     payment_id INT PRIMARY KEY IDENTITY(1,1),
-    order_id INT FOREIGN KEY REFERENCES Orders(order_id),
+    user_id INT FOREIGN KEY REFERENCES Users(user_id),  -- ✅ THÊM user_id
+    order_id INT FOREIGN KEY REFERENCES Orders(order_id),  -- ✅ Giữ lại để link với Order sau khi tạo
     paymentDate DATE,
     transaction_id NVARCHAR(100),
     amount DECIMAL(10,2),
     paymentMethod_id INT FOREIGN KEY REFERENCES PaymentMethod(paymentMethod_id),
-    paymentStatus NVARCHAR(50)
+    paymentStatus NVARCHAR(50) CHECK (paymentStatus IN ('Pending', 'Success', 'Failed'))
 );
+
 
 CREATE TABLE Conversation (
     conversation_id INT PRIMARY KEY IDENTITY(1,1),
@@ -207,7 +220,7 @@ CREATE TABLE Conversation (
     message NVARCHAR(MAX),
     send_at DATETIME
 );
-
+     
 CREATE TABLE DeliveryOrder (
     deliveryOrder_id INT PRIMARY KEY IDENTITY(1,1),
     order_id INT FOREIGN KEY REFERENCES Orders(order_id),
@@ -217,6 +230,23 @@ CREATE TABLE DeliveryOrder (
     trackingNumber NVARCHAR(100),
     shippingStatus NVARCHAR(50)
 );
+
+CREATE TRIGGER trg_SyncOrderStatusFromDelivery
+ON DeliveryOrder
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Đồng bộ shippingStatus từ DeliveryOrder sang Orders.status
+    UPDATE O
+    SET O.status = I.shippingStatus
+    FROM Orders O
+    INNER JOIN Inserted I ON O.order_id = I.order_id
+    INNER JOIN Deleted D ON D.order_id = I.order_id
+    WHERE I.shippingStatus IS NOT NULL AND I.shippingStatus <> D.shippingStatus;
+END;
+
 
 --Token ForgetPassword
 CREATE TABLE tokenForgetPassword (
@@ -256,3 +286,54 @@ CREATE TABLE Wishlist_Item (
     note NVARCHAR(255),
     quantity INT DEFAULT 1
 );
+
+CREATE TABLE SpecType (
+    spec_type_id INT PRIMARY KEY IDENTITY(1,1),
+    name NVARCHAR(50),          -- e.g., "CPU"
+    display_name NVARCHAR(100), -- e.g., "Bộ xử lý"
+    group_name NVARCHAR(100),   -- e.g., "Hiệu năng"
+    unit NVARCHAR(20)           -- e.g., "GHz", "GB", "W"
+);
+
+CREATE TABLE ProductSpec (
+    spec_id INT PRIMARY KEY IDENTITY(1,1), 
+    variant_id INT FOREIGN KEY REFERENCES ProductVariant(variant_id),
+    spec_type_id INT FOREIGN KEY REFERENCES SpecType(spec_type_id),
+    spec_value NVARCHAR(255),
+    display_order INT
+);
+
+CREATE TABLE ProductReviewArticle (
+    review_id INT PRIMARY KEY IDENTITY(1,1),
+    product_id INT FOREIGN KEY REFERENCES Product(product_id),
+    user_id INT FOREIGN KEY REFERENCES Users(user_id), -- Người viết bài
+    title NVARCHAR(255),
+    summary NVARCHAR(255),
+    content NVARCHAR(MAX),
+    image_url NVARCHAR(255),
+    created_at DATETIME DEFAULT GETDATE(),
+    published BIT DEFAULT 1,
+    review_type NVARCHAR(50) DEFAULT 'admin-review' -- admin-review, sale-review,...
+);
+
+INSERT INTO PaymentMethod (name, type)
+VALUES 
+(N'VNPAY', N'Online'),
+(N'Thanh toán tiền mặt', N'Offline');
+
+CREATE TABLE Invoice (
+    invoice_id INT PRIMARY KEY IDENTITY(1,1),
+    order_id INT NOT NULL UNIQUE,                           -- Một hóa đơn ứng với một đơn hàng
+    user_id INT NOT NULL,                                   -- Người tạo hóa đơn (có thể trùng người đặt hàng hoặc Admin)
+    invoice_date DATETIME DEFAULT GETDATE(),                -- Ngày lập hóa đơn
+    paymentMethod_id INT,                                   -- Phương thức thanh toán
+    total_amount DECIMAL(10,2) NOT NULL,                    -- Tổng tiền
+    status NVARCHAR(50) DEFAULT N'Pending',                 -- Trạng thái hóa đơn (Pending, Paid, Cancelled,...)
+
+    -- Liên kết
+    FOREIGN KEY (order_id) REFERENCES Orders(order_id),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (paymentMethod_id) REFERENCES PaymentMethod(paymentMethod_id)
+);
+
+

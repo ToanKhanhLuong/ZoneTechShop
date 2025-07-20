@@ -219,4 +219,85 @@ public class FeeCalculatorGHNServlet extends HttpServlet {
         }
         return total;
     }
+    // Hàm tiện ích lấy tên tỉnh/thành từ provinceId
+    public String getProvinceNameById(int provinceId) throws IOException {
+        URL url = new URL("https://online-gateway.ghn.vn/shiip/public-api/master-data/province");
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+        conn.setRequestProperty("Token", GHN_TOKEN);
+        BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
+        StringBuilder response = new StringBuilder();
+        String line;
+        while ((line = reader.readLine()) != null) response.append(line);
+        conn.disconnect();
+        String json = response.toString();
+        String idStr = "\"ProvinceID\":" + provinceId;
+        int idx = json.indexOf(idStr);
+        if (idx != -1) {
+            int nameIdx = json.indexOf("\"ProvinceName\":\"", idx) + 16;
+            int nameEnd = json.indexOf("\"", nameIdx);
+            return json.substring(nameIdx, nameEnd);
+        }
+        return null;
+    }
+    // Hàm tiện ích lấy tên quận/huyện từ districtId
+    public String getDistrictNameById(int districtId) throws IOException {
+        URL url = new URL("https://online-gateway.ghn.vn/shiip/public-api/master-data/district");
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("POST");
+        conn.setRequestProperty("Token", GHN_TOKEN);
+        conn.setRequestProperty("Content-Type", "application/json");
+        conn.setDoOutput(true);
+        conn.getOutputStream().write("{}".getBytes(StandardCharsets.UTF_8));
+        BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
+        StringBuilder response = new StringBuilder();
+        String line;
+        while ((line = reader.readLine()) != null) response.append(line);
+        conn.disconnect();
+        String json = response.toString();
+        String idStr = "\"DistrictID\":" + districtId;
+        int idx = json.indexOf(idStr);
+        if (idx != -1) {
+            int nameIdx = json.indexOf("\"DistrictName\":\"", idx) + 16;
+            int nameEnd = json.indexOf("\"", nameIdx);
+            return json.substring(nameIdx, nameEnd);
+        }
+        return null;
+    }
+    // Hàm tiện ích lấy tên phường/xã từ wardCode (chuỗi)
+    public String getWardNameByCode(String wardCode, int districtId) throws IOException {
+        URL url = new URL("https://online-gateway.ghn.vn/shiip/public-api/master-data/ward?district_id=" + districtId);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+        conn.setRequestProperty("Token", GHN_TOKEN);
+        BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
+        StringBuilder response = new StringBuilder();
+        String line;
+        while ((line = reader.readLine()) != null) response.append(line);
+        conn.disconnect();
+        String json = response.toString();
+        String idStr = "\"WardCode\":\"" + wardCode + "\"";
+        int idx = json.indexOf(idStr);
+        if (idx != -1) {
+            int nameIdx = json.indexOf("\"WardName\":\"", idx) + 12;
+            int nameEnd = json.indexOf("\"", nameIdx);
+            return json.substring(nameIdx, nameEnd);
+        }
+        return null;
+    }
+
+    public static void main(String[] args) throws Exception {
+        FeeCalculatorGHNServlet test = new FeeCalculatorGHNServlet();
+        int testProvinceId = 268; // ví dụ: Hà Nội
+        int testDistrictId = 2045; // ví dụ: Quận Ba Đình
+        String testWardCode = "221007"; // ví dụ: Phường Phúc Xá (cần đúng districtId)
+
+        String provinceName = test.getProvinceNameById(testProvinceId);
+        String districtName = test.getDistrictNameById(testDistrictId);
+        String wardName = test.getWardNameByCode(testWardCode, testDistrictId);
+
+        System.out.println("Province name for id " + testProvinceId + ": " + provinceName);
+        System.out.println("District name for id " + testDistrictId + ": " + districtName);
+        System.out.println("Ward name for code " + testWardCode + ": " + wardName);
+    }
 }

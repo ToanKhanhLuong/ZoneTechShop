@@ -5,6 +5,7 @@
  */
 package common;
 
+import control.FeeCalculatorGHNServlet;
 import dao.OrderDao;
 import dao.PaymentDAO;
 import entity.Order;
@@ -49,12 +50,12 @@ public class ajaxServlet extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String bankCode = req.getParameter("bankCode");
-        if(req.getParameter("totalBill") == null) {
-         resp.sendRedirect("CartControl");//create cart servlet
-         return;
+        if (req.getParameter("totalBill") == null) {
+            resp.sendRedirect("CartControl");//create cart servlet
+            return;
         }
         double amountDouble = Double.parseDouble(req.getParameter("totalBill"));
         // Lấy phí ship từ request
@@ -66,9 +67,9 @@ public class ajaxServlet extends HttpServlet {
             // Nếu không có phí ship, giữ mặc định là 0
         }
         double totalPayment = amountDouble + shipFee;
-        
+
         OrderDao orderDao = new OrderDao();
-        
+
         //phan id user se lay tu sesson (user dang login)
         HttpSession session = req.getSession();
         account currentUser = (account) session.getAttribute("acc");
@@ -82,21 +83,32 @@ public class ajaxServlet extends HttpServlet {
         // Lấy paymentMethodId từ form
         int paymentMethodId = Integer.parseInt(req.getParameter("paymentMethodId"));
         // 1. Tạo Order
+
+        int provinceId = Integer.parseInt(req.getParameter("province"));
+        int districtId = Integer.parseInt(req.getParameter("district"));
+        String wardCode = req.getParameter("ward");
+        
+        FeeCalculatorGHNServlet fee = new FeeCalculatorGHNServlet();
+        
+        String provinceName = fee.getProvinceNameById(provinceId);
+        String districtName = fee.getDistrictNameById(districtId);
+        String wardName = fee.getWardNameByCode(wardCode, districtId);
+
         Order order = new Order();
         order.setUserId(userId);
         order.setTotalPrice(totalPayment);
         order.setPromotionId(1); // fix cứng
         order.setAddress(req.getParameter("address"));
-        order.setWard(req.getParameter("ward"));
-        order.setDistrict(req.getParameter("district"));
-        order.setProvince(req.getParameter("province"));
-        
+        order.setWard(provinceName);
+        order.setDistrict(districtName);
+        order.setProvince(wardName);
+
         int orderId = orderDao.insertOrder(order);
         if (orderId < 1) {
-          resp.sendRedirect("CartControl");
-          return;
+            resp.sendRedirect("CartControl");
+            return;
         }
-        
+
         // 2. Lưu Order_Item từ Cart
         CartDAO cartDAO = new CartDAO();
         Cart userCart = cartDAO.getCartByUserId(userId);
@@ -104,8 +116,8 @@ public class ajaxServlet extends HttpServlet {
             List<CartItem> cartItems = cartDAO.getCartItemsByCartId(userCart.getCart_id());
             for (CartItem item : cartItems) {
                 double price = (item.getProductVariant() != null && item.getProductVariant().getPrice() > 0)
-                    ? item.getProductVariant().getPrice()
-                    : item.getProduct().getPrice();
+                        ? item.getProductVariant().getPrice()
+                        : item.getProduct().getPrice();
                 orderDao.insertOrderItem(orderId, item.getProduct_id(), item.getQuantity(), price);
             }
         }
@@ -129,66 +141,66 @@ public class ajaxServlet extends HttpServlet {
         invoiceDAO.createInvoice(invoice);
         // Nếu chọn VNPay thì redirect sang VNPay, còn lại thì xử lý offline (tạm thời chỉ xử lý VNPay)
         if (paymentMethodId == 1) {
-        String vnp_Version = "2.1.0";
-        String vnp_Command = "pay";
-        String orderType = "other";
-        long amount = (long) (totalPayment * 100);
-        String vnp_TxnRef = orderId+"";//dky ma rieng
-        String vnp_IpAddr = Config.getIpAddress(req);
-        String vnp_TmnCode = Config.vnp_TmnCode;
-        Map<String, String> vnp_Params = new HashMap<>();
-        vnp_Params.put("vnp_Version", vnp_Version);
-        vnp_Params.put("vnp_Command", vnp_Command);
-        vnp_Params.put("vnp_TmnCode", vnp_TmnCode);
-        vnp_Params.put("vnp_Amount", String.valueOf(amount));
-        vnp_Params.put("vnp_CurrCode", "VND");
-        if (bankCode != null && !bankCode.isEmpty()) {
-            vnp_Params.put("vnp_BankCode", bankCode);
-        }
-        vnp_Params.put("vnp_TxnRef", vnp_TxnRef);
-        vnp_Params.put("vnp_OrderInfo", "Thanh toan don hang:" + vnp_TxnRef);
-        vnp_Params.put("vnp_OrderType", orderType);
-        String locate = req.getParameter("language");
-        if (locate != null && !locate.isEmpty()) {
-            vnp_Params.put("vnp_Locale", locate);
-        } else {
-            vnp_Params.put("vnp_Locale", "vn");
-        }
-        vnp_Params.put("vnp_ReturnUrl", Config.vnp_ReturnUrl);
-        vnp_Params.put("vnp_IpAddr", vnp_IpAddr);
-        Calendar cld = Calendar.getInstance(TimeZone.getTimeZone("Etc/GMT+7"));
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
-        String vnp_CreateDate = formatter.format(cld.getTime());
-        vnp_Params.put("vnp_CreateDate", vnp_CreateDate);
-        cld.add(Calendar.MINUTE, 15);
-        String vnp_ExpireDate = formatter.format(cld.getTime());
-        vnp_Params.put("vnp_ExpireDate", vnp_ExpireDate);
-        List fieldNames = new ArrayList(vnp_Params.keySet());
-        Collections.sort(fieldNames);
-        StringBuilder hashData = new StringBuilder();
-        StringBuilder query = new StringBuilder();
-        Iterator itr = fieldNames.iterator();
-        while (itr.hasNext()) {
-            String fieldName = (String) itr.next();
-            String fieldValue = (String) vnp_Params.get(fieldName);
-            if ((fieldValue != null) && (fieldValue.length() > 0)) {
-                hashData.append(fieldName);
-                hashData.append('=');
-                hashData.append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII.toString()));
-                query.append(URLEncoder.encode(fieldName, StandardCharsets.US_ASCII.toString()));
-                query.append('=');
-                query.append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII.toString()));
-                if (itr.hasNext()) {
-                    query.append('&');
-                    hashData.append('&');
+            String vnp_Version = "2.1.0";
+            String vnp_Command = "pay";
+            String orderType = "other";
+            long amount = (long) (totalPayment * 100);
+            String vnp_TxnRef = orderId + "";//dky ma rieng
+            String vnp_IpAddr = Config.getIpAddress(req);
+            String vnp_TmnCode = Config.vnp_TmnCode;
+            Map<String, String> vnp_Params = new HashMap<>();
+            vnp_Params.put("vnp_Version", vnp_Version);
+            vnp_Params.put("vnp_Command", vnp_Command);
+            vnp_Params.put("vnp_TmnCode", vnp_TmnCode);
+            vnp_Params.put("vnp_Amount", String.valueOf(amount));
+            vnp_Params.put("vnp_CurrCode", "VND");
+            if (bankCode != null && !bankCode.isEmpty()) {
+                vnp_Params.put("vnp_BankCode", bankCode);
+            }
+            vnp_Params.put("vnp_TxnRef", vnp_TxnRef);
+            vnp_Params.put("vnp_OrderInfo", "Thanh toan don hang:" + vnp_TxnRef);
+            vnp_Params.put("vnp_OrderType", orderType);
+            String locate = req.getParameter("language");
+            if (locate != null && !locate.isEmpty()) {
+                vnp_Params.put("vnp_Locale", locate);
+            } else {
+                vnp_Params.put("vnp_Locale", "vn");
+            }
+            vnp_Params.put("vnp_ReturnUrl", Config.vnp_ReturnUrl);
+            vnp_Params.put("vnp_IpAddr", vnp_IpAddr);
+            Calendar cld = Calendar.getInstance(TimeZone.getTimeZone("Etc/GMT+7"));
+            SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
+            String vnp_CreateDate = formatter.format(cld.getTime());
+            vnp_Params.put("vnp_CreateDate", vnp_CreateDate);
+            cld.add(Calendar.MINUTE, 15);
+            String vnp_ExpireDate = formatter.format(cld.getTime());
+            vnp_Params.put("vnp_ExpireDate", vnp_ExpireDate);
+            List fieldNames = new ArrayList(vnp_Params.keySet());
+            Collections.sort(fieldNames);
+            StringBuilder hashData = new StringBuilder();
+            StringBuilder query = new StringBuilder();
+            Iterator itr = fieldNames.iterator();
+            while (itr.hasNext()) {
+                String fieldName = (String) itr.next();
+                String fieldValue = (String) vnp_Params.get(fieldName);
+                if ((fieldValue != null) && (fieldValue.length() > 0)) {
+                    hashData.append(fieldName);
+                    hashData.append('=');
+                    hashData.append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII.toString()));
+                    query.append(URLEncoder.encode(fieldName, StandardCharsets.US_ASCII.toString()));
+                    query.append('=');
+                    query.append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII.toString()));
+                    if (itr.hasNext()) {
+                        query.append('&');
+                        hashData.append('&');
+                    }
                 }
             }
-        }
-        String queryUrl = query.toString();
-        String vnp_SecureHash = Config.hmacSHA512(Config.secretKey, hashData.toString());
-        queryUrl += "&vnp_SecureHash=" + vnp_SecureHash;
-        String paymentUrl = Config.vnp_PayUrl + "?" + queryUrl;
-        resp.sendRedirect(paymentUrl);
+            String queryUrl = query.toString();
+            String vnp_SecureHash = Config.hmacSHA512(Config.secretKey, hashData.toString());
+            queryUrl += "&vnp_SecureHash=" + vnp_SecureHash;
+            String paymentUrl = Config.vnp_PayUrl + "?" + queryUrl;
+            resp.sendRedirect(paymentUrl);
         } else {
             // Xử lý offline (tiền mặt): chuyển hướng sang trang kết quả luôn
             resp.sendRedirect("paymentResult.jsp?offline=1");

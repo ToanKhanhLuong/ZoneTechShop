@@ -14,30 +14,30 @@ public class DeliveryOrderDAO extends DBContext {
 
     public List<DeliveryOrder> getDeliveryOrdersByShipperId(int userId) {
         List<DeliveryOrder> list = new ArrayList<>();
-        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province " +
-                       "FROM DeliveryOrder d " +
-                       "JOIN Orders o ON d.order_id = o.order_id " +
-                       "JOIN Users u ON o.user_id = u.user_id " +
-                       "WHERE d.user_id = ?";
+        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
+                + "FROM DeliveryOrder d "
+                + "JOIN Orders o ON d.order_id = o.order_id "
+                + "JOIN Users u ON o.user_id = u.user_id "
+                + "WHERE d.user_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setInt(1, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     DeliveryOrder deliveryOrder = new DeliveryOrder(
-                        rs.getInt("deliveryOrder_id"),
-                        rs.getInt("order_id"),
-                        rs.getInt("user_id"),
-                        rs.getDate("shippingDate"),
-                        rs.getDate("estimatedDeliveryDate"),
-                        rs.getString("trackingNumber"),
-                        rs.getString("shippingStatus")
+                            rs.getInt("deliveryOrder_id"),
+                            rs.getInt("order_id"),
+                            rs.getInt("user_id"),
+                            rs.getDate("shippingDate"),
+                            rs.getDate("estimatedDeliveryDate"),
+                            rs.getString("trackingNumber"),
+                            rs.getString("shippingStatus")
                     );
-                    // Gán thêm thông tin khách hàng
+                    // Add customer information
                     deliveryOrder.setCustomerId(rs.getInt("customer_id"));
                     deliveryOrder.setCustomerName(rs.getString("customer_name"));
                     deliveryOrder.setCustomerPhone(rs.getString("customer_phone"));
                     deliveryOrder.setDeliveryAddress(rs.getString("delivery_address"));
-                    // Mapping các trường address, ward, district, province của DeliveryOrder
+                    // Mapping address, ward, district, province fields of DeliveryOrder
                     deliveryOrder.setAddress(rs.getString("address"));
                     deliveryOrder.setWard(rs.getString("ward"));
                     deliveryOrder.setDistrict(rs.getString("district"));
@@ -53,30 +53,30 @@ public class DeliveryOrderDAO extends DBContext {
     }
 
     public DeliveryOrder getDeliveryOrderById(int deliveryOrderId) {
-        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province " +
-                       "FROM DeliveryOrder d " +
-                       "JOIN Orders o ON d.order_id = o.order_id " +
-                       "JOIN Users u ON o.user_id = u.user_id " +
-                       "WHERE d.deliveryOrder_id = ?";
+        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
+                + "FROM DeliveryOrder d "
+                + "JOIN Orders o ON d.order_id = o.order_id "
+                + "JOIN Users u ON o.user_id = u.user_id "
+                + "WHERE d.deliveryOrder_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setInt(1, deliveryOrderId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     DeliveryOrder deliveryOrder = new DeliveryOrder(
-                        rs.getInt("deliveryOrder_id"),
-                        rs.getInt("order_id"),
-                        rs.getInt("user_id"),
-                        rs.getDate("shippingDate"),
-                        rs.getDate("estimatedDeliveryDate"),
-                        rs.getString("trackingNumber"),
-                        rs.getString("shippingStatus")
+                            rs.getInt("deliveryOrder_id"),
+                            rs.getInt("order_id"),
+                            rs.getInt("user_id"),
+                            rs.getDate("shippingDate"),
+                            rs.getDate("estimatedDeliveryDate"),
+                            rs.getString("trackingNumber"),
+                            rs.getString("shippingStatus")
                     );
-                    // Gán thêm thông tin khách hàng
+                    // Add customer information
                     deliveryOrder.setCustomerId(rs.getInt("customer_id"));
                     deliveryOrder.setCustomerName(rs.getString("customer_name"));
                     deliveryOrder.setCustomerPhone(rs.getString("customer_phone"));
                     deliveryOrder.setDeliveryAddress(rs.getString("delivery_address"));
-                    // Mapping các trường address, ward, district, province của DeliveryOrder
+                    // Mapping address, ward, district, province fields of DeliveryOrder
                     deliveryOrder.setAddress(rs.getString("address"));
                     deliveryOrder.setWard(rs.getString("ward"));
                     deliveryOrder.setDistrict(rs.getString("district"));
@@ -93,7 +93,7 @@ public class DeliveryOrderDAO extends DBContext {
 
     public boolean updateDeliveryStatus(int deliveryOrderId, String status, String cancelReason) {
         String query = "UPDATE DeliveryOrder SET shippingStatus = ? WHERE deliveryOrder_id = ?";
-        
+
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setString(1, status);
             ps.setInt(2, deliveryOrderId);
@@ -108,17 +108,17 @@ public class DeliveryOrderDAO extends DBContext {
 
     public List<DeliveryOrderItemDetail> getOrderItems(int orderId) {
         List<DeliveryOrderItemDetail> items = new ArrayList<>();
-        String query = "SELECT oi.*, p.name as product_name, " +
-                      "c.name as category_name, " +
-                      "pi.image_url, " +
-                      "pv.spec as variant_spec, pv.price as variant_price, " +
-                      "p.price as product_price " +
-                      "FROM Order_Item oi " +
-                      "JOIN Product p ON oi.product_id = p.product_id " +
-                      "JOIN Category c ON p.category_id = c.category_id " +
-                      "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 " +
-                      "LEFT JOIN ProductVariant pv ON oi.product_id = pv.product_id " +
-                      "WHERE oi.order_id = ?";
+        String query = "SELECT oi.*, p.name as product_name, "
+                + "c.name as category_name, "
+                + "pi.image_url, "
+                + "pv.spec as variant_spec, pv.price as variant_price, "
+                + "p.price as product_price "
+                + "FROM Order_Item oi "
+                + "JOIN Product p ON oi.product_id = p.product_id "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+                + "LEFT JOIN ProductVariant pv ON oi.product_id = pv.product_id "
+                + "WHERE oi.order_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setInt(1, orderId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -148,9 +148,9 @@ public class DeliveryOrderDAO extends DBContext {
     }
 
     public double getOrderTotalAmount(int orderId) {
-        String query = "SELECT SUM(oi.quantity * oi.price) as total_amount " +
-                      "FROM Order_Item oi " +
-                      "WHERE oi.order_id = ?";
+        String query = "SELECT SUM(oi.quantity * oi.price) as total_amount "
+                + "FROM Order_Item oi "
+                + "WHERE oi.order_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setInt(1, orderId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -166,16 +166,22 @@ public class DeliveryOrderDAO extends DBContext {
     }
 
     public List<DeliveryOrder> getDeliveryOrdersByShipperIdWithFilter(int userId, String status, String shippingDate, String customerName, String customerPhone) {
-        // Map status filter từ tiếng Anh sang tiếng Việt nếu cần
-        if ("shipping".equals(status)) status = "Đang giao";
-        if ("completed".equals(status)) status = "Hoàn thành";
-        if ("cancelled".equals(status)) status = "Đã hủy";
+        // Map status filter from English to Vietnamese if needed
+        if ("shipping".equals(status)) {
+            status = "Shipping";
+        }
+        if ("completed".equals(status)) {
+            status = "Completed";
+        }
+        if ("cancelled".equals(status)) {
+            status = "Cancelled";
+        }
         List<DeliveryOrder> list = new ArrayList<>();
-        StringBuilder query = new StringBuilder("SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province " +
-                "FROM DeliveryOrder d " +
-                "JOIN Orders o ON d.order_id = o.order_id " +
-                "JOIN Users u ON o.user_id = u.user_id " +
-                "WHERE d.user_id = ?");
+        StringBuilder query = new StringBuilder("SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
+                + "FROM DeliveryOrder d "
+                + "JOIN Orders o ON d.order_id = o.order_id "
+                + "JOIN Users u ON o.user_id = u.user_id "
+                + "WHERE d.user_id = ?");
         if (status != null && !status.isEmpty()) {
             query.append(" AND d.shippingStatus = ?");
         }
@@ -206,19 +212,19 @@ public class DeliveryOrderDAO extends DBContext {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     DeliveryOrder deliveryOrder = new DeliveryOrder(
-                        rs.getInt("deliveryOrder_id"),
-                        rs.getInt("order_id"),
-                        rs.getInt("user_id"),
-                        rs.getDate("shippingDate"),
-                        rs.getDate("estimatedDeliveryDate"),
-                        rs.getString("trackingNumber"),
-                        rs.getString("shippingStatus")
+                            rs.getInt("deliveryOrder_id"),
+                            rs.getInt("order_id"),
+                            rs.getInt("user_id"),
+                            rs.getDate("shippingDate"),
+                            rs.getDate("estimatedDeliveryDate"),
+                            rs.getString("trackingNumber"),
+                            rs.getString("shippingStatus")
                     );
                     deliveryOrder.setCustomerId(rs.getInt("customer_id"));
                     deliveryOrder.setCustomerName(rs.getString("customer_name"));
                     deliveryOrder.setCustomerPhone(rs.getString("customer_phone"));
                     deliveryOrder.setDeliveryAddress(rs.getString("delivery_address"));
-                    // Mapping các trường address, ward, district, province của DeliveryOrder
+                    // Mapping address, ward, district, province fields of DeliveryOrder
                     deliveryOrder.setAddress(rs.getString("address"));
                     deliveryOrder.setWard(rs.getString("ward"));
                     deliveryOrder.setDistrict(rs.getString("district"));
@@ -233,7 +239,7 @@ public class DeliveryOrderDAO extends DBContext {
         return list;
     }
 
-    // Đếm số đơn hàng Chờ gán (Confirmed, chưa có shipper)
+    // Count unassigned confirmed orders (Confirmed, no shipper assigned)
     public int countUnassignedConfirmedOrders() {
         String sql = "SELECT COUNT(*) FROM Orders o WHERE LOWER(o.status) = 'confirmed' AND NOT EXISTS (SELECT 1 FROM DeliveryOrder d WHERE d.order_id = o.order_id)";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -249,7 +255,7 @@ public class DeliveryOrderDAO extends DBContext {
         return 0;
     }
 
-    // Đếm số đơn hàng Đang giao (Shipping, đã gán shipper)
+    // Count shipping orders (Shipping, shipper assigned)
     public int countShippingOrders() {
         String sql = "SELECT COUNT(*) FROM Orders o JOIN DeliveryOrder d ON o.order_id = d.order_id WHERE LOWER(o.status) = 'shipping' AND LOWER(d.shippingStatus) = 'shipping'";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -265,14 +271,34 @@ public class DeliveryOrderDAO extends DBContext {
         return 0;
     }
 
-    // Gán shipper cho đơn hàng (tạo mới DeliveryOrder)
+    // Assign shipper to order (create new DeliveryOrder, keep order status as ReadyToShip)
     public boolean assignShipperToOrder(int orderId, int shipperId) {
-        String sql = "INSERT INTO DeliveryOrder (order_id, user_id, shippingStatus) VALUES (?, ?, 'Confirmed')";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, orderId);
-            ps.setInt(2, shipperId);
-            int rows = ps.executeUpdate();
-            return rows > 0;
+        try {
+            // Lấy thông tin địa chỉ từ đơn hàng
+            dao.OrderDao orderDao = new dao.OrderDao();
+            entity.Order order = orderDao.getOrderById(orderId);
+            if (order == null) {
+                return false;
+            }
+            // Insert vào DeliveryOrder với đầy đủ địa chỉ
+            System.out.println("Order address: " + order.getAddress());
+            System.out.println("Order ward: " + order.getWard());
+            System.out.println("Order district: " + order.getDistrict());
+            System.out.println("Order province: " + order.getProvince());
+            String insertSql = "INSERT INTO DeliveryOrder (order_id, user_id, shippingStatus, shippingDate, address, ward, district, province) VALUES (?, ?, 'ReadyToShip', GETDATE(), ?, ?, ?, ?)";
+            try (PreparedStatement ps = connection.prepareStatement(insertSql)) {
+                ps.setInt(1, orderId);
+                ps.setInt(2, shipperId);
+                ps.setString(3, order.getAddress());
+                ps.setString(4, order.getWard());
+                ps.setString(5, order.getDistrict());
+                ps.setString(6, order.getProvince());
+                int rows = ps.executeUpdate();
+                if (rows <= 0) {
+                    return false;
+                }
+            }
+            return true;
         } catch (SQLException e) {
             System.out.println("Error assigning shipper: " + e.getMessage());
             e.printStackTrace();
@@ -280,40 +306,75 @@ public class DeliveryOrderDAO extends DBContext {
         return false;
     }
 
-    
-
-    // Inner class DTO nếu chưa có
+    // Inner class DTO
     public static class DeliveryOrderItemDetail {
+
         private OrderItem orderItem;
         private String productName;
         private String categoryName;
         private String imageUrl;
         private String variantSpec;
         private Double variantPrice;
+
         // Getters/setters
-        public OrderItem getOrderItem() { return orderItem; }
-        public void setOrderItem(OrderItem orderItem) { this.orderItem = orderItem; }
-        public String getProductName() { return productName; }
-        public void setProductName(String productName) { this.productName = productName; }
-        public String getCategoryName() { return categoryName; }
-        public void setCategoryName(String categoryName) { this.categoryName = categoryName; }
-        public String getImageUrl() { return imageUrl; }
-        public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
-        public String getVariantSpec() { return variantSpec; }
-        public void setVariantSpec(String variantSpec) { this.variantSpec = variantSpec; }
-        public Double getVariantPrice() { return variantPrice; }
-        public void setVariantPrice(Double variantPrice) { this.variantPrice = variantPrice; }
+        public OrderItem getOrderItem() {
+            return orderItem;
+        }
+
+        public void setOrderItem(OrderItem orderItem) {
+            this.orderItem = orderItem;
+        }
+
+        public String getProductName() {
+            return productName;
+        }
+
+        public void setProductName(String productName) {
+            this.productName = productName;
+        }
+
+        public String getCategoryName() {
+            return categoryName;
+        }
+
+        public void setCategoryName(String categoryName) {
+            this.categoryName = categoryName;
+        }
+
+        public String getImageUrl() {
+            return imageUrl;
+        }
+
+        public void setImageUrl(String imageUrl) {
+            this.imageUrl = imageUrl;
+        }
+
+        public String getVariantSpec() {
+            return variantSpec;
+        }
+
+        public void setVariantSpec(String variantSpec) {
+            this.variantSpec = variantSpec;
+        }
+
+        public Double getVariantPrice() {
+            return variantPrice;
+        }
+
+        public void setVariantPrice(Double variantPrice) {
+            this.variantPrice = variantPrice;
+        }
     }
 
     public static void main(String[] args) {
         DeliveryOrderDAO dao = new DeliveryOrderDAO();
-        int testOrderId = 1; // Thay bằng orderId hợp lệ trong DB
-        int testShipperId = 2; // Thay bằng userId của shipper hợp lệ trong DB
+        int testOrderId = 1; // Replace with valid orderId in DB
+        int testShipperId = 2; // Replace with valid shipper userId in DB
         boolean result = dao.assignShipperToOrder(testOrderId, testShipperId);
         if (result) {
-            System.out.println("✅ Gán shipper thành công cho đơn hàng " + testOrderId + ", shipperId: " + testShipperId);
+            System.out.println("Successfully assigned shipper to order " + testOrderId + ", shipperId: " + testShipperId);
         } else {
-            System.out.println("❌ Gán shipper thất bại!");
+            System.out.println("Failed to assign shipper!");
         }
     }
 }

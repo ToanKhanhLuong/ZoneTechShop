@@ -73,7 +73,7 @@ public class ManagerServlet extends HttpServlet {
         } else if ("shippingmanage".equals(service)) {
             // Hiển thị trang quản lý vận chuyển với nhiều tab
             OrderDao orderDao = new OrderDao();
-            List<OrderWithUserInfo> confirmedOrders = orderDao.getConfirmedOrdersNotAssigned();
+            List<OrderWithUserInfo> readyToShipNotAssigned = orderDao.getReadyToShipOrdersNotAssigned();
             List<OrderWithUserInfo> assignedConfirmedOrders = orderDao.getConfirmedOrdersAssigned();
             List<OrderWithUserInfo> packedOrders = orderDao.getOrdersWithUserInfoPacked();
             List<OrderWithUserInfo> readyToShipOrders = orderDao.getOrdersWithUserInfoReadyToShip();
@@ -82,7 +82,7 @@ public class ManagerServlet extends HttpServlet {
             // Lấy danh sách shipper
             dao.DAOUser userDao = new dao.DAOUser();
             List<entity.account> shippers = userDao.getAllShippers();
-            request.setAttribute("confirmedOrders", confirmedOrders);
+            request.setAttribute("readyToShipNotAssigned", readyToShipNotAssigned);
             request.setAttribute("assignedConfirmedOrders", assignedConfirmedOrders);
             request.setAttribute("packedOrders", packedOrders);
             request.setAttribute("readyToShipOrders", readyToShipOrders);
@@ -94,8 +94,16 @@ public class ManagerServlet extends HttpServlet {
             int orderId = Integer.parseInt(request.getParameter("orderId"));
             int shipperId = Integer.parseInt(request.getParameter("shipperId"));
             dao.DeliveryOrderDAO deliveryOrderDAO = new dao.DeliveryOrderDAO();
-            deliveryOrderDAO.assignShipperToOrder(orderId, shipperId);
-            // KHÔNG cập nhật trạng thái đơn hàng sang Shipping
+            boolean success = deliveryOrderDAO.assignShipperToOrder(orderId, shipperId);
+            
+            if (success) {
+                // Thêm thông báo thành công vào session
+                request.getSession().setAttribute("successMessage", "Đã gán shipper thành công cho đơn hàng #" + orderId);
+            } else {
+                // Thêm thông báo lỗi vào session
+                request.getSession().setAttribute("errorMessage", "Gán shipper thất bại cho đơn hàng #" + orderId);
+            }
+            
             response.sendRedirect("manager?service=shippingmanage");
             return;
         } else {

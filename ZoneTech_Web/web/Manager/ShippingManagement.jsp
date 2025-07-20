@@ -64,15 +64,32 @@
             <a href="manager" class="btn-back"><i class="fas fa-arrow-left"></i> Quay lại Dashboard</a>
         </div>
         <div class="content">
+            <!-- Success Message -->
+            <c:if test="${not empty sessionScope.successMessage}">
+                <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-bottom: 20px;">
+                    <i class="fas fa-check-circle me-2"></i>${sessionScope.successMessage}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+                <% session.removeAttribute("successMessage"); %>
+            </c:if>
+
+            <!-- Error Message -->
+            <c:if test="${not empty sessionScope.errorMessage}">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-bottom: 20px;">
+                    <i class="fas fa-exclamation-triangle me-2"></i>${sessionScope.errorMessage}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+                <% session.removeAttribute("errorMessage"); %>
+            </c:if>
+
             <div class="tabs">
-                <button class="tab-btn active" onclick="showTab('Confirmed')">Chờ gán</button>
+                <button class="tab-btn active" onclick="showTab('ReadyToShip')">Chờ gán (ReadyToShip)</button>
                 <button class="tab-btn" onclick="showTab('Assigned')">Đã gán</button>
                 <button class="tab-btn" onclick="showTab('Packed')">Packed</button>
-                <button class="tab-btn" onclick="showTab('ReadyToShip')">ReadyToShip</button>
                 <button class="tab-btn" onclick="showTab('Shipping')">Đang giao</button>
                 <button class="tab-btn" onclick="showTab('Delivered')">Đã giao</button>
             </div>
-            <div id="tab-confirmed" class="tab-content">
+            <div id="tab-readytoship" class="tab-content">
                 <div class="table-container">
                     <table>
                         <thead>
@@ -89,8 +106,8 @@
                         </thead>
                         <tbody>
                         <c:choose>
-                            <c:when test="${not empty confirmedOrders}">
-                                <c:forEach var="order" items="${confirmedOrders}">
+                            <c:when test="${not empty readyToShipNotAssigned}">
+                                <c:forEach var="order" items="${readyToShipNotAssigned}">
                                     <tr>
                                         <td>${order.orderId}</td>
                                         <td>${order.userId}</td>
@@ -104,7 +121,7 @@
                                 </c:forEach>
                             </c:when>
                             <c:otherwise>
-                                <tr><td colspan="8" class="no-orders">Không có đơn hàng nào.</td></tr>
+                                <tr><td colspan="8" class="no-orders">Không có đơn hàng ReadyToShip nào để gán.</td></tr>
                             </c:otherwise>
                         </c:choose>
                         </tbody>
@@ -176,58 +193,6 @@
                         <c:choose>
                             <c:when test="${not empty packedOrders}">
                                 <c:forEach var="order" items="${packedOrders}">
-                                    <tr>
-                                        <td>${order.orderId}</td>
-                                        <td>${order.userId}</td>
-                                        <td>
-                                            <c:choose>
-                                                <c:when test="${not empty order.userName}">${order.userName}</c:when>
-                                                <c:otherwise>N/A</c:otherwise>
-                                            </c:choose>
-                                        </td>
-                                        <td>
-                                            <c:choose>
-                                                <c:when test="${not empty order.userAddress}">${order.userAddress}</c:when>
-                                                <c:otherwise>N/A</c:otherwise>
-                                            </c:choose>
-                                        </td>
-                                        <td>
-                                            <c:choose>
-                                                <c:when test="${not empty order.userPhone}">${order.userPhone}</c:when>
-                                                <c:otherwise>N/A</c:otherwise>
-                                            </c:choose>
-                                        </td>
-                                        <td><fmt:formatNumber value="${order.totalPrice}" type="currency" currencySymbol="₫"/></td>
-                                        <td><span class="status-confirmed">${order.status}</span></td>
-                                    </tr>
-                                </c:forEach>
-                            </c:when>
-                            <c:otherwise>
-                                <tr><td colspan="7" class="no-orders">Không có đơn hàng nào.</td></tr>
-                            </c:otherwise>
-                        </c:choose>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div id="tab-readytoship" class="tab-content" style="display:none;">
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Mã ĐH</th>
-                                <th>User ID</th>
-                                <th>Tên người dùng</th>
-                                <th>Địa chỉ</th>
-                                <th>SĐT</th>
-                                <th>Tổng tiền</th>
-                                <th>Trạng thái</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        <c:choose>
-                            <c:when test="${not empty readyToShipOrders}">
-                                <c:forEach var="order" items="${readyToShipOrders}">
                                     <tr>
                                         <td>${order.orderId}</td>
                                         <td>${order.userId}</td>
@@ -364,16 +329,14 @@
 <script>
     function showTab(tab) {
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-        if(tab === 'Confirmed') document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        if(tab === 'ReadyToShip') document.querySelectorAll('.tab-btn')[0].classList.add('active');
         if(tab === 'Assigned') document.querySelectorAll('.tab-btn')[1].classList.add('active');
         if(tab === 'Packed') document.querySelectorAll('.tab-btn')[2].classList.add('active');
-        if(tab === 'ReadyToShip') document.querySelectorAll('.tab-btn')[3].classList.add('active');
-        if(tab === 'Shipping') document.querySelectorAll('.tab-btn')[4].classList.add('active');
-        if(tab === 'Delivered') document.querySelectorAll('.tab-btn')[5].classList.add('active');
-        document.getElementById('tab-confirmed').style.display = (tab === 'Confirmed') ? '' : 'none';
+        if(tab === 'Shipping') document.querySelectorAll('.tab-btn')[3].classList.add('active');
+        if(tab === 'Delivered') document.querySelectorAll('.tab-btn')[4].classList.add('active');
+        document.getElementById('tab-readytoship').style.display = (tab === 'ReadyToShip') ? '' : 'none';
         document.getElementById('tab-assigned').style.display = (tab === 'Assigned') ? '' : 'none';
         document.getElementById('tab-packed').style.display = (tab === 'Packed') ? '' : 'none';
-        document.getElementById('tab-readytoship').style.display = (tab === 'ReadyToShip') ? '' : 'none';
         document.getElementById('tab-shipping').style.display = (tab === 'Shipping') ? '' : 'none';
         document.getElementById('tab-delivered').style.display = (tab === 'Delivered') ? '' : 'none';
     }

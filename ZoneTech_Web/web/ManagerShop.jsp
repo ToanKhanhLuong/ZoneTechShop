@@ -666,6 +666,7 @@
                 </h3>
             </div>
             <nav class="sidebar-nav">
+                <a href="order-packing?service=order-control"><i class="fas fa-box"></i> Đơn hàng</a>
                 <a href="add-product"><i class="fas fa-plus-circle"></i> Thêm sản phẩm mới</a>
                 <a href="manager-product" class="active"><i class="fas fa-mobile-alt"></i> Danh sách sản phẩm</a>
                 <a href="manager-category"><i class="fas fa-tags"></i> Danh mục</a>

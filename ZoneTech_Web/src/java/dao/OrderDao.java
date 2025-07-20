@@ -198,6 +198,10 @@ public class OrderDao extends DBContext {
                     order.setTotalPrice(rs.getDouble("total_price"));
                     order.setStatus(rs.getString("status"));
                     order.setPromotionId(rs.getInt("promotion_id"));
+                    order.setAddress(rs.getString("address"));
+                    order.setWard(rs.getString("ward"));
+                    order.setDistrict(rs.getString("district"));
+                    order.setProvince(rs.getString("province"));
                     return order;
                 }
             }
@@ -349,14 +353,14 @@ public class OrderDao extends DBContext {
         return orders;
     }
 
-    // Lấy danh sách đơn hàng Confirmed chưa gán shipper
-    public List<OrderWithUserInfo> getConfirmedOrdersNotAssigned() {
+    // Lấy danh sách đơn hàng ReadyToShip chưa gán shipper
+    public List<OrderWithUserInfo> getReadyToShipOrdersNotAssigned() {
         List<OrderWithUserInfo> orders = new ArrayList<>();
         String sql = "SELECT o.order_id, o.user_id, o.order_date, o.total_price, o.status, o.promotion_id, " +
                      "u.name as user_name, u.address as user_address, u.ward as ward, u.district as district, u.province as province, u.phone as user_phone " +
                      "FROM Orders o " +
                      "LEFT JOIN Users u ON o.user_id = u.user_id " +
-                     "WHERE LOWER(o.status) = 'confirmed' " +
+                     "WHERE LOWER(o.status) = 'readytoship' " +
                      "AND NOT EXISTS (SELECT 1 FROM DeliveryOrder d WHERE d.order_id = o.order_id) " +
                      "ORDER BY o.order_date DESC";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -379,13 +383,13 @@ public class OrderDao extends DBContext {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error getting confirmed orders not assigned: " + e.getMessage());
+            System.out.println("Error getting ReadyToShip orders not assigned: " + e.getMessage());
             e.printStackTrace();
         }
         return orders;
     }
 
-    // Lấy danh sách đơn hàng Confirmed đã gán shipper (có shipperId)
+    // Lấy danh sách đơn hàng ReadyToShip đã gán shipper (có shipperId)
     public List<OrderWithUserInfo> getConfirmedOrdersAssigned() {
         List<OrderWithUserInfo> orders = new ArrayList<>();
         String sql = "SELECT o.order_id, o.user_id, o.order_date, o.total_price, o.status, o.promotion_id, " +
@@ -394,7 +398,7 @@ public class OrderDao extends DBContext {
                      "FROM Orders o " +
                      "LEFT JOIN Users u ON o.user_id = u.user_id " +
                      "JOIN DeliveryOrder d ON d.order_id = o.order_id " +
-                     "WHERE LOWER(o.status) = 'confirmed' " +
+                     "WHERE LOWER(o.status) = 'readytoship' " +
                      "ORDER BY o.order_date DESC";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             try (ResultSet rs = ps.executeQuery()) {
@@ -417,7 +421,7 @@ public class OrderDao extends DBContext {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Error getting confirmed orders assigned: " + e.getMessage());
+            System.out.println("Error getting ReadyToShip orders assigned: " + e.getMessage());
             e.printStackTrace();
         }
         return orders;
