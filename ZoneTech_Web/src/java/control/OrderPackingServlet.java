@@ -9,9 +9,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import dao.OrderDao;
 import dao.OrderItemDao;
 import dao.ProductDAO;
-import dao.OrderDao;
 import entity.OrderItem;
 import entity.OrderWithUserInfo;
 import entity.Product;
@@ -53,6 +53,21 @@ public class OrderPackingServlet extends HttpServlet {
                 System.out.println("Test orderId: " + orderId);
                 OrderDao orderDao = new OrderDao();
                 boolean ok = orderDao.updateOrderStatus(orderId, "Packed");
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"success\": " + ok + ", \"message\": \"" + (ok ? "" : "Không thể cập nhật trạng thái!") + "\"}");
+                return;
+            }
+            // Xử lý gửi shipper: cập nhật trạng thái ReadyToShip
+            if ("send-to-shipper".equals(service)) {
+                String orderIdStr = request.getParameter("orderId");
+                if (orderIdStr == null || orderIdStr.trim().isEmpty()) {
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"success\": false, \"message\": \"Thiếu orderId!\"}");
+                    return;
+                }
+                int orderId = Integer.parseInt(orderIdStr);
+                OrderDao orderDao = new OrderDao();
+                boolean ok = orderDao.updateOrderStatus(orderId, "ReadyToShip");
                 response.setContentType("application/json;charset=UTF-8");
                 response.getWriter().write("{\"success\": " + ok + ", \"message\": \"" + (ok ? "" : "Không thể cập nhật trạng thái!") + "\"}");
                 return;

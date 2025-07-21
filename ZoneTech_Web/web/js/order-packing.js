@@ -150,4 +150,67 @@ function shipAllOrders() {
         console.log('Shipping all orders');
         location.reload();
     }
+}
+
+// ===== XỬ LÝ GỬI SHIPPER =====
+document.addEventListener('DOMContentLoaded', function() {
+    // Lắng nghe tất cả nút gửi shipper
+    document.querySelectorAll('.send-to-shipper-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const orderId = btn.getAttribute('data-order-id');
+            if (!orderId) return;
+            // Nếu có Swal thì dùng, không thì dùng confirm
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Xác nhận gửi shipper',
+                    text: `Bạn có chắc chắn muốn gửi đơn hàng #${orderId} cho shipper?`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Gửi',
+                    cancelButtonText: 'Hủy'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        sendToShipper(orderId);
+                    }
+                });
+            } else {
+                if (confirm(`Bạn có chắc chắn muốn gửi đơn hàng #${orderId} cho shipper?`)) {
+                    sendToShipper(orderId);
+                }
+            }
+        });
+    });
+});
+
+function sendToShipper(orderId) {
+    fetch(`order-packing?service=send-to-shipper&orderId=${orderId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire('Thành công!', 'Đơn hàng đã chuyển sang trạng thái ReadyToShip.', 'success').then(() => location.reload());
+            } else {
+                alert('Đơn hàng đã chuyển sang trạng thái ReadyToShip.');
+                location.reload();
+            }
+        } else {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire('Lỗi!', data.message || 'Có lỗi xảy ra.', 'error');
+            } else {
+                alert(data.message || 'Có lỗi xảy ra.');
+            }
+        }
+    })
+    .catch(() => {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire('Lỗi!', 'Không thể kết nối server.', 'error');
+        } else {
+            alert('Không thể kết nối server.');
+        }
+    });
 } 

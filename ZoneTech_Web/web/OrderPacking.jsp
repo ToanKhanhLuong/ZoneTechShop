@@ -781,7 +781,7 @@
                             Tổng: <fmt:formatNumber value="${order.totalPrice}" type="currency" currencySymbol="₫"/>
                           </div>
                           <div class="order-actions">
-                            <button class="btn btn-ship" onclick="shipOrder(<c:out value='${order.orderId}'/>)">
+                            <button class="btn btn-ship send-to-shipper-btn" data-order-id="${order.orderId}">
                               <i class="fas fa-shipping-fast"></i> Gửi shipper
                             </button>
                             <button class="btn btn-view" onclick="viewOrder(<c:out value='${order.orderId}'/>)">
