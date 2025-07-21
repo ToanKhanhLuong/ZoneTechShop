@@ -14,7 +14,7 @@ public class DeliveryOrderDAO extends DBContext {
 
     public List<DeliveryOrder> getDeliveryOrdersByShipperId(int userId) {
         List<DeliveryOrder> list = new ArrayList<>();
-        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
+        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, d.shipcod, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
                 + "FROM DeliveryOrder d "
                 + "JOIN Orders o ON d.order_id = o.order_id "
                 + "JOIN Users u ON o.user_id = u.user_id "
@@ -30,7 +30,8 @@ public class DeliveryOrderDAO extends DBContext {
                             rs.getDate("shippingDate"),
                             rs.getDate("estimatedDeliveryDate"),
                             rs.getString("trackingNumber"),
-                            rs.getString("shippingStatus")
+                            rs.getString("shippingStatus"),
+                            rs.getObject("shipcod") != null ? rs.getDouble("shipcod") : null
                     );
                     // Add customer information
                     deliveryOrder.setCustomerId(rs.getInt("customer_id"));
@@ -53,7 +54,7 @@ public class DeliveryOrderDAO extends DBContext {
     }
 
     public DeliveryOrder getDeliveryOrderById(int deliveryOrderId) {
-        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
+        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, d.shipcod, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
                 + "FROM DeliveryOrder d "
                 + "JOIN Orders o ON d.order_id = o.order_id "
                 + "JOIN Users u ON o.user_id = u.user_id "
@@ -69,7 +70,8 @@ public class DeliveryOrderDAO extends DBContext {
                             rs.getDate("shippingDate"),
                             rs.getDate("estimatedDeliveryDate"),
                             rs.getString("trackingNumber"),
-                            rs.getString("shippingStatus")
+                            rs.getString("shippingStatus"),
+                            rs.getObject("shipcod") != null ? rs.getDouble("shipcod") : null
                     );
                     // Add customer information
                     deliveryOrder.setCustomerId(rs.getInt("customer_id"));
@@ -177,7 +179,7 @@ public class DeliveryOrderDAO extends DBContext {
             status = "Cancelled";
         }
         List<DeliveryOrder> list = new ArrayList<>();
-        StringBuilder query = new StringBuilder("SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
+        StringBuilder query = new StringBuilder("SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, d.shipcod, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
                 + "FROM DeliveryOrder d "
                 + "JOIN Orders o ON d.order_id = o.order_id "
                 + "JOIN Users u ON o.user_id = u.user_id "
@@ -218,7 +220,8 @@ public class DeliveryOrderDAO extends DBContext {
                             rs.getDate("shippingDate"),
                             rs.getDate("estimatedDeliveryDate"),
                             rs.getString("trackingNumber"),
-                            rs.getString("shippingStatus")
+                            rs.getString("shippingStatus"),
+                            rs.getObject("shipcod") != null ? rs.getDouble("shipcod") : null
                     );
                     deliveryOrder.setCustomerId(rs.getInt("customer_id"));
                     deliveryOrder.setCustomerName(rs.getString("customer_name"));
@@ -285,7 +288,7 @@ public class DeliveryOrderDAO extends DBContext {
             System.out.println("Order ward: " + order.getWard());
             System.out.println("Order district: " + order.getDistrict());
             System.out.println("Order province: " + order.getProvince());
-            String insertSql = "INSERT INTO DeliveryOrder (order_id, user_id, shippingStatus, shippingDate, address, ward, district, province) VALUES (?, ?, 'ReadyToShip', GETDATE(), ?, ?, ?, ?)";
+            String insertSql = "INSERT INTO DeliveryOrder (order_id, user_id, shippingStatus, shippingDate, address, ward, district, province, shipcod) VALUES (?, ?, 'ReadyToShip', GETDATE(), ?, ?, ?, ?, ?)";
             try (PreparedStatement ps = connection.prepareStatement(insertSql)) {
                 ps.setInt(1, orderId);
                 ps.setInt(2, shipperId);
@@ -293,6 +296,11 @@ public class DeliveryOrderDAO extends DBContext {
                 ps.setString(4, order.getWard());
                 ps.setString(5, order.getDistrict());
                 ps.setString(6, order.getProvince());
+                if (order.getShipcod() != null) {
+                    ps.setDouble(7, order.getShipcod());
+                } else {
+                    ps.setNull(7, java.sql.Types.DECIMAL);
+                }
                 int rows = ps.executeUpdate();
                 if (rows <= 0) {
                     return false;

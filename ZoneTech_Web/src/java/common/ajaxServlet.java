@@ -102,6 +102,7 @@ public class ajaxServlet extends HttpServlet {
         order.setWard(provinceName);
         order.setDistrict(districtName);
         order.setProvince(wardName);
+        order.setShipcod(shipFee); // Lưu phí ship vào order
 
         int orderId = orderDao.insertOrder(order);
         if (orderId < 1) {

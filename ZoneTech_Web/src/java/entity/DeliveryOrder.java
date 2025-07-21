@@ -28,6 +28,7 @@ public class DeliveryOrder {
     private String ward;
     private String district;
     private String province;
+    private Double shipcod; // Thêm trường phí ship
     
 
 
@@ -35,7 +36,7 @@ public class DeliveryOrder {
     }
 
     public DeliveryOrder(int deliveryOrderId, int orderId, int shipperId, Date shippingDate, 
-            Date estimatedDeliveryDate, String trackingNumber, String shippingStatus) {
+            Date estimatedDeliveryDate, String trackingNumber, String shippingStatus, Double shipcod) {
         this.deliveryOrderId = deliveryOrderId;
         this.orderId = orderId;
         this.shipperId = shipperId;
@@ -43,6 +44,7 @@ public class DeliveryOrder {
         this.estimatedDeliveryDate = estimatedDeliveryDate;
         this.trackingNumber = trackingNumber;
         this.shippingStatus = shippingStatus;
+        this.shipcod = shipcod;
     }
 
     public int getDeliveryOrderId() {
@@ -157,6 +159,12 @@ public class DeliveryOrder {
     }
     public void setProvince(String province) {
         this.province = province;
+    }
+    public Double getShipcod() {
+        return shipcod;
+    }
+    public void setShipcod(Double shipcod) {
+        this.shipcod = shipcod;
     }
    
 }

@@ -14,7 +14,7 @@ import java.util.List;
 public class OrderDao extends DBContext {
 
     public int insertOrder(Order order) {
-        String sql = "INSERT INTO Orders (user_id, order_date, total_price, status, promotion_id, address, ward, district, province) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Orders (user_id, order_date, total_price, status, promotion_id, address, ward, district, province, shipcod) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         int orderId = -1;
 
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -27,6 +27,7 @@ public class OrderDao extends DBContext {
             System.out.println("[OrderDao] ▶ ward         = " + order.getWard());
             System.out.println("[OrderDao] ▶ district     = " + order.getDistrict());
             System.out.println("[OrderDao] ▶ province     = " + order.getProvince());
+            System.out.println("[OrderDao] ▶ shipcod      = " + order.getShipcod());
 
             // Set parameters
             ps.setInt(1, order.getUserId());
@@ -43,6 +44,11 @@ public class OrderDao extends DBContext {
             ps.setString(7, order.getWard());
             ps.setString(8, order.getDistrict());
             ps.setString(9, order.getProvince());
+            if (order.getShipcod() != null) {
+                ps.setDouble(10, order.getShipcod());
+            } else {
+                ps.setNull(10, java.sql.Types.DECIMAL);
+            }
 
             // Execute insert
             int rowsAffected = ps.executeUpdate();
@@ -172,6 +178,11 @@ public class OrderDao extends DBContext {
                     order.setTotalPrice(rs.getDouble("total_price"));
                     order.setStatus(rs.getString("status"));
                     order.setPromotionId(rs.getInt("promotion_id"));
+                    order.setAddress(rs.getString("address"));
+                    order.setWard(rs.getString("ward"));
+                    order.setDistrict(rs.getString("district"));
+                    order.setProvince(rs.getString("province"));
+                    order.setShipcod(rs.getObject("shipcod") != null ? rs.getDouble("shipcod") : null);
                     orders.add(order);
                 }
             }
@@ -202,6 +213,7 @@ public class OrderDao extends DBContext {
                     order.setWard(rs.getString("ward"));
                     order.setDistrict(rs.getString("district"));
                     order.setProvince(rs.getString("province"));
+                    order.setShipcod(rs.getObject("shipcod") != null ? rs.getDouble("shipcod") : null);
                     return order;
                 }
             }
@@ -273,6 +285,7 @@ public class OrderDao extends DBContext {
                     order.setWard(rs.getString("ward"));
                     order.setDistrict(rs.getString("district"));
                     order.setProvince(rs.getString("province"));
+                    order.setShipcod(rs.getObject("shipcod") != null ? rs.getDouble("shipcod") : null);
                     orders.add(order);
                 }
             }

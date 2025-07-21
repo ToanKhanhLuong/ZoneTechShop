@@ -756,13 +756,22 @@
                                     <span><i class="fa fa-shopping-cart"></i> Tổng tiền hàng:</span>
                                     <span>₫<fmt:formatNumber value="${order.totalPrice}" pattern="#,###"/></span>
                                 </div>
-                                <div class="summary-row">
-                                    <span><i class="fa fa-truck"></i> Phí vận chuyển:</span>
-                                    <span>₫0</span>
-                                </div>
+                                <c:if test="${order.shipcod != null}">
+                                    <div class="summary-row">
+                                        <span><i class="fa fa-truck"></i> Phí vận chuyển:</span>
+                                        <span>₫<fmt:formatNumber value="${order.shipcod}" pattern="#,###"/></span>
+                                    </div>
+                                </c:if>
                                 <div class="summary-row summary-total">
                                     <span><i class="fa fa-calculator"></i> Tổng cộng:</span>
-                                    <span>₫<fmt:formatNumber value="${order.totalPrice}" pattern="#,###"/></span>
+                                    <c:choose>
+                                        <c:when test="${order.shipcod != null}">
+                                            <span>₫<fmt:formatNumber value="${order.totalPrice + order.shipcod}" pattern="#,###"/></span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span>₫<fmt:formatNumber value="${order.totalPrice}" pattern="#,###"/></span>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
                             </div>
                             <!-- Cancel Order Button for Pending Orders -->

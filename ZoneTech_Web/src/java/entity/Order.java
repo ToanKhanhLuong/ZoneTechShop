@@ -19,18 +19,20 @@ public class Order {
     private String ward;
     private String district;
     private String province;
+    private Double shipcod; // Thêm trường phí ship
 
     // Constructors
     public Order() {
     }
 
-    public Order(int orderId, int userId, java.sql.Date orderDate, double totalPrice, String status, int promotionId) {
+    public Order(int orderId, int userId, java.sql.Date orderDate, double totalPrice, String status, int promotionId, Double shipcod) {
         this.orderId = orderId;
         this.userId = userId;
         this.orderDate = orderDate;
         this.totalPrice = totalPrice;
         this.status = status;
         this.promotionId = promotionId;
+        this.shipcod = shipcod;
     }
 
     // Getters and Setters
@@ -107,6 +109,13 @@ public class Order {
         this.province = province;
     }
 
+    public Double getShipcod() {
+        return shipcod;
+    }
+    public void setShipcod(Double shipcod) {
+        this.shipcod = shipcod;
+    }
+
     // toString method
     @Override
     public String toString() {
@@ -117,6 +126,7 @@ public class Order {
                 ", totalPrice=" + totalPrice +
                 ", status='" + status + '\'' +
                 ", promotionId=" + promotionId +
+                ", shipcod=" + shipcod +
                 '}';
     }
 }
