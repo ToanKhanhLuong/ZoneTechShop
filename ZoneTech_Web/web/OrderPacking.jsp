@@ -536,6 +536,44 @@
                     justify-content: space-between;
                 }
             }
+
+            .item-image {
+                width: 40px;
+                height: 40px;
+                border-radius: 6px;
+                object-fit: cover;
+                border: 1px solid var(--border-color);
+                margin-right: 10px;
+            }
+            .order-items {
+                margin-bottom: 12px;
+            }
+            .order-item {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 8px 12px;
+                background: var(--bg-tertiary);
+                border-radius: 8px;
+                border: 1px solid var(--border-light);
+                margin-bottom: 8px;
+                box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+            }
+            .item-details {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+            .item-name {
+                font-weight: 600;
+                color: var(--text-primary);
+                font-size: 0.95rem;
+            }
+            .item-quantity, .item-price {
+                font-size: 0.85rem;
+                color: var(--text-secondary);
+            }
         </style>
     </head>
     <body>
@@ -679,14 +717,27 @@
                               ${order.userAddress}, ${order.ward}, ${order.district}, ${order.province}
                             </div>
                           </div>
+                          <!-- Danh sách sản phẩm -->
+                          <div class="order-items">
+                            <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
+                              <div class="order-item">
+                                <img src="${item.imageUrl}" alt="Ảnh SP" class="item-image" onerror="this.src='img/logoWebsite.jpg'"/>
+                                <div class="item-details">
+                                  <div class="item-name">${item.productName}</div>
+                                  <div class="item-quantity">Số lượng: ${item.quantity}</div>
+                                  <div class="item-price">Giá: <fmt:formatNumber value="${item.price}" type="currency" currencySymbol="₫"/></div>
+                                </div>
+                              </div>
+                            </c:forEach>
+                          </div>
                           <div class="order-total">
                             Tổng: <fmt:formatNumber value="${order.totalPrice}" type="currency" currencySymbol="₫"/>
                           </div>
                           <div class="order-actions">
-                            <button class="btn btn-pack" onclick="packOrder('${order.orderId}')">
+                            <button class="btn btn-pack" onclick="packOrder(<c:out value='${order.orderId}'/>)">
                               <i class="fas fa-box"></i> Đóng gói
                             </button>
-                            <button class="btn btn-view" onclick="viewOrder('${order.orderId}')">
+                            <button class="btn btn-view" onclick="viewOrder(<c:out value='${order.orderId}'/>)">
                               <i class="fas fa-eye"></i> Xem
                             </button>
                           </div>
@@ -713,14 +764,27 @@
                               ${order.userAddress}, ${order.ward}, ${order.district}, ${order.province}
                             </div>
                           </div>
+                          <!-- Danh sách sản phẩm -->
+                          <div class="order-items">
+                            <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
+                              <div class="order-item">
+                                <img src="${item.imageUrl}" alt="Ảnh SP" class="item-image" onerror="this.src='img/logoWebsite.jpg'"/>
+                                <div class="item-details">
+                                  <div class="item-name">${item.productName}</div>
+                                  <div class="item-quantity">Số lượng: ${item.quantity}</div>
+                                  <div class="item-price">Giá: <fmt:formatNumber value="${item.price}" type="currency" currencySymbol="₫"/></div>
+                                </div>
+                              </div>
+                            </c:forEach>
+                          </div>
                           <div class="order-total">
                             Tổng: <fmt:formatNumber value="${order.totalPrice}" type="currency" currencySymbol="₫"/>
                           </div>
                           <div class="order-actions">
-                            <button class="btn btn-ship" onclick="shipOrder('${order.orderId}')">
+                            <button class="btn btn-ship" onclick="shipOrder(<c:out value='${order.orderId}'/>)">
                               <i class="fas fa-shipping-fast"></i> Gửi shipper
                             </button>
-                            <button class="btn btn-view" onclick="viewOrder('${order.orderId}')">
+                            <button class="btn btn-view" onclick="viewOrder(<c:out value='${order.orderId}'/>)">
                               <i class="fas fa-eye"></i> Xem
                             </button>
                           </div>
@@ -747,11 +811,24 @@
                               ${order.userAddress}, ${order.ward}, ${order.district}, ${order.province}
                             </div>
                           </div>
+                          <!-- Danh sách sản phẩm -->
+                          <div class="order-items">
+                            <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
+                              <div class="order-item">
+                                <img src="${item.imageUrl}" alt="Ảnh SP" class="item-image" onerror="this.src='img/logoWebsite.jpg'"/>
+                                <div class="item-details">
+                                  <div class="item-name">${item.productName}</div>
+                                  <div class="item-quantity">Số lượng: ${item.quantity}</div>
+                                  <div class="item-price">Giá: <fmt:formatNumber value="${item.price}" type="currency" currencySymbol="₫"/></div>
+                                </div>
+                              </div>
+                            </c:forEach>
+                          </div>
                           <div class="order-total">
                             Tổng: <fmt:formatNumber value="${order.totalPrice}" type="currency" currencySymbol="₫"/>
                           </div>
                           <div class="order-actions">
-                            <button class="btn btn-view" onclick="viewOrder('${order.orderId}')">
+                            <button class="btn btn-view" onclick="viewOrder(<c:out value='${order.orderId}'/>)">
                               <i class="fas fa-eye"></i> Xem
                             </button>
                           </div>
@@ -763,139 +840,8 @@
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-        <script>
-            let sidebarCollapsed = false;
-
-            function toggleSidebar() {
-                const sidebar = document.getElementById('sidebar');
-                const mainContent = document.getElementById('main-content');
-                const toggleIcon = document.getElementById('toggleIcon');
-
-                sidebarCollapsed = !sidebarCollapsed;
-
-                if (sidebarCollapsed) {
-                    sidebar.classList.add('collapsed');
-                    mainContent.classList.add('expanded');
-                    toggleIcon.classList.remove('fa-bars');
-                    toggleIcon.classList.add('fa-times');
-                } else {
-                    sidebar.classList.remove('collapsed');
-                    mainContent.classList.remove('expanded');
-                    toggleIcon.classList.remove('fa-times');
-                    toggleIcon.classList.add('fa-bars');
-                }
-            }
-
-            function submitForm() {
-                const form = document.getElementById('filterForm');
-                const submitButton = form.querySelector('button[type="submit"]');
-                if (submitButton) {
-                    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Loading...';
-                    submitButton.disabled = true;
-                }
-                form.submit();
-            }
-
-            function resetFilters() {
-                document.getElementById('statusFilter').value = '';
-                document.getElementById('dateFilter').value = '';
-                document.getElementById('priorityFilter').value = '';
-                document.getElementById('searchInput').value = '';
-
-                const orderCards = document.querySelectorAll('.order-card');
-                orderCards.forEach(card => {
-                    card.style.display = '';
-                });
-
-                submitForm();
-            }
-
-            function searchOrders() {
-                const searchInput = document.getElementById('searchInput');
-                const filter = searchInput.value.trim().toUpperCase();
-                const orderCards = document.querySelectorAll('.order-card');
-
-                orderCards.forEach(card => {
-                    const orderNumber = card.querySelector('.order-number').textContent.trim().toUpperCase();
-                    const customerName = card.querySelector('.customer-name').textContent.trim().toUpperCase();
-                    const customerPhone = card.querySelector('.customer-details').textContent.trim().toUpperCase();
-
-                    if (orderNumber.indexOf(filter) > -1 ||
-                        customerName.indexOf(filter) > -1 ||
-                        customerPhone.indexOf(filter) > -1) {
-                        card.style.display = '';
-                    } else {
-                        card.style.display = 'none';
-                    }
-                });
-            }
-
-            function filterOrders() {
-                const status = document.getElementById('statusFilter').value;
-                const dateRange = document.getElementById('dateFilter').value;
-                const cards = document.querySelectorAll('.order-card');
-                const today = new Date();
-                cards.forEach(card => {
-                    let show = true;
-                    // Lọc trạng thái
-                    if (status) {
-                        show = card.classList.contains('status-' + status);
-                    }
-                    // Lọc ngày
-                    if (show && dateRange) {
-                        let dateStr = card.getAttribute('data-date');
-                        // Chuyển yyyy-MM-dd thành yyyy/MM/dd để JS parse chuẩn
-                        if (dateStr && dateStr.length === 10) {
-                            dateStr = dateStr.replace(/-/g, '/');
-                        }
-                        const orderDate = new Date(dateStr);
-                        // Nếu cần debug:
-                        // console.log('orderDate:', orderDate, 'data-date:', dateStr);
-                        if (dateRange === 'today') {
-                            show = orderDate.toDateString() === today.toDateString();
-                        } else if (dateRange === 'week') {
-                            const weekAgo = new Date(today);
-                            weekAgo.setDate(today.getDate() - 7);
-                            show = orderDate >= weekAgo && orderDate <= today;
-                        } else if (dateRange === 'month') {
-                            show = orderDate.getMonth() === today.getMonth() && orderDate.getFullYear() === today.getFullYear();
-                        }
-                    }
-                    card.style.display = show ? '' : 'none';
-                });
-            }
-
-            function packOrder(orderId) {
-                if (confirm(`Bạn có chắc chắn muốn đóng gói đơn hàng ${orderId}?`)) {
-                    console.log(`Packing order: ${orderId}`);
-                    location.reload();
-                }
-            }
-
-            function shipOrder(orderId) {
-                if (confirm(`Bạn có chắc chắn muốn gửi đơn hàng ${orderId} cho shipper?`)) {
-                    console.log(`Shipping order: ${orderId}`);
-                    location.reload();
-                }
-            }
-
-            function viewOrder(orderId) {
-                window.location.href = `order-detail?id=${orderId}`;
-            }
-
-            function packAllOrders() {
-                if (confirm('Bạn có chắc chắn muốn đóng gói tất cả đơn hàng chờ xử lý?')) {
-                    console.log('Packing all orders');
-                    location.reload();
-                }
-            }
-
-            function shipAllOrders() {
-                if (confirm('Bạn có chắc chắn muốn gửi tất cả đơn hàng đã đóng gói cho shipper?')) {
-                    console.log('Shipping all orders');
-                    location.reload();
-                }
-            }
-        </script>
+        <!-- Thêm SweetAlert2 CDN vào head -->
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="js/order-packing.js"></script>
     </body>
 </html>

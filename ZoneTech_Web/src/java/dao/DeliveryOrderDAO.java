@@ -306,6 +306,21 @@ public class DeliveryOrderDAO extends DBContext {
         return false;
     }
 
+    // Cập nhật shippingStatus trong DeliveryOrder theo orderId
+    public boolean updateShippingStatus(int orderId, String status) {
+        String sql = "UPDATE DeliveryOrder SET shippingStatus = ? WHERE order_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, status);
+            ps.setInt(2, orderId);
+            int rows = ps.executeUpdate();
+            return rows > 0;
+        } catch (SQLException e) {
+            System.out.println("Error updating shippingStatus: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
+    }
+
     // Inner class DTO
     public static class DeliveryOrderItemDetail {
 
@@ -368,13 +383,13 @@ public class DeliveryOrderDAO extends DBContext {
 
     public static void main(String[] args) {
         DeliveryOrderDAO dao = new DeliveryOrderDAO();
-        int testOrderId = 1; // Replace with valid orderId in DB
-        int testShipperId = 2; // Replace with valid shipper userId in DB
-        boolean result = dao.assignShipperToOrder(testOrderId, testShipperId);
+        int testOrderId = 1; // Thay bằng orderId thực tế trong DB
+        String newStatus = "Packed";
+        boolean result = dao.updateShippingStatus(testOrderId, newStatus);
         if (result) {
-            System.out.println("Successfully assigned shipper to order " + testOrderId + ", shipperId: " + testShipperId);
+            System.out.println("✅ Cập nhật shippingStatus thành công cho orderId " + testOrderId + " -> " + newStatus);
         } else {
-            System.out.println("Failed to assign shipper!");
+            System.out.println("❌ Cập nhật shippingStatus thất bại cho orderId " + testOrderId);
         }
     }
 }

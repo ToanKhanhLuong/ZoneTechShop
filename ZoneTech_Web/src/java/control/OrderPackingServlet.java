@@ -9,6 +9,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import dao.OrderItemDao;
+import dao.ProductDAO;
+import dao.OrderDao;
+import entity.OrderItem;
+import entity.OrderWithUserInfo;
+import entity.Product;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  *
  * @author admin
@@ -31,14 +41,47 @@ public class OrderPackingServlet extends HttpServlet {
         
         try {
             String service = request.getParameter("service");
+            if ("packOrder".equals(service)) {
+                String orderIdStr = request.getParameter("orderId");
+                System.out.println("Test orderId String: " + orderIdStr);
+                if (orderIdStr == null || orderIdStr.trim().isEmpty()) {
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"success\": false, \"message\": \"Thiếu orderId!\"}");
+                    return;
+                }
+                int orderId = Integer.parseInt(orderIdStr);
+                System.out.println("Test orderId: " + orderId);
+                OrderDao orderDao = new OrderDao();
+                boolean ok = orderDao.updateOrderStatus(orderId, "Packed");
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"success\": " + ok + ", \"message\": \"" + (ok ? "" : "Không thể cập nhật trạng thái!") + "\"}");
+                return;
+            }
             if ("order-control".equals(service)) {
-                dao.OrderDao orderDao = new dao.OrderDao();
-                java.util.List<entity.OrderWithUserInfo> confirmedOrders = orderDao.getOrdersWithUserInfoByStatus("Confirmed");
-                java.util.List<entity.OrderWithUserInfo> packedOrders = orderDao.getOrdersWithUserInfoByStatus("Packed");
-                java.util.List<entity.OrderWithUserInfo> shippingOrders = orderDao.getOrdersWithUserInfoByStatus("Shipping");
+                OrderDao orderDao = new OrderDao();
+                OrderItemDao orderItemDao = new OrderItemDao();
+                ProductDAO productDAO = new ProductDAO();
+                List<OrderWithUserInfo> confirmedOrders = orderDao.getOrdersWithUserInfoByStatus("Confirmed");
+                List<OrderWithUserInfo> packedOrders = orderDao.getOrdersWithUserInfoByStatus("Packed");
+                List<OrderWithUserInfo> shippingOrders = orderDao.getOrdersWithUserInfoByStatus("Shipping");
                 request.setAttribute("confirmedOrders", confirmedOrders);
                 request.setAttribute("packedOrders", packedOrders);
                 request.setAttribute("shippingOrders", shippingOrders);
+                // Map orderId -> List<OrderItemDetail> (bao gồm ảnh, tên, giá, SL)
+                Map<Integer, List<Map<String, Object>>> orderItemsMap = new HashMap<>();
+                for (OrderWithUserInfo order : confirmedOrders) {
+                    List<OrderItem> items = orderItemDao.getOrderItemsByOrderId(order.getOrderId());
+                    orderItemsMap.put(order.getOrderId(), enrichOrderItems(items, productDAO));
+                }
+                for (OrderWithUserInfo order : packedOrders) {
+                    List<OrderItem> items = orderItemDao.getOrderItemsByOrderId(order.getOrderId());
+                    orderItemsMap.put(order.getOrderId(), enrichOrderItems(items, productDAO));
+                }
+                for (OrderWithUserInfo order : shippingOrders) {
+                    List<OrderItem> items = orderItemDao.getOrderItemsByOrderId(order.getOrderId());
+                    orderItemsMap.put(order.getOrderId(), enrichOrderItems(items, productDAO));
+                }
+                request.setAttribute("orderItemsMap", orderItemsMap);
             }
             // Forward to the OrderPacking.jsp page
             request.getRequestDispatcher("OrderPacking.jsp").forward(request, response);
@@ -55,6 +98,22 @@ public class OrderPackingServlet extends HttpServlet {
             // Redirect back to manager page
             response.sendRedirect("manager-product");
         }
+    }
+
+    // Hàm tiện ích enrichOrderItems: trả về list map chứa ảnh, tên, giá, SL cho từng item
+    private List<Map<String, Object>> enrichOrderItems(List<OrderItem> items, ProductDAO productDAO) {
+        List<Map<String, Object>> result = new java.util.ArrayList<>();
+        for (OrderItem item : items) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("quantity", item.getQuantity());
+            map.put("price", item.getPrice());
+            map.put("productName", item.getProductName());
+            Product product = productDAO.getProductById(item.getProductId());
+            String imageUrl = (product != null && product.getMainImage() != null) ? product.getMainImage().getImage_url() : null;
+            map.put("imageUrl", imageUrl);
+            result.add(map);
+        }
+        return result;
     }
 
     // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
