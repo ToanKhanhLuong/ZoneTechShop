@@ -29,7 +29,7 @@ CREATE TABLE Users (
     address NVARCHAR(255),
 	ward NVARCHAR(100),            -- VD: Trung Liệt
 	district NVARCHAR(100),        -- VD: Đống Đa
-    province NVARCHAR(100);        -- VD: Hà Nội
+    province NVARCHAR(100),     -- VD: Hà Nội
     email NVARCHAR(100),
     name NVARCHAR(100),
 	profileUser NVARCHAR(255),
@@ -56,7 +56,7 @@ CREATE TABLE Supplier (
 
 CREATE TABLE Product (
     product_id INT PRIMARY KEY IDENTITY(1,1),
-    name NVARCHAR(100),
+    name NVARCHAR(255),
     description NVARCHAR(MAX),
     price DECIMAL(10, 2),
     stock INT,
@@ -65,7 +65,7 @@ CREATE TABLE Product (
     supplier_id INT FOREIGN KEY REFERENCES Supplier(supplierID),
     manufacture_date DATE,
     warranty_period INT,
-    origin NVARCHAR(100)
+    origin NVARCHAR(100),
 );
 
 CREATE TABLE ProductImage (
@@ -181,7 +181,8 @@ CREATE TABLE Orders (
         'Delivered', 
         'Cancelled'
     )),
-    promotion_id INT FOREIGN KEY REFERENCES Promotion(promotion_id)
+    promotion_id INT FOREIGN KEY REFERENCES Promotion(promotion_id),
+	shipcod DECIMAL(18, 2), -- Thêm dòng này
 );
 
 
@@ -228,25 +229,13 @@ CREATE TABLE DeliveryOrder (
     shippingDate DATE,
     estimatedDeliveryDate DATE,
     trackingNumber NVARCHAR(100),
-    shippingStatus NVARCHAR(50)
+    shippingStatus NVARCHAR(50),
+	address NVARCHAR(255),
+    ward NVARCHAR(100),
+    district NVARCHAR(100),
+    province NVARCHAR(100),
+	shipcod DECIMAL(18, 2) -- Thêm dòng này
 );
-
-CREATE TRIGGER trg_SyncOrderStatusFromDelivery
-ON DeliveryOrder
-AFTER UPDATE
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    -- Đồng bộ shippingStatus từ DeliveryOrder sang Orders.status
-    UPDATE O
-    SET O.status = I.shippingStatus
-    FROM Orders O
-    INNER JOIN Inserted I ON O.order_id = I.order_id
-    INNER JOIN Deleted D ON D.order_id = I.order_id
-    WHERE I.shippingStatus IS NOT NULL AND I.shippingStatus <> D.shippingStatus;
-END;
-
 
 --Token ForgetPassword
 CREATE TABLE tokenForgetPassword (
@@ -336,4 +325,21 @@ CREATE TABLE Invoice (
     FOREIGN KEY (paymentMethod_id) REFERENCES PaymentMethod(paymentMethod_id)
 );
 
+CREATE TRIGGER trg_SyncOrderStatusFromDelivery
+ON DeliveryOrder
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
 
+    -- Đồng bộ shippingStatus từ DeliveryOrder sang Orders.status
+    UPDATE O
+    SET O.status = I.shippingStatus
+    FROM Orders O
+    INNER JOIN Inserted I ON O.order_id = I.order_id
+    INNER JOIN Deleted D ON D.order_id = I.order_id
+    WHERE I.shippingStatus IS NOT NULL AND I.shippingStatus <> D.shippingStatus;
+END;
+
+ALTER TABLE DeliveryOrder
+ADD shipcod DECIMAL(18, 2);
