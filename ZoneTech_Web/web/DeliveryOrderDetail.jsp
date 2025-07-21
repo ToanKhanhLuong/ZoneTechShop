@@ -221,23 +221,25 @@
                                         <c:if test="${not empty item.variantSpec}">
                                             <span style="margin-left:10px;">Phân loại: ${item.variantSpec}</span>
                                         </c:if>
-                                        <span style="margin-left:10px;">Số lượng: ${item.quantity}</span>
+                                        <span style="margin-left:10px;">Số lượng: ${item.orderItem.quantity}</span>
                                     </div>
                                     <div class="product-details">
                                         <span>Đơn giá: 
-                                            <fmt:formatNumber value="${item.price}" type="number" groupingUsed="true"/> VNĐ
+                                            <fmt:formatNumber value="${item.orderItem.price}" type="number" groupingUsed="true"/> VNĐ
                                         </span>
                                     </div>
                                 </div>
                                 <div class="product-total">
                                     Thành tiền: 
-                                    <fmt:formatNumber value="${item.price * item.quantity}" type="number" groupingUsed="true"/> VNĐ
+                                    <fmt:formatNumber value="${item.orderItem.price * item.orderItem.quantity}" type="number" groupingUsed="true"/> VNĐ
                                 </div>
                             </li>
                         </c:forEach>
                     </ul>
                     <div class="total-amount">
-                        Tổng tiền: <fmt:formatNumber value="${totalAmount}" type="number" groupingUsed="true"/> VNĐ
+                        <div>Phí vận chuyển: <fmt:formatNumber value="${deliveryOrder.shipcod}" type="number" groupingUsed="true"/> VNĐ</div>
+                        <div>Tổng tiền hàng: <fmt:formatNumber value="${totalAmount}" type="number" groupingUsed="true"/> VNĐ</div>
+                        <div style="font-weight: bold; color: #D10024; font-size: 20px;">Tổng cộng: <fmt:formatNumber value="${totalAmount + (deliveryOrder.shipcod != null ? deliveryOrder.shipcod : 0)}" type="number" groupingUsed="true"/> VNĐ</div>
                     </div>
                 </div>
 

@@ -576,9 +576,9 @@
                         <i class="fas fa-chart-line"></i>
                         Thống kê
                     </a>
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-cog"></i>
-                        Cài đặt
+                    <a href="LoginControl?service=logout" class="nav-item">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Đăng xuất
                     </a>
                 </nav>
             </aside>
@@ -688,11 +688,24 @@
                                                 </td>
                                                 <td>
                                                     <div class="actions">
-                                                        <c:if test="${order.shippingStatus eq 'shipping' || order.shippingStatus eq 'Đang giao'}">
+                                                        <c:if test="${order.shippingStatus eq 'READYTOSHIP' || order.shippingStatus eq 'ReadyToShip'}">
                                                             <form action="delivery-order" method="post" style="display:inline;">
                                                                 <input type="hidden" name="service" value="update-status" />
                                                                 <input type="hidden" name="id" value="${order.deliveryOrderId}" />
-                                                                <input type="hidden" name="status" value="completed" />
+                                                                <input type="hidden" name="status" value="shipping" />
+                                                                <button type="submit" class="btn btn-primary btn-sm" title="Chuyển sang Shipping">
+                                                                    <i class="fas fa-shipping-fast"></i> Shipping
+                                                                </button>
+                                                            </form>
+                                                            <a href="delivery-order?service=view-detail&id=${order.deliveryOrderId}" class="btn btn-info btn-sm" title="Chi tiết">
+                                                                <i class="fas fa-info-circle"></i> Chi tiết
+                                                            </a>
+                                                        </c:if>
+                                                        <c:if test="${order.shippingStatus eq 'shipping'}">
+                                                            <form action="delivery-order" method="post" style="display:inline;">
+                                                                <input type="hidden" name="service" value="update-status" />
+                                                                <input type="hidden" name="id" value="${order.deliveryOrderId}" />
+                                                                <input type="hidden" name="status" value="delivered" />
                                                                 <button type="submit" class="btn btn-success btn-sm" title="Hoàn thành">
                                                                     <i class="fas fa-check"></i> Hoàn thành
                                                                 </button>
@@ -705,10 +718,15 @@
                                                                     <i class="fas fa-times"></i> Hủy
                                                                 </button>
                                                             </form>
+                                                            <a href="delivery-order?service=view-detail&id=${order.deliveryOrderId}" class="btn btn-info btn-sm" title="Chi tiết">
+                                                                <i class="fas fa-info-circle"></i> Chi tiết
+                                                            </a>
                                                         </c:if>
-                                                        <a href="delivery-order?service=view-detail&id=${order.deliveryOrderId}" class="btn btn-info btn-sm" title="Chi tiết">
-                                                            <i class="fas fa-info-circle"></i> Chi tiết
-                                                        </a>
+                                                        <c:if test="${order.shippingStatus eq 'delivered' || order.shippingStatus eq 'cancelled'}">
+                                                            <a href="delivery-order?service=view-detail&id=${order.deliveryOrderId}" class="btn btn-info btn-sm" title="Chi tiết">
+                                                                <i class="fas fa-info-circle"></i> Chi tiết
+                                                            </a>
+                                                        </c:if>
                                                     </div>
                                                 </td>
                                             </tr>

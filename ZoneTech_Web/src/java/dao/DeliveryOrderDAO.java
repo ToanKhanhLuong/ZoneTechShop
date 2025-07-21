@@ -110,17 +110,17 @@ public class DeliveryOrderDAO extends DBContext {
 
     public List<DeliveryOrderItemDetail> getOrderItems(int orderId) {
         List<DeliveryOrderItemDetail> items = new ArrayList<>();
-        String query = "SELECT oi.*, p.name as product_name, "
-                + "c.name as category_name, "
-                + "pi.image_url, "
-                + "pv.spec as variant_spec, pv.price as variant_price, "
-                + "p.price as product_price "
-                + "FROM Order_Item oi "
-                + "JOIN Product p ON oi.product_id = p.product_id "
-                + "JOIN Category c ON p.category_id = c.category_id "
-                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
-                + "LEFT JOIN ProductVariant pv ON oi.product_id = pv.product_id "
-                + "WHERE oi.order_id = ?";
+        String query = "SELECT oi.*, p.name as product_name, c.name as category_name, " +
+                "ISNULL(pi.image_url, '') as image_url, " +
+                "pv.variant_id, pv.spec as variant_spec, pv.price as variant_price, p.price as product_price " +
+                "FROM Order_Item oi " +
+                "JOIN Product p ON oi.product_id = p.product_id " +
+                "JOIN Category c ON p.category_id = c.category_id " +
+                // Lấy ảnh đầu tiên nếu không có is_main
+                "OUTER APPLY (SELECT TOP 1 image_url FROM ProductImage WHERE product_id = p.product_id) pi " +
+                // Lấy variant đầu tiên nếu có
+                "OUTER APPLY (SELECT TOP 1 * FROM ProductVariant WHERE product_id = p.product_id) pv " +
+                "WHERE oi.order_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setInt(1, orderId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -130,7 +130,8 @@ public class DeliveryOrderDAO extends DBContext {
                     item.setOrderItemId(rs.getInt("order_item_id"));
                     item.setOrderId(rs.getInt("order_id"));
                     item.setProductId(rs.getInt("product_id"));
-                    item.setVariantId(rs.getObject("variant_id") != null ? rs.getInt("variant_id") : null);
+                    // Không có variant_id trong Order_Item
+                    item.setVariantId(null);
                     item.setQuantity(rs.getInt("quantity"));
                     item.setPrice(rs.getDouble("price"));
                     detail.setOrderItem(item);
