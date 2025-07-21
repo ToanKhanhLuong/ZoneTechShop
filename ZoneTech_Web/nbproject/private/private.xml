@@ -14,5 +14,11 @@
             <file>file:/C:/Users/admin/Documents/FPT_Source/Summer25/SWP301_Manhnc/se1919-nj-swp391-spr25-g5/ZoneTech_Web/src/java/common/ajaxServlet.java</file>
             <file>file:/C:/Users/admin/Documents/FPT_Source/Summer25/SWP301_Manhnc/se1919-nj-swp391-spr25-g5/ZoneTech_Web/web/ManagerShop.jsp</file>
         </group>
+        <group>
+            <file>file:/D:/gitlab/se1919-nj-swp391-spr25-g5/ZoneTech_Web/src/java/control/OrderPackingServlet.java</file>
+            <file>file:/D:/gitlab/se1919-nj-swp391-spr25-g5/ZoneTech_Web/web/ShipperConsole.jsp</file>
+            <file>file:/D:/gitlab/se1919-nj-swp391-spr25-g5/ZoneTech_Web/web/HomePage/Header.jsp</file>
+            <file>file:/D:/gitlab/se1919-nj-swp391-spr25-g5/ZoneTech_Web/src/java/dao/DeliveryOrderDAO.java</file>
+        </group>
     </open-files>
 </project-private>
