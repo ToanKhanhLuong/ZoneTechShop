@@ -1,0 +1,133 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package entity;
+
+import java.sql.Date;
+
+/**
+ *
+ * @author Asus
+ */
+public class DeliveryOrder {
+    private int deliveryOrderId;           
+    private int orderId;                 
+    private int shipperId;
+    private Date shippingDate;
+    private Date estimatedDeliveryDate;
+    private String trackingNumber;
+    private String shippingStatus;
+    
+    // Thông tin khách hàng
+    private int customerId;
+    private String customerName;
+    private String customerPhone;
+    private String deliveryAddress;
+    
+
+
+    public DeliveryOrder() {
+    }
+
+    public DeliveryOrder(int deliveryOrderId, int orderId, int shipperId, Date shippingDate, 
+            Date estimatedDeliveryDate, String trackingNumber, String shippingStatus) {
+        this.deliveryOrderId = deliveryOrderId;
+        this.orderId = orderId;
+        this.shipperId = shipperId;
+        this.shippingDate = shippingDate;
+        this.estimatedDeliveryDate = estimatedDeliveryDate;
+        this.trackingNumber = trackingNumber;
+        this.shippingStatus = shippingStatus;
+    }
+
+    public int getDeliveryOrderId() {
+        return deliveryOrderId;
+    }
+
+    public void setDeliveryOrderId(int deliveryOrderId) {
+        this.deliveryOrderId = deliveryOrderId;
+    }
+
+    public int getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(int orderId) {
+        this.orderId = orderId;
+    }
+
+    public int getShipperId() {
+        return shipperId;
+    }
+
+    public void setShipperId(int shipperId) {
+        this.shipperId = shipperId;
+    }
+
+    public Date getShippingDate() {
+        return shippingDate;
+    }
+
+    public void setShippingDate(Date shippingDate) {
+        this.shippingDate = shippingDate;
+    }
+
+    public Date getEstimatedDeliveryDate() {
+        return estimatedDeliveryDate;
+    }
+
+    public void setEstimatedDeliveryDate(Date estimatedDeliveryDate) {
+        this.estimatedDeliveryDate = estimatedDeliveryDate;
+    }
+
+    public String getTrackingNumber() {
+        return trackingNumber;
+    }
+
+    public void setTrackingNumber(String trackingNumber) {
+        this.trackingNumber = trackingNumber;
+    }
+
+    public String getShippingStatus() {
+        return shippingStatus;
+    }
+
+    public void setShippingStatus(String shippingStatus) {
+        this.shippingStatus = shippingStatus;
+    }
+
+    // Getters and Setters cho thông tin khách hàng
+    public int getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(int customerId) {
+        this.customerId = customerId;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public String getCustomerPhone() {
+        return customerPhone;
+    }
+
+    public void setCustomerPhone(String customerPhone) {
+        this.customerPhone = customerPhone;
+    }
+
+    public String getDeliveryAddress() {
+        return deliveryAddress;
+    }
+
+    public void setDeliveryAddress(String deliveryAddress) {
+        this.deliveryAddress = deliveryAddress;
+    }
+   
+}
