@@ -359,29 +359,48 @@
                                     <label for="image_file" class="form-label required">
                                         <i class="fas fa-image"></i> Ảnh banner
                                     </label>
-                                    <input type="file" class="form-control" id="image_file" name="image_file"
-                                        accept="image/*" required onchange="previewBannerImage(event)">
-                                    <div class="form-text">Chọn ảnh từ máy tính</div>
-                                    <img id="bannerPreview" src="#" alt="Xem trước ảnh"
-                                        style="display:none;max-width:180px;max-height:90px;margin-top:10px;border-radius:8px;border:1px solid #e2e8f0;" />
+                                    <div>
+                                        <input type="radio" id="uploadOption" name="imageOption" value="upload" checked
+                                            onchange="toggleImageInput()"> Tải ảnh lên
+                                        <input type="radio" id="urlOption" name="imageOption" value="url"
+                                            onchange="toggleImageInput()"> Dán link ảnh
+                                    </div>
+                                    <div id="uploadInput">
+                                        <input type="file" class="form-control" id="image_file" name="image_file"
+                                            accept="image/*" onchange="previewBannerImage(event)">
+                                        <div class="form-text">Chọn ảnh từ máy tính</div>
+                                        <img id="bannerPreview" src="#" alt="Xem trước ảnh"
+                                            style="display:none;max-width:180px;max-height:90px;margin-top:10px;border-radius:8px;border:1px solid #e2e8f0;" />
+                                    </div>
+                                    <div id="urlInput" style="display:none;">
+                                        <input type="text" class="form-control" id="image_url" name="image_url"
+                                            placeholder="Dán link ảnh từ internet">
+                                        <div class="form-text">Dán link ảnh từ internet (https://...)</div>
+                                        <img id="bannerUrlPreview" src="#" alt="Xem trước ảnh"
+                                            style="display:none;max-width:180px;max-height:90px;margin-top:10px;border-radius:8px;border:1px solid #e2e8f0;" />
+                                    </div>
                                 </div>
                             </div>
                             <div class="row mb-3">
                                 <div class="col-md-6">
-                                    <label for="target_url" class="form-label required">
-                                        <i class="fas fa-link"></i> Đường dẫn khi click
+                                    <label for="description" class="form-label required">
+                                        <i class="fas fa-link"></i> Mô tả
                                     </label>
-                                    <input type="text" class="form-control" id="target_url" name="target_url" required
-                                        placeholder="https://...">
-                                    <div class="form-text">Link chuyển hướng khi click vào banner</div>
+                                    <textarea class="form-control" id="description" name="description" rows="5"
+                                        placeholder="Nhập mô tả banner" required>${banner.description}</textarea>
+                                    <div class="form-text">Mô tả cho banner</div>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="position" class="form-label required">
                                         <i class="fas fa-map-marker-alt"></i> Vị trí hiển thị (position)
                                     </label>
-                                    <input type="text" class="form-control" id="position" name="position"
-                                        placeholder="VD: top, sidebar, footer" required>
-                                    <div class="form-text">Vị trí xuất hiện của banner trên website</div>
+                                    <select class="form-select" id="position" name="position" required>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                    </select>
+                                    <div class="form-text">Chỉ chọn vị trí từ 1 đến 4 cho banner trên website</div>
                                 </div>
                             </div>
                             <div class="row mb-3">
@@ -487,6 +506,29 @@
                         preview.src = '#';
                         preview.style.display = 'none';
                     }
+                }
+                function toggleImageInput() {
+                    if (document.getElementById('uploadOption').checked) {
+                        document.getElementById('uploadInput').style.display = '';
+                        document.getElementById('urlInput').style.display = 'none';
+                    } else {
+                        document.getElementById('uploadInput').style.display = 'none';
+                        document.getElementById('urlInput').style.display = '';
+                    }
+                }
+                // Xem trước ảnh từ link
+                if (document.getElementById('image_url')) {
+                    document.getElementById('image_url').addEventListener('input', function () {
+                        var url = this.value;
+                        var preview = document.getElementById('bannerUrlPreview');
+                        if (url) {
+                            preview.src = url;
+                            preview.style.display = 'block';
+                        } else {
+                            preview.src = '#';
+                            preview.style.display = 'none';
+                        }
+                    });
                 }
             </script>
         </body>

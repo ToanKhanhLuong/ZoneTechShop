@@ -377,11 +377,11 @@
                             </div>
                             <div class="row mb-3">
                                 <div class="col-md-6">
-                                    <label for="target_url" class="form-label required">
-                                        <i class="fas fa-link"></i> Đường dẫn khi click
+                                    <label for="description" class="form-label required">
+                                        <i class="fas fa-link"></i> Mô tả
                                     </label>
-                                    <input type="text" class="form-control" id="target_url" name="target_url" required
-                                        placeholder="https://..." value="${banner.target_url}">
+                                    <textarea class="form-control" id="description" name="description"
+                                        placeholder="Nhập mô tả banner">${banner.description}</textarea>
                                     <div class="form-text">Link chuyển hướng khi click vào banner</div>
                                 </div>
                                 <div class="col-md-6">

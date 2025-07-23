@@ -369,10 +369,10 @@
                                 <i class="fas fa-image"></i>
                                 Quản lí Banner
                             </a>
-                            <!--                        <a href="admin-console">
-                                <i class="fas fa-users-cog"></i>
-                                Quáº£n lÃ½ ngÆ°á»i dÃ¹ng
-                            </a>-->
+                            <a href="manager-news" ><i class="fas fa-list"></i> Danh sách tin
+                            tức</a>
+                            
+                        <a href="category-list"><i class="fas fa-list"></i> Danh sách danh mục</a>
                         </nav>
                     </div>
 
@@ -440,7 +440,7 @@
                                                         <th>ID</th>
                                                         <th>Tên banner</th>
                                                         <th>Ảnh</th>
-                                                        <th>Đường dẫn</th>
+                                                        <th>Mô tả</th>
                                                         <th>Vị trí</th>
                                                         <th>Thời gian</th>
                                                         <th>Trạng thái</th>
@@ -464,8 +464,7 @@
                                                                     style="max-width: 120px; max-height: 60px; border-radius: 8px; border: 1px solid #e2e8f0;" />
                                                             </td>
                                                             <td>
-                                                                <a href="${banner.target_url}"
-                                                                    target="_blank">${banner.target_url}</a>
+                                                                <span>${banner.description}</span>
                                                             </td>
                                                             <td>
                                                                 ${banner.position}
@@ -513,6 +512,11 @@
                                                                         title="Xóa">
                                                                         <i class="fas fa-trash"></i>
                                                                     </button>
+                                                                    <a href="manage-banner-products?banner_id=${banner.banner_id}"
+                                                                        class="btn btn-info btn-sm"
+                                                                        title="Quản lý sản phẩm theo banner">
+                                                                        <i class="fas fa-box"></i>
+                                                                    </a>
                                                                 </div>
                                                             </td>
                                                         </tr>
@@ -526,7 +530,8 @@
                         </div>
                     </div>
 
-                    <a href="${pageContext.request.contextPath}/home" title="Quay lại trang chủ" id="back-to-home-btn"
+                    <a href="${pageContext.request.contextPath}/productList" title="Quay lại trang chủ"
+                        id="back-to-home-btn"
                         style="position: fixed; bottom: 24px; left: 24px; z-index: 9999; background: #D10024; color: #fff; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-size: 26px; text-decoration: none; transition: background 0.2s;">
                         <i class="fas fa-home"></i>
                     </a>

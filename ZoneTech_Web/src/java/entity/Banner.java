@@ -14,6 +14,7 @@ public class Banner {
     private Timestamp end_date;
     private Timestamp created_at;
     private Timestamp updated_at;
+    private String description;
 
     // Getters and setters
     public int getBanner_id() {
@@ -94,5 +95,13 @@ public class Banner {
 
     public void setUpdated_at(Timestamp updated_at) {
         this.updated_at = updated_at;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

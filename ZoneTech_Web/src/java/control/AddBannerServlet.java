@@ -41,7 +41,7 @@ public class AddBannerServlet extends HttpServlet {
 
         // Lấy các trường từ form
         String name = request.getParameter("name");
-        String target_url = request.getParameter("target_url");
+        String description = request.getParameter("description");
         String position = request.getParameter("position");
         boolean is_active = "on".equals(request.getParameter("is_active"));
         String startDateStr = request.getParameter("start_date").replace('T', ' ') + ":00";
@@ -49,22 +49,36 @@ public class AddBannerServlet extends HttpServlet {
         Timestamp start_date = Timestamp.valueOf(startDateStr);
         Timestamp end_date = Timestamp.valueOf(endDateStr);
 
-        // Xử lý upload file ảnh
-        Part filePart = request.getPart("image_file");
-        String fileName = System.currentTimeMillis() + "_" + extractFileName(filePart);
-        String relativePath = UPLOAD_DIR + "/" + fileName;
-        // Đảm bảo không có dấu / ở đầu
-        if (relativePath.startsWith("/")) {
-            relativePath = relativePath.substring(1);
+        // Lấy lựa chọn ảnh
+        String imageOption = request.getParameter("imageOption");
+        String image_url = null;
+
+        if ("upload".equals(imageOption)) {
+            Part filePart = request.getPart("image_file");
+            if (filePart != null && filePart.getSize() > 0) {
+                String fileName = System.currentTimeMillis() + "_" + extractFileName(filePart);
+                String relativePath = UPLOAD_DIR + "/" + fileName;
+                if (relativePath.startsWith("/")) {
+                    relativePath = relativePath.substring(1);
+                }
+                String absolutePath = uploadPath + File.separator + fileName;
+                filePart.write(absolutePath);
+                image_url = relativePath.replace("\\", "/");
+            }
+        } else if ("url".equals(imageOption)) {
+            image_url = request.getParameter("image_url");
         }
-        String absolutePath = uploadPath + File.separator + fileName;
-        filePart.write(absolutePath);
+        if (image_url == null || image_url.trim().isEmpty()) {
+            request.setAttribute("errorMessage", "Vui lòng chọn ảnh hoặc nhập link ảnh!");
+            request.getRequestDispatcher("add-banner.jsp").forward(request, response);
+            return;
+        }
 
         // Tạo banner và lưu DB
         Banner banner = new Banner();
         banner.setName(name);
-        banner.setImage_url(relativePath.replace("\\", "/"));
-        banner.setTarget_url(target_url);
+        banner.setImage_url(image_url);
+        banner.setDescription(description);
         banner.setPosition(position);
         banner.setIs_active(is_active);
         banner.setStart_date(start_date);
