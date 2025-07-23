@@ -559,7 +559,7 @@
             <aside class="sidebar fade-in">
                 <div class="sidebar-header">
                     <h3 class="sidebar-title">Nguyễn Văn Nam</h3>
-                    <p class="sidebar-subtitle">Shipperàdsdafsdfs</p>
+                    <p class="sidebar-subtitle">Shipper</p>
                 </div>
  
                 <nav class="sidebar-nav">
@@ -705,7 +705,7 @@
                                                             <form action="delivery-order" method="post" style="display:inline;">
                                                                 <input type="hidden" name="service" value="update-status" />
                                                                 <input type="hidden" name="id" value="${order.deliveryOrderId}" />
-                                                                <input type="hidden" name="status" value="delivered" />
+                                                                <input type="hidden" name="status" value="UserConfirmed" />
                                                                 <button type="submit" class="btn btn-success btn-sm" title="Hoàn thành">
                                                                     <i class="fas fa-check"></i> Hoàn thành
                                                                 </button>
@@ -722,7 +722,7 @@
                                                                 <i class="fas fa-info-circle"></i> Chi tiết
                                                             </a>
                                                         </c:if>
-                                                        <c:if test="${order.shippingStatus eq 'delivered' || order.shippingStatus eq 'cancelled'}">
+                                                        <c:if test="${order.shippingStatus eq 'delivered' || order.shippingStatus eq 'cancelled' || order.shippingStatus eq 'UserConfirmed'}">
                                                             <a href="delivery-order?service=view-detail&id=${order.deliveryOrderId}" class="btn btn-info btn-sm" title="Chi tiết">
                                                                 <i class="fas fa-info-circle"></i> Chi tiết
                                                             </a>

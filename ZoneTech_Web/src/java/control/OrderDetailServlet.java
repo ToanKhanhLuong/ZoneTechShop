@@ -76,6 +76,17 @@ public class OrderDetailServlet extends HttpServlet {
                 // Reload order after update
                 order = orderDao.getOrderById(orderId);
             }
+
+            // Handle confirm received action
+            if ("confirmReceived".equals(action)) {
+                dao.DeliveryOrderDAO deliveryOrderDAO = new dao.DeliveryOrderDAO();
+                boolean confirmed = deliveryOrderDAO.updateShippingStatus(orderId, "Delivered");
+                if (confirmed) {
+                    request.setAttribute("message", "Cảm ơn bạn đã xác nhận đã nhận hàng!");
+                } else {
+                    request.setAttribute("error", "Không thể xác nhận nhận hàng. Vui lòng thử lại.");
+                }
+            }
             
             // Lấy danh sách order items
             List<OrderItem> orderItems = orderItemDao.getOrderItemsByOrderId(orderId);

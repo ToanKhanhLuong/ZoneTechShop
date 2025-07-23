@@ -288,11 +288,26 @@
                 left: 100%;
             }
 
-            .status-pending { background: linear-gradient(135deg, #ffeaa7, #fdcb6e); color: #2d3436; }
-            .status-confirmed { background: linear-gradient(135deg, #74b9ff, #0984e3); color: white; }
-            .status-shipping { background: linear-gradient(135deg, #fd79a8, #e84393); color: white; }
-            .status-completed { background: linear-gradient(135deg, #00b894, #00a085); color: white; }
-            .status-cancelled { background: linear-gradient(135deg, #ff7675, #d63031); color: white; }
+            .status-pending {
+                background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+                color: #2d3436;
+            }
+            .status-confirmed {
+                background: linear-gradient(135deg, #74b9ff, #0984e3);
+                color: white;
+            }
+            .status-shipping {
+                background: linear-gradient(135deg, #fd79a8, #e84393);
+                color: white;
+            }
+            .status-completed {
+                background: linear-gradient(135deg, #00b894, #00a085);
+                color: white;
+            }
+            .status-cancelled {
+                background: linear-gradient(135deg, #ff7675, #d63031);
+                color: white;
+            }
 
             .order-body {
                 padding: 25px;
@@ -634,6 +649,9 @@
                         <div class="order-tab" data-tab="shipping">
                             <span>Đang giao (${statusCounts.shipping})</span>
                         </div>
+                        <div class="order-tab" data-tab="user-confirm">
+                            <span>Xác nhận lấy hàng (${statusCounts.userconfirmed != null ? statusCounts.userconfirmed : 0})</span>
+                        </div>
                         <div class="order-tab" data-tab="completed">
                             <span>Hoàn thành (${statusCounts.completed})</span>
                         </div>
@@ -648,7 +666,7 @@
                                 <i class="fa fa-exclamation-triangle"></i> ${error}
                             </div>
                         </c:if>
-                        
+
                         <c:choose>
                             <c:when test="${empty orders}">
                                 <div class="empty-state">
@@ -667,10 +685,10 @@
                                             <div class="order-store-info">
                                                 <div class="order-store-icon">
                                                     <img src="img/logoWebsite.jpg" alt="ZoneTech Logo" class="store-logo">
-        </div>
+                                                </div>
                                                 <span class="order-store-name">ZoneTech_Web</span>
                                                 <span class="order-code">Mã đơn: #${order.orderId}</span>
-          </div>
+                                            </div>
                                             <div class="order-status status-${order.status.toLowerCase()}">
                                                 <c:choose>
                                                     <c:when test="${order.status == 'Pending'}">Chờ xác nhận</c:when>
@@ -678,9 +696,10 @@
                                                     <c:when test="${order.status == 'Shipping'}">Đang giao</c:when>
                                                     <c:when test="${order.status == 'Delivered'}">Hoàn thành</c:when>
                                                     <c:when test="${order.status == 'Cancelled'}">Đã hủy</c:when>
+                                                    <c:when test="${order.status == 'UserConfirmed'}">Xác nhận lấy hàng</c:when>
                                                     <c:otherwise>${order.status}</c:otherwise>
                                                 </c:choose>
-          </div>
+                                            </div>
                                         </div>
                                         <div class="order-body">
                                             <div class="order-info">
@@ -691,8 +710,8 @@
                                                 <div class="order-total">
                                                     <div class="order-total-label">Thành tiền (đã gồm phí ship):</div>
                                                     <div class="order-total-amount">₫<fmt:formatNumber value="${order.totalPrice}" pattern="#,###"/></div>
-        </div>
-      </div>
+                                                </div>
+                                            </div>
 
                                             <!-- Hiển thị danh sách sản phẩm trong đơn hàng -->
                                             <c:if test="${not empty orderItemsMap[order.orderId]}">
@@ -722,11 +741,19 @@
                                                             <div class="product-price">
                                                                 ₫<fmt:formatNumber value="${orderItem.quantity * orderItem.price}" pattern="#,###"/>
                                                             </div>
-        </div>
+                                                            <c:if test="${order.status == 'Completed' || order.status == 'Delivered'}">
+                                                                <form action="OrderFeedbackServlet?orderId=${order.orderId}" method="get" style="display:inline-block; margin-left: 12px;">
+                                                                    <input type="hidden" name="order_id" value="${order.orderId}"/>
+                                                                    <button type="submit" class="btn btn-warning btn-sm">
+                                                                        <i class="fa fa-star"></i> Đánh giá
+                                                                    </button>
+                                                                </form>
+                                                            </c:if>
+                                                        </div>
                                                     </c:forEach>
-          </div>
+                                                </div>
                                             </c:if>
-                                            
+
                                             <div class="order-actions">
                                                 <a href="orderDetail?orderId=${order.orderId}" class="order-btn">
                                                     <i class="fa fa-eye"></i> Xem chi tiết
@@ -743,6 +770,15 @@
                                                         </button>
                                                     </form>
                                                 </c:if>
+                                                <c:if test="${order.status == 'UserConfirmed'}">
+                                                    <form action="orderDetail" method="post" class="confirm-received-form" style="display:inline-block; margin-left: 8px;">
+                                                        <input type="hidden" name="orderId" value="${order.orderId}"/>
+                                                        <input type="hidden" name="action" value="confirmReceived"/>
+                                                        <button type="button" class="order-btn order-btn-primary btn-confirm-received" onclick="confirmAcceptOrderByUser(this)">
+                                                            <i class="fa fa-check"></i> Tôi đã nhận hàng
+                                                        </button>
+                                                    </form>
+                                                </c:if>
                                                 <form action="CartControl" method="post" class="repeat-order-inline-form" style="display:inline-block; margin-left: 8px;">
                                                     <input type="hidden" name="action" value="repeatOrder"/>
                                                     <input type="hidden" name="orderId" value="${order.orderId}"/>
@@ -750,16 +786,16 @@
                                                         <i class="fa fa-refresh"></i> Mua lại
                                                     </button>
                                                 </form>
-          </div>
-        </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </c:forEach>
                             </c:otherwise>
                         </c:choose>
-      </div>
-    </div>
-  </div>
-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- JavaScript cho tabs -->
         <script>
@@ -780,7 +816,7 @@
                     const content = document.querySelector('.order-content');
                     content.style.opacity = '0.3';
                     content.style.transform = 'translateY(10px)';
-                    
+
                     setTimeout(() => {
                         content.style.opacity = '1';
                         content.style.transform = 'translateY(0)';
@@ -792,13 +828,13 @@
             function filterOrders(status) {
                 const orderItems = document.querySelectorAll('.order-item');
                 console.log('Filtering by status:', status);
-                
+
                 orderItems.forEach((item, index) => {
                     const itemStatus = item.getAttribute('data-status');
                     console.log('Item status:', itemStatus, 'Looking for:', status);
-                    
+
                     let shouldShow = false;
-                    
+
                     if (status === 'all') {
                         shouldShow = true;
                     } else if (status === 'waiting' && (itemStatus === 'pending' || itemStatus.includes('waiting'))) {
@@ -811,8 +847,10 @@
                         shouldShow = true;
                     } else if (status === 'cancelled' && (itemStatus.includes('cancelled') || itemStatus.includes('canceled'))) {
                         shouldShow = true;
+                    } else if (status === 'user-confirm' && itemStatus === 'userconfirmed') {
+                        shouldShow = true;
                     }
-                    
+
                     if (shouldShow) {
                         item.style.display = 'block';
                         // Stagger animation for visible items
@@ -838,7 +876,7 @@
                         }, 150);
                         return;
                     }
-                    
+
                     e.preventDefault();
                     // Simple click animation for non-links
                     this.style.transform = 'scale(0.95)';
@@ -849,10 +887,10 @@
             });
 
             // Initialize smooth transitions
-            document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('DOMContentLoaded', function () {
                 const content = document.querySelector('.order-content');
                 content.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-                
+
                 // Add staggered animation for initial load
                 const orderItems = document.querySelectorAll('.order-item');
                 orderItems.forEach((item, index) => {
@@ -883,6 +921,23 @@
                 });
             }
 
+            function confirmAcceptOrderByUser(btn) {
+                Swal.fire({
+                    title: 'Xác nhận đã nhận được đơn hàng?',
+                    text: 'Hành động này không thể hoàn tác!',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Có, nhận đơn hàng!',
+                    cancelButtonText: 'Không'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        btn.closest('form').submit();
+                    }
+                });
+            }
+
             function confirmRepeatOrder(btn) {
                 Swal.fire({
                     title: 'Bạn có muốn mua lại đơn hàng này?',
@@ -900,11 +955,31 @@
                 });
             }
         </script>
-        
+        <script>
+            $(document).on('click', '.btn-confirm-received', function (e) {
+                e.preventDefault();
+                const form = $(this).closest('form');
+                Swal.fire({
+                    title: 'Xác nhận đã nhận hàng?',
+                    text: 'Bạn chắc chắn đã nhận được đơn hàng này chứ?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Đã nhận hàng',
+                    cancelButtonText: 'Chưa'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        </script>
+
         <!-- FOOTER -->
         <jsp:include page="HomePage/Footer.jsp"/>
         <!-- /FOOTER -->
-        
+
         <!-- jQuery Plugins -->
         <script src="js/jquery.min.js"></script>
         <script src="js/bootstrap.min.js"></script>

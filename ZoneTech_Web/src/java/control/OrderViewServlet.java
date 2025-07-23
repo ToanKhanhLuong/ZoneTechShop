@@ -75,19 +75,23 @@ public class OrderViewServlet extends HttpServlet {
             statusCounts.put("shipping", 0);
             statusCounts.put("completed", 0);
             statusCounts.put("cancelled", 0);
+            statusCounts.put("userconfirmed", 0);
+            
             
             for (Order order : orders) {
-                String status = order.getStatus().toLowerCase();
-                if (status.contains("pending") || status.contains("waiting")) {
+                String status = order.getStatus();
+                if (status.equals("Pending") || status.equals("Waiting")) {
                     statusCounts.put("waiting", statusCounts.get("waiting") + 1);
-                } else if (status.contains("confirmed")) {
+                } else if (status.equals("Confirmed")) {
                     statusCounts.put("confirmed", statusCounts.get("confirmed") + 1);
-                } else if (status.contains("shipping") || status.contains("delivering")) {
+                } else if (status.equals("Shipping") || status.equals("Delivering")) {
                     statusCounts.put("shipping", statusCounts.get("shipping") + 1);
-                } else if (status.contains("completed") || status.contains("delivered")) {
+                } else if (status.equals("Completed") || status.equals("Delivered")) {
                     statusCounts.put("completed", statusCounts.get("completed") + 1);
-                } else if (status.contains("cancelled") || status.contains("canceled")) {
+                } else if (status.equals("Cancelled") || status.equals("Canceled")) {
                     statusCounts.put("cancelled", statusCounts.get("cancelled") + 1);
+                } else if(status.equals("UserConfirmed")) {
+                    statusCounts.put("userconfirmed", statusCounts.get("userconfirmed") + 1);
                 }
             }
             

@@ -91,8 +91,10 @@ public class DeliveryOrderControl extends HttpServlet {
 
                 case "update-status":
                     int deliveryOrderId = Integer.parseInt(request.getParameter("id"));
+                    System.out.println("Test DeliveryOrderId: " + deliveryOrderId);
+                    
                     String status = request.getParameter("status");
-                    if ("completed".equals(status)) status = "delivered";
+                    if ("completed".equals(status)) status = "UserConfirmed";
                     if ("cancelled".equals(status)) status = "cancelled";
 
                     DeliveryOrder currentOrder = deliveryOrderDAO.getDeliveryOrderById(deliveryOrderId);

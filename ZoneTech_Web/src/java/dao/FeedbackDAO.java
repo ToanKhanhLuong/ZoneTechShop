@@ -33,6 +33,22 @@ public class FeedbackDAO extends DBContext {
         return false;
     }
 
+    public boolean insertProductFeedback(int userId, int productId, String comment, int rating) {
+        String query = "INSERT INTO Feedback (user_id, product_id, comment, rating) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setInt(1, userId);
+            ps.setInt(2, productId);
+            ps.setString(3, comment);
+            ps.setInt(4, rating);
+            int result = ps.executeUpdate();
+            return result > 0;
+        } catch (SQLException e) {
+            System.out.println("Error in insertProductFeedback: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
+    }
+
     public java.util.List<entity.Feedback> getAllFeedback() {
         java.util.List<entity.Feedback> feedbackList = new java.util.ArrayList<>();
         String query = "SELECT id, design_rating, overall_rating, comment, contact_info, visit_purpose, goal_achieved, visit_frequency, submitted_at FROM FeedbackWeb ORDER BY submitted_at DESC";

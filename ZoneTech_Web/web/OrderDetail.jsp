@@ -34,6 +34,20 @@
         <jsp:include page="HomePage/Header.jsp"/>
         <!-- /HEADER -->
 
+        <!-- Hiển thị thông báo xác nhận nhận hàng -->
+        <c:if test="${not empty message}">
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Thành công!',
+                        text: '${message}',
+                        confirmButtonText: 'Đóng'
+                    });
+                });
+            </script>
+        </c:if>
+
         <style>
             .order-detail-wrapper {
                 background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
