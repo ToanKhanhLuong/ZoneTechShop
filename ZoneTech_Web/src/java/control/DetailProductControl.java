@@ -22,6 +22,8 @@ import entity.News;
 import entity.ProductReviewArticle;
 import jakarta.servlet.http.Cookie;
 import java.util.ArrayList;
+import dao.FeedbackDAO;
+import entity.Feedback;
 
 /**
  *
@@ -159,6 +161,11 @@ public class DetailProductControl extends HttpServlet {
                     ProductReviewArticleDAO reviewArticleDAO = new ProductReviewArticleDAO();
                     List<ProductReviewArticle> reviews = reviewArticleDAO.getByProductId(product.getProduct_id());
                     request.setAttribute("reviews", reviews);
+
+                    // Lấy danh sách feedback của sản phẩm
+                    FeedbackDAO feedbackDAO = new FeedbackDAO();
+                    List<Feedback> feedbackList = feedbackDAO.getFeedbacksByProductId(product.getProduct_id());
+                    request.setAttribute("feedbackList", feedbackList);
 
                     request.setAttribute("product", product);
                     request.setAttribute("relatedProducts", relatedProducts);

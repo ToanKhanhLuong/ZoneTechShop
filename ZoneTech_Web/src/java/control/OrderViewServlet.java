@@ -3,10 +3,12 @@ package control;
 import dao.OrderDao;
 import dao.OrderItemDao;
 import dao.ProductDAO;
+import dao.FeedbackDAO;
 import entity.Order;
 import entity.OrderItem;
 import entity.Product;
 import entity.account;
+import entity.Feedback;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
@@ -100,6 +102,24 @@ public class OrderViewServlet extends HttpServlet {
             request.setAttribute("orderItemsMap", orderItemsMap);
             request.setAttribute("orderProductsMap", orderProductsMap);
             request.setAttribute("statusCounts", statusCounts);
+
+            // Lấy feedbacks của user cho các sản phẩm trong các đơn hàng hoàn thành
+            FeedbackDAO feedbackDAO = new FeedbackDAO();
+            Map<Integer, Feedback> feedbacksByProductId = new HashMap<>();
+            for (Order order : orders) {
+                if (order.getStatus().equals("Completed") || order.getStatus().equals("Delivered")) {
+                    List<OrderItem> orderItems = orderItemsMap.get(order.getOrderId());
+                    if (orderItems != null) {
+                        for (OrderItem item : orderItems) {
+                            Feedback fb = feedbackDAO.getFeedbackByUserAndProduct(user.getUser_id(), item.getProductId());
+                            if (fb != null) {
+                                feedbacksByProductId.put(item.getProductId(), fb);
+                            }
+                        }
+                    }
+                }
+            }
+            request.setAttribute("feedbacksByProductId", feedbacksByProductId);
             
             System.out.println("✅ [OrderViewServlet] Forwarding to OrderView.jsp");
             request.getRequestDispatcher("OrderView.jsp").forward(request, response);

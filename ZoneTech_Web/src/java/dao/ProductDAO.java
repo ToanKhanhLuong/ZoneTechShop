@@ -61,6 +61,8 @@ public class ProductDAO extends DBContext {
         }
         return productList;
     }
+    
+    
 
     // Method to get top 5 newest products
     public List<Product> getTop5NewestProducts() {
@@ -386,12 +388,10 @@ public class ProductDAO extends DBContext {
     public boolean updateProductWithImagesAndVariants(Product product, List<ProductImage> images, List<ProductVariant> variants) {
         try {
             connection.setAutoCommit(false);
-            
             // Update product first
             String productQuery = "UPDATE Product SET name=?, description=?, price=?, stock=?, " +
                           "category_id=?, brand_id=?, supplier_id=?, manufacture_date=?, " +
                           "warranty_period=?, origin=? WHERE product_id=?";
-            
             PreparedStatement productPs = connection.prepareStatement(productQuery);
             productPs.setString(1, product.getName());
             productPs.setString(2, product.getDescription());
@@ -404,30 +404,51 @@ public class ProductDAO extends DBContext {
             productPs.setInt(9, product.getWarranty_period());
             productPs.setString(10, product.getOrigin());
             productPs.setInt(11, product.getProduct_id());
-            
             int affectedRows = productPs.executeUpdate();
             if (affectedRows == 0) {
                 connection.rollback();
                 return false;
             }
-            
-            // Delete all existing variants
+            // --- Xử lý các bảng liên quan đến variant cũ ---
+            // Lấy danh sách variant cũ
+            ProductVariantDAO variantDAO = new ProductVariantDAO();
+            List<ProductVariant> oldVariants = variantDAO.getVariantsByProductId(product.getProduct_id());
+            for (ProductVariant oldVariant : oldVariants) {
+                int variantId = oldVariant.getVariantId();
+                // Xóa ProductSpec
+                String sqlSpec = "DELETE FROM ProductSpec WHERE variant_id = ?";
+                PreparedStatement psSpec = connection.prepareStatement(sqlSpec);
+                psSpec.setInt(1, variantId);
+                psSpec.executeUpdate();
+                // Xóa Wishlist_Item
+                String sqlWishlist = "DELETE FROM Wishlist_Item WHERE variant_id = ?";
+                PreparedStatement psWishlist = connection.prepareStatement(sqlWishlist);
+                psWishlist.setInt(1, variantId);
+                psWishlist.executeUpdate();
+                // Xóa Cart_Item
+                String sqlCart = "DELETE FROM Cart_Item WHERE variant_id = ?";
+                PreparedStatement psCart = connection.prepareStatement(sqlCart);
+                psCart.setInt(1, variantId);
+                psCart.executeUpdate();
+                // Xóa Inventory
+                String sqlInventory = "DELETE FROM Inventory WHERE variant_id = ?";
+                PreparedStatement psInventory = connection.prepareStatement(sqlInventory);
+                psInventory.setInt(1, variantId);
+                psInventory.executeUpdate();
+            }
+            // --- Xóa ProductVariant, ProductImage cũ ---
             String deleteVariantsQuery = "DELETE FROM ProductVariant WHERE product_id = ?";
             PreparedStatement deleteVariantsPs = connection.prepareStatement(deleteVariantsQuery);
             deleteVariantsPs.setInt(1, product.getProduct_id());
             deleteVariantsPs.executeUpdate();
-            
-            // Delete all existing images
             String deleteImagesQuery = "DELETE FROM ProductImage WHERE product_id = ?";
             PreparedStatement deleteImagesPs = connection.prepareStatement(deleteImagesQuery);
             deleteImagesPs.setInt(1, product.getProduct_id());
             deleteImagesPs.executeUpdate();
-            
-            // Add new images
+            // --- Thêm lại ProductImage mới ---
             if (images != null && !images.isEmpty()) {
                 String imageQuery = "INSERT INTO ProductImage (product_id, image_url, is_main) VALUES (?, ?, ?)";
                 PreparedStatement imagePs = connection.prepareStatement(imageQuery);
-                
                 for (ProductImage image : images) {
                     imagePs.setInt(1, product.getProduct_id());
                     imagePs.setString(2, image.getImage_url());
@@ -436,12 +457,10 @@ public class ProductDAO extends DBContext {
                 }
                 imagePs.executeBatch();
             }
-            
-            // Add new variants
+            // --- Thêm lại ProductVariant mới và ProductSpec mới (nếu có) ---
             if (variants != null && !variants.isEmpty()) {
                 String variantQuery = "INSERT INTO ProductVariant (product_id, spec, stock, price) VALUES (?, ?, ?, ?)";
-                PreparedStatement variantPs = connection.prepareStatement(variantQuery);
-                
+                PreparedStatement variantPs = connection.prepareStatement(variantQuery, PreparedStatement.RETURN_GENERATED_KEYS);
                 for (ProductVariant variant : variants) {
                     variantPs.setInt(1, product.getProduct_id());
                     variantPs.setString(2, variant.getSpec());
@@ -451,10 +470,8 @@ public class ProductDAO extends DBContext {
                 }
                 variantPs.executeBatch();
             }
-            
             connection.commit();
             return true;
-            
         } catch (SQLException e) {
             try {
                 if (connection != null) {
@@ -524,25 +541,66 @@ public class ProductDAO extends DBContext {
     public boolean deleteProduct(int productId) {
         try {
             connection.setAutoCommit(false);
-            
-            // Delete product variants first
+
+            // 1. Lấy danh sách variant_id của product
+            ProductVariantDAO variantDAO = new ProductVariantDAO();
+            List<ProductVariant> variants = variantDAO.getVariantsByProductId(productId);
+
+            // 2. Xóa ProductSpec, Wishlist_Item, Cart_Item, Inventory theo variant_id
+            for (ProductVariant variant : variants) {
+                int variantId = variant.getVariantId();
+                // Xóa ProductSpec
+                String sqlSpec = "DELETE FROM ProductSpec WHERE variant_id = ?";
+                PreparedStatement psSpec = connection.prepareStatement(sqlSpec);
+                psSpec.setInt(1, variantId);
+                psSpec.executeUpdate();
+                // Xóa Wishlist_Item
+                String sqlWishlist = "DELETE FROM Wishlist_Item WHERE variant_id = ?";
+                PreparedStatement psWishlist = connection.prepareStatement(sqlWishlist);
+                psWishlist.setInt(1, variantId);
+                psWishlist.executeUpdate();
+                // Xóa Cart_Item
+                String sqlCart = "DELETE FROM Cart_Item WHERE variant_id = ?";
+                PreparedStatement psCart = connection.prepareStatement(sqlCart);
+                psCart.setInt(1, variantId);
+                psCart.executeUpdate();
+                // Xóa Inventory
+                String sqlInventory = "DELETE FROM Inventory WHERE variant_id = ?";
+                PreparedStatement psInventory = connection.prepareStatement(sqlInventory);
+                psInventory.setInt(1, variantId);
+                psInventory.executeUpdate();
+            }
+
+            // 3. Xóa các bảng liên quan đến product_id
+            String[] deleteByProductId = {
+                "DELETE FROM Order_Item WHERE product_id = ?",
+                "DELETE FROM Feedback WHERE product_id = ?",
+                "DELETE FROM Inventory WHERE product_id = ?",
+                "DELETE FROM Cart_Item WHERE product_id = ?",
+                "DELETE FROM ProductReviewArticle WHERE product_id = ?"
+            };
+            for (String sql : deleteByProductId) {
+                PreparedStatement ps = connection.prepareStatement(sql);
+                ps.setInt(1, productId);
+                ps.executeUpdate();
+            }
+
+            // 4. Xóa ProductVariant, ProductImage, Product như hiện tại
             String deleteVariantsQuery = "DELETE FROM ProductVariant WHERE product_id = ?";
             PreparedStatement deleteVariantsPs = connection.prepareStatement(deleteVariantsQuery);
             deleteVariantsPs.setInt(1, productId);
             deleteVariantsPs.executeUpdate();
-            
-            // Delete product images
+
             String deleteImagesQuery = "DELETE FROM ProductImage WHERE product_id = ?";
             PreparedStatement deleteImagesPs = connection.prepareStatement(deleteImagesQuery);
             deleteImagesPs.setInt(1, productId);
             deleteImagesPs.executeUpdate();
-            
-            // Finally delete the product
+
             String deleteProductQuery = "DELETE FROM Product WHERE product_id = ?";
             PreparedStatement deleteProductPs = connection.prepareStatement(deleteProductQuery);
             deleteProductPs.setInt(1, productId);
             int affectedRows = deleteProductPs.executeUpdate();
-            
+
             if (affectedRows > 0) {
                 connection.commit();
                 return true;
@@ -550,7 +608,6 @@ public class ProductDAO extends DBContext {
                 connection.rollback();
                 return false;
             }
-            
         } catch (SQLException e) {
             try {
                 if (connection != null) {
@@ -752,7 +809,102 @@ public class ProductDAO extends DBContext {
         }
         return productList;
     }
-
+    
+    public List<Product> getFilteredProductsForPCConfig(Integer specTypeId, Double minPrice, Double maxPrice, String sort) {
+        List<Product> productList = new ArrayList<>();
+        StringBuilder query = new StringBuilder(
+            "SELECT DISTINCT p.product_id, p.name, p.description, p.price, p.stock, " +
+            "c.category_id, c.name AS category_name, " +
+            "b.brand_id, b.name AS brand_name, " +
+            "pi.image_url " +
+            "FROM Product p " +
+            "JOIN Category c ON p.category_id = c.category_id " +
+            "JOIN Brand b ON p.brand_id = b.brand_id " +
+            "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+        );
+        List<Object> params = new ArrayList<>();
+        query.append("WHERE p.category_id = 6 ");
+        if (specTypeId != null) {
+            query.append("AND EXISTS (SELECT 1 FROM ProductVariant pv JOIN ProductSpec ps ON pv.variant_id = ps.variant_id WHERE pv.product_id = p.product_id AND ps.spec_type_id = ?) ");
+            params.add(specTypeId);
+        }
+        if (minPrice != null) {
+            query.append("AND p.price >= ? ");
+            params.add(minPrice);
+        }
+        if (maxPrice != null) {
+            query.append("AND p.price <= ? ");
+            params.add(maxPrice);
+        }
+        if (sort != null) {
+            switch (sort) {
+                case "price_asc":
+                    query.append("ORDER BY p.price ASC ");
+                    break;
+                case "price_desc":
+                    query.append("ORDER BY p.price DESC ");
+                    break;
+                case "name_az":
+                    query.append("ORDER BY p.name ASC ");
+                    break;
+                default:
+                    query.append("ORDER BY p.product_id DESC ");
+            }
+        } else {
+            query.append("ORDER BY p.product_id DESC ");
+        }
+        try (PreparedStatement ps = connection.prepareStatement(query.toString())) {
+            int idx = 1;
+            for (Object param : params) {
+                ps.setObject(idx++, param);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
+                    Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
+                    Product product = new Product(
+                        rs.getInt("product_id"),
+                        rs.getString("name"),
+                        rs.getString("description"),
+                        rs.getDouble("price"),
+                        rs.getInt("stock"),
+                        category.getCategory_id(),
+                        brand.getBrand_id(),
+                        0, null, 0, null,
+                        category, brand, mainImage
+                    );
+                    productList.add(product);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getFilteredProductsForPCConfig: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return productList;
+    }
+    
+    public List<Product> getAllProductsWithStock() {
+        List<Product> list = new ArrayList<>();
+        String sql = "SELECT p.product_id, p.name, p.stock, p.price, " +
+                "ISNULL((SELECT SUM(oi.quantity) FROM Order_Item oi WHERE oi.product_id = p.product_id), 0) AS soldQuantity " +
+                "FROM Product p";
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Product p = new Product();
+                p.setProduct_id(rs.getInt("product_id"));
+                p.setName(rs.getString("name"));
+                p.setStock(rs.getInt("stock"));
+                p.setPrice(rs.getDouble("price"));
+                p.setSoldQuantity(rs.getInt("soldQuantity"));
+                list.add(p);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
 
 
     // Test method

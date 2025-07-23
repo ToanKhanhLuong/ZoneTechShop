@@ -501,6 +501,31 @@
                                 </div>
                             </div>
                         </div>
+                        <!-- Hiển thị danh sách feedback -->
+                        <c:if test="${not empty feedbackList}">
+                            <div class="product-feedback-list mt-4">
+                                <c:forEach var="fb" items="${feedbackList}">
+                                    <div class="card mb-3">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <img src="img/default-avatar.png" alt="avatar" style="width:40px; height:40px; border-radius:50%; object-fit:cover; margin-right:12px;">
+                                                <div>
+                                                    <div class="star-list" style="color:#ff9800; font-size:1.2rem;">
+                                                        <c:forEach begin="1" end="5" var="i">
+                                                            <i class="fa fa-star" style="${i <= fb.rating ? '' : 'color:#ccc;'}"></i>
+                                                        </c:forEach>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-2" style="font-size:1.1rem;">${fb.comment}</div>
+                                            <c:if test="${not empty fb.imageUrl}">
+                                                <img src="${pageContext.request.contextPath}/${fb.imageUrl}" alt="feedback image" style="max-width:120px; border-radius:8px; margin-top:8px;"/>
+                                            </c:if>
+                                        </div>
+                                    </div>
+                                </c:forEach>
+                            </div>
+                        </c:if>
                     </div>
                     <div class="col-lg-4">
                         <div class="px-0 border rounded-2 shadow-0">
@@ -527,14 +552,20 @@
                         <div class="px-0 border rounded-2 shadow-0 mt-4">
                             <div class="card">
                                 <div class="card-body">
-                                    <h5 class="card-title">Tin tức mới nhất</h5>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="card-title mb-0">Tin tức mới nhất</h5>
+                                        <a href="news-list" class="btn btn-fpt-custom">
+                                            <span style="color:#0187FD; font-weight:bold; letter-spacing:2px;">Views More</span>
+                                            <i class="fa fa-arrow-right" style="margin-left:6px;"></i>
+                                        </a>
+                                    </div>
                                     <ul class="list-unstyled">
                                         <c:forEach var="newsItem" items="${latestNews}">
                                             <li class="mb-3">
-                                                <a href="newsdetail?newsId=${newsItem.id}">
-                                                    <img src="${newsItem.imageUrl}" alt="${newsItem.title}" style="width: 100%; height: auto; border-radius: 8px; margin-bottom: 10px;">
+                                                <a href="newsdetail?newsId=${newsItem.newsID}">
+                                                    <img src="${newsItem.image}" alt="${newsItem.title}" style="width: 100%; height: auto; border-radius: 8px; margin-bottom: 10px;">
                                                 </a>
-                                                <h6 class="mb-1"><a href="newsdetail?newsId=${newsItem.id}" class="text-dark">${newsItem.title}</a></h6>
+                                                <h6 class="mb-1"><a href="newsdetail?newsId=${newsItem.newsID}" class="text-dark">${newsItem.title}</a></h6>
                                                 <p class="text-muted mb-0" style="font-size: 0.9rem;">Ngày đăng: ${newsItem.createdAt}</p>
                                             </li>
                                         </c:forEach>

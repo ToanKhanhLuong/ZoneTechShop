@@ -16,492 +16,8 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-        <style>
-            :root {
-                --primary-color: #D10024;
-                --primary-hover: #a8001a;
-                --secondary-color: #0f172a;
-                --secondary-light: #1e293b;
-                --accent-color: #ff3b3f;
-                --accent-light: #ffb3b5;
-                --text-primary: #0f172a;
-                --text-secondary: #64748b;
-                --text-muted: #94a3b8;
-                --bg-primary: #ffffff;
-                --bg-secondary: #f8fafc;
-                --bg-tertiary: #f1f5f9;
-                --border-color: #e2e8f0;
-                --border-light: #f1f5f9;
-                --success: #10b981;
-                --warning: #f59e0b;
-                --danger: #ef4444;
-                --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-                --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-                --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-                --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-            }
+        <link rel="stylesheet" href="css/editproduct.css">
 
-            * {
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
-            }
-
-            body {
-                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-                background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-                color: var(--text-primary);
-                line-height: 1.6;
-                min-height: 100vh;
-            }
-
-            /* Sidebar Styles */
-            .sidebar {
-                position: fixed;
-                top: 0;
-                left: 0;
-                height: 100vh;
-                width: 280px;
-                background: linear-gradient(180deg, var(--secondary-color) 0%, var(--secondary-light) 100%);
-                padding: 0;
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                box-shadow: var(--shadow-xl);
-                z-index: 1000;
-                overflow-y: auto;
-            }
-
-            .sidebar.collapsed {
-                transform: translateX(-280px);
-            }
-
-            .sidebar-header {
-                padding: 24px 20px;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-                background: rgba(0, 0, 0, 0.2);
-            }
-
-            .sidebar-header h3 {
-                color: var(--bg-primary);
-                font-size: 1.25rem;
-                font-weight: 700;
-                margin: 0;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .sidebar-header .header-icon {
-                width: 32px;
-                height: 32px;
-                background: var(--primary-color);
-                border-radius: 8px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 16px;
-            }
-
-            .sidebar-nav {
-                padding: 20px 0;
-            }
-
-            .sidebar-nav a {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                color: rgba(255, 255, 255, 0.8);
-                text-decoration: none;
-                padding: 12px 20px;
-                margin: 2px 16px;
-                border-radius: 8px;
-                transition: all 0.2s ease;
-                font-weight: 500;
-                position: relative;
-            }
-
-            .sidebar-nav a:hover {
-                background: rgba(255, 255, 255, 0.1);
-                color: var(--bg-primary);
-                transform: translateX(4px);
-            }
-
-            .sidebar-nav a.active {
-                background: var(--primary-color);
-                color: var(--bg-primary);
-                box-shadow: var(--shadow-md);
-            }
-
-            .sidebar-nav a i {
-                width: 20px;
-                font-size: 16px;
-                text-align: center;
-            }
-
-            /* Main Content */
-            .main-content {
-                margin-left: 280px;
-                padding: 24px;
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                min-height: 100vh;
-            }
-
-            .main-content.expanded {
-                margin-left: 0;
-            }
-
-            .page-header {
-                background: var(--bg-primary);
-                padding: 32px;
-                border-radius: 16px;
-                box-shadow: var(--shadow-md);
-                margin-bottom: 24px;
-                border: 1px solid var(--border-light);
-            }
-
-            .page-header h2 {
-                font-size: 2rem;
-                font-weight: 700;
-                color: var(--text-primary);
-                margin: 0;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .page-header .header-icon {
-                width: 40px;
-                height: 40px;
-                background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-                border-radius: 12px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: white;
-                font-size: 18px;
-            }
-
-            /* Form Container */
-            .form-container {
-                background: var(--bg-primary);
-                border-radius: 16px;
-                box-shadow: var(--shadow-md);
-                border: 1px solid var(--border-light);
-                overflow: hidden;
-            }
-
-            .form-section {
-                padding: 32px;
-                border-bottom: 1px solid var(--border-light);
-            }
-
-            .form-section:last-child {
-                border-bottom: none;
-            }
-
-            .section-header {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                margin-bottom: 24px;
-                padding-bottom: 16px;
-                border-bottom: 2px solid var(--border-light);
-            }
-
-            .section-header h4 {
-                font-size: 1.25rem;
-                font-weight: 700;
-                color: var(--text-primary);
-                margin: 0;
-            }
-
-            .section-header .section-icon {
-                width: 32px;
-                height: 32px;
-                background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-                border-radius: 8px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: white;
-                font-size: 14px;
-            }
-
-            /* Form Controls */
-            .form-label {
-                font-weight: 600;
-                color: var(--text-primary);
-                margin-bottom: 8px;
-                font-size: 0.875rem;
-                display: flex;
-                align-items: center;
-                gap: 6px;
-            }
-
-            .required::after {
-                content: " *";
-                color: var(--danger);
-                font-weight: 700;
-            }
-
-            .form-control, .form-select {
-                border: 2px solid var(--border-color);
-                border-radius: 10px;
-                padding: 12px 16px;
-                font-size: 0.9375rem;
-                font-weight: 500;
-                transition: all 0.2s ease;
-                background-color: var(--bg-secondary);
-                color: var(--text-primary);
-            }
-
-            .form-control:focus, .form-select:focus {
-                border-color: var(--primary-color);
-                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-                outline: none;
-                background-color: var(--bg-primary);
-            }
-
-            textarea.form-control {
-                resize: vertical;
-                min-height: 120px;
-            }
-
-            /* Dynamic Rows */
-            .dynamic-row {
-                background: var(--bg-secondary);
-                border: 1px solid var(--border-light);
-                border-radius: 12px;
-                padding: 20px;
-                margin-bottom: 16px;
-                position: relative;
-                transition: all 0.3s ease;
-            }
-
-            .dynamic-row:hover {
-                box-shadow: var(--shadow-md);
-                border-color: var(--primary-color);
-            }
-
-            .remove-btn {
-                position: absolute;
-                top: 16px;
-                right: 16px;
-                width: 32px;
-                height: 32px;
-                background: var(--danger);
-                color: white;
-                border: none;
-                border-radius: 50%;
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 14px;
-                transition: all 0.2s ease;
-                opacity: 0.8;
-            }
-
-            .remove-btn:hover {
-                opacity: 1;
-                transform: scale(1.1);
-                box-shadow: var(--shadow-md);
-            }
-
-            .image-row {
-                background: var(--bg-secondary);
-                border: 1px solid var(--border-light);
-                border-radius: 12px;
-                padding: 20px;
-                margin-bottom: 16px;
-                position: relative;
-                transition: all 0.3s ease;
-            }
-
-            .image-row:hover {
-                box-shadow: var(--shadow-md);
-                border-color: var(--accent-color);
-            }
-
-            .variant-row {
-                background: var(--bg-secondary);
-                border: 1px solid var(--border-light);
-                border-radius: 12px;
-                padding: 24px;
-                margin-bottom: 20px;
-                position: relative;
-                transition: all 0.3s ease;
-            }
-
-            .variant-row:hover {
-                box-shadow: var(--shadow-md);
-                border-color: var(--warning);
-            }
-
-            .specs-container {
-                background: var(--bg-primary);
-                border-radius: 10px;
-                padding: 20px;
-                margin-top: 20px;
-                border: 1px solid var(--border-light);
-            }
-
-            .specs-container h6 {
-                color: var(--text-primary);
-                font-weight: 700;
-                margin-bottom: 16px;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-            }
-
-            .spec-row {
-                background: var(--bg-tertiary);
-                border-radius: 8px;
-                padding: 12px;
-                margin-bottom: 12px;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .spec-row span {
-                min-width: 120px;
-                font-weight: 600;
-                color: var(--text-secondary);
-                font-size: 0.875rem;
-            }
-
-            /* Buttons */
-            .btn {
-                border-radius: 10px;
-                font-weight: 600;
-                padding: 12px 24px;
-                font-size: 0.9375rem;
-                transition: all 0.3s ease;
-                border: none;
-                cursor: pointer;
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                text-decoration: none;
-            }
-
-            .btn:hover {
-                transform: translateY(-2px);
-                box-shadow: var(--shadow-lg);
-            }
-
-            .btn-primary {
-                background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-                color: white;
-                box-shadow: var(--shadow-md);
-            }
-
-            .btn-primary:hover {
-                background: linear-gradient(135deg, var(--primary-hover), var(--primary-color));
-                color: white;
-            }
-
-            .btn-outline-primary {
-                background: var(--bg-primary);
-                color: var(--primary-color);
-                border: 2px solid var(--primary-color);
-            }
-
-            .btn-outline-primary:hover {
-                background: var(--primary-color);
-                color: white;
-                border-color: var(--primary-color);
-            }
-
-            .btn-secondary {
-                background: linear-gradient(135deg, var(--text-secondary), var(--text-muted));
-                color: white;
-                box-shadow: var(--shadow-md);
-            }
-
-            .btn-secondary:hover {
-                background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
-                color: white;
-            }
-
-            .btn-success {
-                background: linear-gradient(135deg, var(--success), #34d399);
-                color: white;
-                box-shadow: var(--shadow-md);
-            }
-
-            .btn-success:hover {
-                background: linear-gradient(135deg, #059669, var(--success));
-                color: white;
-            }
-
-            /* Alerts */
-            .alert {
-                border-radius: 12px;
-                box-shadow: var(--shadow-md);
-                padding: 16px 20px;
-                margin-bottom: 24px;
-                border: none;
-                font-weight: 500;
-            }
-
-            .alert-danger {
-                background: rgba(239, 68, 68, 0.1);
-                color: #991b1b;
-                border-left: 4px solid var(--danger);
-            }
-
-            .alert-success {
-                background: rgba(16, 185, 129, 0.1);
-                color: #065f46;
-                border-left: 4px solid var(--success);
-            }
-
-            /* Form Actions */
-            .form-actions {
-                padding: 32px;
-                background: var(--bg-secondary);
-                border-top: 1px solid var(--border-light);
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: 16px;
-            }
-
-            /* Animations */
-            .fade-in {
-                animation: fadeIn 0.5s ease-in-out;
-            }
-
-            @keyframes fadeIn {
-                from {
-                    opacity: 0;
-                    transform: translateY(20px);
-                }
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-
-            /* Existing Image Preview */
-            .existing-image {
-                max-width: 100px;
-                max-height: 100px;
-                border-radius: 8px;
-                border: 2px solid var(--border-color);
-                object-fit: cover;
-            }
-
-            .existing-image-container {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                margin-bottom: 12px;
-            }
-        </style>
     </head>
     <body>
         <!-- Sidebar -->
@@ -519,21 +35,11 @@
                     <i class="fas fa-box"></i>
                     Quản lý sản phẩm
                 </a>
-                <a href="manager-shop">
-                    <i class="fas fa-store"></i>
-                    Quản lý cửa hàng
-                </a>
-                <a href="sale-management">
-                    <i class="fas fa-chart-line"></i>
-                    Quản lý bán hàng
-                </a>
-                <a href="view-feedback">
-                    <i class="fas fa-comments"></i>
-                    Quản lý phản hồi
-                </a>
-                <a href="admin-console">
+               
+                
+                <a href="manager-product">
                     <i class="fas fa-users-cog"></i>
-                    Quản lý người dùng
+                    Trở về
                 </a>
             </nav>
         </div>
@@ -573,7 +79,7 @@
             <div class="form-container fade-in">
                 <form action="edit-product" method="POST" enctype="multipart/form-data">
                     <input type="hidden" name="productId" value="${product.product_id}">
-                    
+
                     <!-- Basic Product Information -->
                     <div class="form-section">
                         <div class="section-header">
@@ -582,7 +88,7 @@
                             </div>
                             <h4>Thông tin cơ bản</h4>
                         </div>
-                        
+
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <label for="name" class="form-label required">
@@ -680,7 +186,7 @@
                             </div>
                             <h4>Hình ảnh sản phẩm</h4>
                         </div>
-                        
+
                         <!-- Existing Images -->
                         <c:if test="${not empty product.images}">
                             <h6 class="mb-3">
@@ -701,7 +207,7 @@
                                 </div>
                             </c:forEach>
                         </c:if>
-                        
+
                         <!-- New Images -->
                         <div id="imageContainer">
                             <div class="image-row">
@@ -734,80 +240,91 @@
                         </button>
                     </div>
 
-                    <!-- Product Variants Section -->
-                    <div class="form-section">
-                        <div class="section-header">
-                            <div class="section-icon">
-                                <i class="fas fa-cogs"></i>
-                            </div>
-                            <h4>Biến thể sản phẩm</h4>
-                        </div>
-                        
-                        <div id="variantContainer">
-                            <c:forEach items="${product.variants}" var="variant" varStatus="variantStatus">
-                                <div class="variant-row">
-                                    <input type="hidden" name="variantIds[]" value="${variant.variantId}">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <label class="form-label required">
-                                                <i class="fas fa-list"></i> Thông số
-                                            </label>
-                                            <input type="text" class="form-control" name="specs[]" value="${variant.spec}" required>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label required">
-                                                <i class="fas fa-dollar-sign"></i> Giá (VNĐ)
-                                            </label>
-                                            <input type="number" class="form-control" name="variantPrices[]" step="0.01" min="0" value="${variant.price}" required>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label required">
-                                                <i class="fas fa-boxes"></i> Số lượng
-                                            </label>
-                                            <input type="number" class="form-control" name="variantStocks[]" min="0" value="${variant.stock}" required>
-                                        </div>
-                                        <div class="col-md-2 d-flex align-items-end">
-                                            <button type="button" class="remove-btn" onclick="removeVariant(this)">
-                                                <i class="fas fa-times"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <!-- Product Specs for this variant -->
-                                    <div class="specs-container">
-                                        <h6>
-                                            <i class="fas fa-wrench"></i>
-                                            Thông số kỹ thuật
-                                        </h6>
-                                        <c:forEach items="${specTypes}" var="stype" varStatus="loop">
-                                            <div class="spec-row">
-                                                <input type="hidden" name="specTypeIds[]" value="${stype.spec_type_id}">
-                                                <input type="hidden" name="specVariantIndexes[]" value="${variantStatus.index}" class="spec-variant-index">
-                                                <span>${stype.display_name}</span>
-                                                <c:set var="foundValue" value=""/>
-                                                <c:forEach items="${variant.specs}" var="s">
-                                                    <c:if test="${s.spec_type_id == stype.spec_type_id}">
-                                                        <c:set var="foundValue" value="${s.spec_value}"/>
-                                                    </c:if>
-                                                </c:forEach>
-                                                <input type="text" class="form-control" name="specValues[]" placeholder="Nhập giá trị"
-                                                    value="${foundValue}">
-                                                <c:set var="foundOrder" value=""/>
-                                                <c:forEach items="${variant.specs}" var="s">
-                                                    <c:if test="${s.spec_type_id == stype.spec_type_id}">
-                                                        <c:set var="foundOrder" value="${s.display_order}"/>
-                                                    </c:if>
-                                                </c:forEach>
-                                                <input type="number" class="form-control" name="displayOrders[]" placeholder="Thứ tự"
-                                                    value="${empty foundOrder ? loop.index + 1 : foundOrder}" min="1" style="width:90px;">
+                    <!-- Product Variants Section as Modal Trigger Button -->
+                    <button type="button" class="btn btn-info mb-3" data-bs-toggle="modal" data-bs-target="#variantModal">
+                        <i class="fas fa-cogs"></i> Biến thể sản phẩm
+                    </button>
+
+                    <!-- Modal for Product Variants (moved inside form) -->
+                    <div class="modal fade" id="variantModal" tabindex="-1" aria-labelledby="variantModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="variantModalLabel"><i class="fas fa-cogs"></i> Biến thể sản phẩm</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div id="variantContainer">
+                                        <c:forEach items="${product.variants}" var="variant" varStatus="variantStatus">
+                                            <div class="variant-row">
+                                                <input type="hidden" name="variantIds[]" value="${variant.variantId}">
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <label class="form-label required">
+                                                            <i class="fas fa-list"></i> Thông số
+                                                        </label>
+                                                        <input type="text" class="form-control" name="specs[]" value="${variant.spec}" required>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label class="form-label required">
+                                                            <i class="fas fa-dollar-sign"></i> Giá (VNĐ)
+                                                        </label>
+                                                        <input type="number" class="form-control" name="variantPrices[]" step="0.01" min="0" value="${variant.price}" required>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label class="form-label required">
+                                                            <i class="fas fa-boxes"></i> Số lượng
+                                                        </label>
+                                                        <input type="number" class="form-control" name="variantStocks[]" min="0" value="${variant.stock}" required>
+                                                    </div>
+                                                    <div class="col-md-2 d-flex align-items-end">
+                                                        <button type="button" class="remove-btn" onclick="removeVariant(this)">
+                                                            <i class="fas fa-times"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <!-- Product Specs for this variant -->
+                                                <div class="specs-container">
+                                                    <h6>
+                                                        <i class="fas fa-wrench"></i>
+                                                        Thông số kỹ thuật
+                                                    </h6>
+                                                    <c:forEach items="${specTypes}" var="stype" varStatus="loop">
+                                                        <div class="spec-row">
+                                                            <input type="hidden" name="specTypeIds[]" value="${stype.spec_type_id}">
+                                                            <input type="hidden" name="specVariantIndexes[]" value="${variantStatus.index}" class="spec-variant-index">
+                                                            <span>${stype.display_name}</span>
+                                                            <c:set var="foundValue" value=""/>
+                                                            <c:forEach items="${variant.specs}" var="s">
+                                                                <c:if test="${s.specTypeId == stype.spec_type_id}">
+                                                                    <c:set var="foundValue" value="${s.specValue}"/>
+                                                                </c:if>
+                                                            </c:forEach>
+                                                            <input type="text" class="form-control" name="specValues[]" placeholder="Nhập giá trị"
+                                                                   value="${foundValue}">
+                                                            <c:set var="foundOrder" value=""/>
+                                                            <c:forEach items="${variant.specs}" var="s">
+                                                                <c:if test="${s.specTypeId == stype.spec_type_id}">
+                                                                    <c:set var="foundOrder" value="${s.displayOrder}"/>
+                                                                </c:if>
+                                                            </c:forEach>
+                                                            <input type="number" class="form-control" name="displayOrders[]" placeholder="Thứ tự"
+                                                                   value="${empty foundOrder ? loop.index + 1 : foundOrder}" min="1" style="width:90px;">
+                                                        </div>
+                                                    </c:forEach>
+                                                </div>
                                             </div>
                                         </c:forEach>
                                     </div>
+                                    <button type="button" class="btn btn-outline-primary mt-3" onclick="addVariant()">
+                                        <i class="fas fa-plus"></i> Thêm biến thể
+                                    </button>
                                 </div>
-                            </c:forEach>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                                </div>
+                            </div>
                         </div>
-                        <button type="button" class="btn btn-outline-primary" onclick="addVariant()">
-                            <i class="fas fa-plus"></i> Thêm biến thể
-                        </button>
                     </div>
 
                     <!-- Form Actions -->
@@ -829,18 +346,18 @@
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-        
-        <script>
-            let imageIndex = 1;
-            let variantIndex = 0;
 
-            // Add new image row
-            function addImage() {
-                const container = document.getElementById('imageContainer');
-                const newImageRow = document.createElement('div');
-                newImageRow.className = 'image-row fade-in';
-                
-                newImageRow.innerHTML = `
+        <script>
+                                let imageIndex = 1;
+                                let variantIndex = 0;
+
+                                // Add new image row
+                                function addImage() {
+                                    const container = document.getElementById('imageContainer');
+                                    const newImageRow = document.createElement('div');
+                                    newImageRow.className = 'image-row fade-in';
+
+                                    newImageRow.innerHTML = `
                     <div class="row">
                         <div class="col-md-6">
                             <label class="form-label">
@@ -864,180 +381,168 @@
                         </div>
                     </div>
                 `;
-                container.appendChild(newImageRow);
-                imageIndex++;
-            }
+                                    container.appendChild(newImageRow);
+                                    imageIndex++;
+                                }
 
-            // Remove image row
-            function removeImage(button) {
-                const imageRow = button.closest('.image-row');
-                const container = document.getElementById('imageContainer');
-                
-                // Don't allow removing the last new image row if no existing images
-                const existingImages = document.querySelectorAll('.existing-image-container');
-                if (container.children.length <= 1 && existingImages.length === 0) {
-                    alert('At least one image is required');
-                    return;
-                }
-                
-                // Check if this was the main image
-                const wasMainImage = imageRow.querySelector('.main-image').checked;
-                
-                // Remove the row with animation
-                imageRow.style.animation = 'fadeOut 0.3s ease-out forwards';
-                setTimeout(() => {
-                    imageRow.remove();
-                    
-                    // If we removed the main image, set the first remaining image as main
-                    if (wasMainImage) {
-                        const firstRadio = document.querySelector('.main-image');
-                        if (firstRadio) {
-                            firstRadio.checked = true;
-                        }
-                    }
-                }, 300);
-            }
+                                // Remove image row
+                                function removeImage(button) {
+                                    const imageRow = button.closest('.image-row');
+                                    const container = document.getElementById('imageContainer');
 
-            // Remove existing image
-            function removeExistingImage(button) {
-                const imageContainer = button.closest('.existing-image-container');
-                const wasMainImage = imageContainer.querySelector('.main-image').checked;
-                
-                // Remove the container with animation
-                imageContainer.style.animation = 'fadeOut 0.3s ease-out forwards';
-                setTimeout(() => {
-                    imageContainer.remove();
-                    
-                    // If we removed the main image, set the first remaining image as main
-                    if (wasMainImage) {
-                        const firstRadio = document.querySelector('.main-image');
-                        if (firstRadio) {
-                            firstRadio.checked = true;
-                        }
-                    }
-                }, 300);
-            }
+                                    // Don't allow removing the last new image row if no existing images
+                                    const existingImages = document.querySelectorAll('.existing-image-container');
+                                    if (container.children.length <= 1 && existingImages.length === 0) {
+                                        alert('At least one image is required');
+                                        return;
+                                    }
 
-            // Add new variant row
-            function addVariant() {
-                const container = document.getElementById('variantContainer');
-                const newVariantRow = document.createElement('div');
-                newVariantRow.className = 'variant-row fade-in';
-                
-                newVariantRow.innerHTML = `
-                    <div class="row">
-                        <div class="col-md-4">
-                            <label class="form-label required">
-                                <i class="fas fa-list"></i> Thông số
-                            </label>
-                            <input type="text" class="form-control" name="specs[]" placeholder="e.g., Color: Blue, Size: L" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label required">
-                                <i class="fas fa-dollar-sign"></i> Giá (VNĐ)
-                            </label>
-                            <input type="number" class="form-control" name="variantPrices[]" step="0.01" min="0" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label required">
-                                <i class="fas fa-boxes"></i> Số lượng
-                            </label>
-                            <input type="number" class="form-control" name="variantStocks[]" min="0" required>
-                        </div>
-                        <div class="col-md-2 d-flex align-items-end">
-                            <button type="button" class="remove-btn" onclick="removeVariant(this)">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-                container.appendChild(newVariantRow);
-                variantIndex++;
-            }
+                                    // Check if this was the main image
+                                    const wasMainImage = imageRow.querySelector('.main-image').checked;
 
-            // Remove variant row
-            function removeVariant(button) {
-                const variantRow = button.closest('.variant-row');
-                const container = document.getElementById('variantContainer');
-                
-                // Don't allow removing the last variant
-                if (container.children.length <= 1) {
-                    alert('At least one variant is required');
-                    return;
-                }
-                
-                // Remove the row with animation
-                variantRow.style.animation = 'fadeOut 0.3s ease-out forwards';
-                setTimeout(() => {
-                    variantRow.remove();
-                }, 300);
-            }
+                                    // Remove the row with animation
+                                    imageRow.style.animation = 'fadeOut 0.3s ease-out forwards';
+                                    setTimeout(() => {
+                                        imageRow.remove();
 
-            // Reset form
-            function resetForm() {
-                if (confirm('Are you sure you want to reset the form? All changes will be lost.')) {
-                    location.reload();
-                }
-            }
+                                        // If we removed the main image, set the first remaining image as main
+                                        if (wasMainImage) {
+                                            const firstRadio = document.querySelector('.main-image');
+                                            if (firstRadio) {
+                                                firstRadio.checked = true;
+                                            }
+                                        }
+                                    }, 300);
+                                }
 
-            // Form validation
-            document.querySelector('form').addEventListener('submit', function(e) {
-                // Check if at least one main image is selected
-                const mainImageChecked = document.querySelector('input[name="mainImage"]:checked');
-                if (!mainImageChecked) {
-                    e.preventDefault();
-                    alert('Please select a main image');
-                    return false;
-                }
-                
-                // Validate all required fields
-                const requiredFields = document.querySelectorAll('[required]');
-                let isValid = true;
-                
-                requiredFields.forEach(field => {
-                    if (!field.value.trim()) {
-                        field.classList.add('is-invalid');
-                        isValid = false;
-                    } else {
-                        field.classList.remove('is-invalid');
-                    }
-                });
-                
-                if (!isValid) {
-                    e.preventDefault();
-                    alert('Please fill in all required fields');
-                    return false;
-                }
-                
-                // Show loading state
-                const submitBtn = document.querySelector('button[type="submit"]');
-                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
-                submitBtn.disabled = true;
-            });
+                                // Remove existing image
+                                function removeExistingImage(button) {
+                                    const imageContainer = button.closest('.existing-image-container');
+                                    const wasMainImage = imageContainer.querySelector('.main-image').checked;
 
-            // Auto-resize textareas
-            document.querySelectorAll('textarea').forEach(textarea => {
-                textarea.addEventListener('input', function() {
-                    this.style.height = 'auto';
-                    this.style.height = (this.scrollHeight) + 'px';
-                });
-            });
+                                    // Remove the container with animation
+                                    imageContainer.style.animation = 'fadeOut 0.3s ease-out forwards';
+                                    setTimeout(() => {
+                                        imageContainer.remove();
 
-            // Price and stock validation
-            document.addEventListener('input', function(e) {
-                if (e.target.type === 'number') {
-                    if (e.target.name.includes('Price') && parseFloat(e.target.value) < 0) {
-                        e.target.value = 0;
-                    }
-                    if (e.target.name.includes('Stock') && parseInt(e.target.value) < 0) {
-                        e.target.value = 0;
-                    }
-                }
-            });
+                                        // If we removed the main image, set the first remaining image as main
+                                        if (wasMainImage) {
+                                            const firstRadio = document.querySelector('.main-image');
+                                            if (firstRadio) {
+                                                firstRadio.checked = true;
+                                            }
+                                        }
+                                    }, 300);
+                                }
 
-            // Add fade-out animation CSS
-            const style = document.createElement('style');
-            style.textContent = `
+                                // Add new variant row
+                                function addVariant() {
+                                    const container = document.getElementById('variantContainer');
+                                    const firstVariant = container.querySelector('.variant-row');
+
+                                    if (!firstVariant) return;
+
+                                    // Clone first variant
+                                    const newVariantRow = firstVariant.cloneNode(true);
+                                    newVariantRow.classList.add('fade-in');
+
+                                    // Reset input values
+                                    newVariantRow.querySelectorAll('input').forEach(input => {
+                                        if (input.type === 'text' || input.type === 'number') {
+                                            input.value = '';
+                                        }
+                                        if (input.classList.contains('spec-variant-index')) {
+                                            input.value = variantIndex;
+                                        }
+                                    });
+
+                                    container.appendChild(newVariantRow);
+                                    variantIndex++;
+                                }
+
+                                // Remove variant row
+                                function removeVariant(button) {
+                                    const variantRow = button.closest('.variant-row');
+                                    const container = document.getElementById('variantContainer');
+
+                                    // Don't allow removing the last variant
+                                    if (container.children.length <= 1) {
+                                        alert('At least one variant is required');
+                                        return;
+                                    }
+
+                                    // Remove the row with animation
+                                    variantRow.style.animation = 'fadeOut 0.3s ease-out forwards';
+                                    setTimeout(() => {
+                                        variantRow.remove();
+                                    }, 300);
+                                }
+
+                                // Reset form
+                                function resetForm() {
+                                    if (confirm('Are you sure you want to reset the form? All changes will be lost.')) {
+                                        location.reload();
+                                    }
+                                }
+
+                                // Form validation
+                                document.querySelector('form').addEventListener('submit', function (e) {
+                                    // Check if at least one main image is selected
+                                    const mainImageChecked = document.querySelector('input[name="mainImage"]:checked');
+                                    if (!mainImageChecked) {
+                                        e.preventDefault();
+                                        alert('Please select a main image');
+                                        return false;
+                                    }
+
+                                    // Validate all required fields
+                                    const requiredFields = document.querySelectorAll('[required]');
+                                    let isValid = true;
+
+                                    requiredFields.forEach(field => {
+                                        if (!field.value.trim()) {
+                                            field.classList.add('is-invalid');
+                                            isValid = false;
+                                        } else {
+                                            field.classList.remove('is-invalid');
+                                        }
+                                    });
+
+                                    if (!isValid) {
+                                        e.preventDefault();
+                                        alert('Please fill in all required fields');
+                                        return false;
+                                    }
+
+                                    // Show loading state
+                                    const submitBtn = document.querySelector('button[type="submit"]');
+                                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+                                    submitBtn.disabled = true;
+                                });
+
+                                // Auto-resize textareas
+                                document.querySelectorAll('textarea').forEach(textarea => {
+                                    textarea.addEventListener('input', function () {
+                                        this.style.height = 'auto';
+                                        this.style.height = (this.scrollHeight) + 'px';
+                                    });
+                                });
+
+                                // Price and stock validation
+                                document.addEventListener('input', function (e) {
+                                    if (e.target.type === 'number') {
+                                        if (e.target.name.includes('Price') && parseFloat(e.target.value) < 0) {
+                                            e.target.value = 0;
+                                        }
+                                        if (e.target.name.includes('Stock') && parseInt(e.target.value) < 0) {
+                                            e.target.value = 0;
+                                        }
+                                    }
+                                });
+
+                                // Add fade-out animation CSS
+                                const style = document.createElement('style');
+                                style.textContent = `
                 @keyframes fadeOut {
                     from {
                         opacity: 1;
@@ -1054,7 +559,7 @@
                     box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25) !important;
                 }
             `;
-            document.head.appendChild(style);
+                                document.head.appendChild(style);
         </script>
     </body>
 </html>

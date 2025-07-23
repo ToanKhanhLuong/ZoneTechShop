@@ -10,142 +10,8 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-        <style>
-            :root {
-                --primary-color: #D10024;
-                --primary-hover: #b3001f;
-                --background-color: #f0f2f5;
-                --card-background: #ffffff;
-                --text-primary: #1e293b;
-                --text-secondary: #64748b;
-                --border-color: #dee2e6;
-            }
-            body {
-                background-color: var(--background-color);
-                font-family: 'Poppins', sans-serif;
-                height: 100vh;
-                overflow: hidden;
-            }
-            .main-container {
-                display: flex;
-                height: 100vh;
-            }
-            .sidebar {
-                width: 450px;
-                background-color: var(--card-background);
-                border-right: 1px solid var(--border-color);
-                display: flex;
-                flex-direction: column;
-                padding: 1.5rem;
-            }
-            .content-area {
-                flex-grow: 1;
-                padding: 1.5rem;
-                overflow-y: auto;
-            }
-            .product-grid {
-                display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-                gap: 1.5rem;
-            }
-            .product-card {
-                background: var(--card-background);
-                border-radius: 8px;
-                border: 1px solid var(--border-color);
-                transition: all 0.3s ease;
-            }
-            .product-card:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-            }
-            .product-card-img {
-                height: 200px;
-                padding: 1rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-            .product-card-img img {
-                max-width: 100%;
-                max-height: 100%;
-                object-fit: contain;
-            }
-            .product-card-body {
-                padding: 1rem;
-                border-top: 1px solid var(--border-color);
-            }
-            .product-card-name {
-                font-weight: 600;
-                font-size: 0.95rem;
-                height: 45px;
-                overflow: hidden;
-            }
-            .product-card-price {
-                font-weight: 700;
-                color: var(--primary-color);
-                font-size: 1.25rem;
-            }
-            .selected-items-list {
-                flex-grow: 1;
-                overflow-y: auto;
-                margin-right: -1.5rem;
-                padding-right: 1.5rem;
-            }
-            .selected-item {
-                display: flex;
-                align-items: center;
-                gap: 1rem;
-                padding: 0.75rem;
-                border-radius: 6px;
-            }
-            .selected-item:nth-child(even) {
-                background-color: #f8f9fa;
-            }
-            .selected-item-img {
-                width: 50px;
-                height: 50px;
-                object-fit: contain;
-            }
-            .btn-remove {
-                background: transparent;
-                border: none;
-                color: #dc3545;
-                padding: 0.5rem;
-                border-radius: 50%;
-            }
-            .btn-remove:hover {
-                background: #f8d7da;
-            }
-            .summary {
-                padding-top: 1.5rem;
-                border-top: 1px solid var(--border-color);
-            }
-            .search-bar {
-                position: sticky;
-                top: 0;
-                background: var(--background-color);
-                padding: 1rem 0;
-                z-index: 10;
-            }
-            .btn.btn-primary, .btn.btn-danger, .btn.btn-outline-primary, .btn.btn-sm.btn-outline-primary {
-                background-color: #D10024 !important;
-                border-color: #D10024 !important;
-                color: #fff !important;
-            }
-            .btn.btn-outline-primary, .btn.btn-sm.btn-outline-primary {
-                background-color: #fff !important;
-                color: #D10024 !important;
-            }
-            .btn.btn-outline-primary:hover, .btn.btn-sm.btn-outline-primary:hover {
-                background-color: #D10024 !important;
-                color: #fff !important;
-            }
-            .btn[disabled], .btn:disabled {
-                background-color: #f8d7da !important;
-                color: #fff !important;
-                border-color: #f8d7da !important;
-            }
-        </style>
+        <link rel="stylesheet" href="css/pcconfig.css">
+
     </head>
     <body>
         <div class="main-container">
@@ -203,7 +69,24 @@
                         <i class="fa fa-arrow-left me-2"></i> Về trang chủ
                     </a>
                 </div>
+                <!-- Bộ lọc mới -->
                 <form class="row g-2 mb-3" method="get" action="pc-config">
+                    <div class="col-md-3">
+                        <select class="form-select" name="specTypeId">
+                            <option value="">Tất cả loại linh kiện</option>
+                            <c:forEach var="type" items="${specTypes}">
+                                <c:if test="${type.spec_type_id >= 1 && type.spec_type_id <= 9}">
+                                    <option value="${type.spec_type_id}" ${specTypeId == type.spec_type_id ? 'selected' : ''}>${type.display_name}</option>
+                                </c:if>
+                            </c:forEach>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" class="form-control" name="minPrice" placeholder="Giá tối thiểu" value="${minPrice != null ? minPrice : ''}">
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" class="form-control" name="maxPrice" placeholder="Giá tối đa" value="${maxPrice != null ? maxPrice : ''}">
+                    </div>
                     <div class="col-md-3">
                         <select class="form-select" name="sort">
                             <option value="" ${empty sort ? 'selected' : ''}>Sắp xếp</option>
@@ -212,52 +95,87 @@
                             <option value="name_az" ${sort == 'name_az' ? 'selected' : ''}>Tên A-Z</option>
                         </select>
                     </div>
-                    <div class="col-md-3">
-                        <input type="number" class="form-control" name="minPrice" placeholder="Giá tối thiểu" value="${minPrice != null ? minPrice : ''}">
-                    </div>
-                    <div class="col-md-3">
-                        <input type="number" class="form-control" name="maxPrice" placeholder="Giá tối đa" value="${maxPrice != null ? maxPrice : ''}">
-                    </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2 d-flex gap-2">
                         <button type="submit" class="btn btn-primary w-100">Lọc</button>
+                        <a href="pc-config" class="btn btn-outline-secondary w-100">Xóa bộ lọc</a>
                     </div>
                 </form>
-                <p class="text-secondary">Chọn sản phẩm từ danh mục để xây dựng PC của bạn.</p>
-                <div class="search-bar">
-                     <input type="text" id="searchInput" class="form-control" placeholder="Tìm kiếm linh kiện...">
-                </div>
-               
-                <div class="product-grid mt-4">
-                    <c:choose>
-                        <c:when test="${empty availableComponents}">
-                            <p class="text-secondary">Không có linh kiện nào trong danh mục này.</p>
-                        </c:when>
-                        <c:otherwise>
-                            <c:forEach var="product" items="${availableComponents}">
-                                <div class="product-card">
-                                    <div class="product-card-img">
-                                        <img src="${product.mainImage.image_url}" alt="${product.name}">
-                                    </div>
-                                    <div class="product-card-body d-flex flex-column">
-                                        <div class="product-card-name" title="${product.name}">${product.name}</div>
-                                        <div class="mt-auto">
-                                            <div class="product-card-price mb-3">
-                                                <fmt:formatNumber value="${product.price}" type="currency" currencySymbol="₫" maxFractionDigits="0"/>
-                                            </div>
-                                            <form action="pc-config" method="post">
-                                                <input type="hidden" name="action" value="add">
-                                                <input type="hidden" name="productId" value="${product.product_id}">
-                                                <button type="submit" class="btn btn-sm btn-outline-primary w-100">
-                                                    <i class="fas fa-plus"></i> Thêm vào cấu hình
-                                                </button>
-                                            </form>
-                                        </div>
+                <!-- Hiển thị sản phẩm đã lọc -->
+                <c:choose>
+                    <c:when test="${isAll}">
+                        <c:forEach var="type" items="${specTypes}">
+                            <c:if test="${type.spec_type_id >= 1 && type.spec_type_id <= 9}">
+                                <div class="spec-type-box mb-5">
+                                    <h3 class="mb-3" style="color: #D10024;">${type.display_name}</h3>
+                                    <div class="product-grid">
+                                        <c:choose>
+                                            <c:when test="${empty productsBySpecType[type.spec_type_id]}">
+                                                <p class="text-secondary">Không có sản phẩm cho loại linh kiện này.</p>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <c:forEach var="product" items="${productsBySpecType[type.spec_type_id]}">
+                                                    <div class="product-card">
+                                                        <div class="product-card-img">
+                                                            <img src="${product.mainImage.image_url}" alt="${product.name}">
+                                                        </div>
+                                                        <div class="product-card-body d-flex flex-column">
+                                                            <div class="product-card-name" title="${product.name}">${product.name}</div>
+                                                            <div class="mt-auto">
+                                                                <div class="product-card-price mb-3">
+                                                                    <fmt:formatNumber value="${product.price}" type="currency" currencySymbol="₫" maxFractionDigits="0"/>
+                                                                </div>
+                                                                <form action="pc-config" method="post">
+                                                                    <input type="hidden" name="action" value="add">
+                                                                    <input type="hidden" name="productId" value="${product.product_id}">
+                                                                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                                                                        <i class="fas fa-plus"></i> Thêm vào cấu hình
+                                                                    </button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </c:forEach>
+                                            </c:otherwise>
+                                        </c:choose>
                                     </div>
                                 </div>
-                            </c:forEach>
-                        </c:otherwise>
-                    </c:choose>
-                </div>
+                            </c:if>
+                        </c:forEach>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="product-grid mt-4">
+                            <c:choose>
+                                <c:when test="${empty filteredProducts}">
+                                    <p class="text-secondary">Không có sản phẩm phù hợp.</p>
+                                </c:when>
+                                <c:otherwise>
+                                    <c:forEach var="product" items="${filteredProducts}">
+                                        <div class="product-card">
+                                            <div class="product-card-img">
+                                                <img src="${product.mainImage.image_url}" alt="${product.name}">
+                                            </div>
+                                            <div class="product-card-body d-flex flex-column">
+                                                <div class="product-card-name" title="${product.name}">${product.name}</div>
+                                                <div class="mt-auto">
+                                                    <div class="product-card-price mb-3">
+                                                        <fmt:formatNumber value="${product.price}" type="currency" currencySymbol="₫" maxFractionDigits="0"/>
+                                                    </div>
+                                                    <form action="pc-config" method="post">
+                                                        <input type="hidden" name="action" value="add">
+                                                        <input type="hidden" name="productId" value="${product.product_id}">
+                                                        <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                                                            <i class="fas fa-plus"></i> Thêm vào cấu hình
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </c:forEach>
+                                </c:otherwise>
+                            </c:choose>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
             </main>
         </div>
 

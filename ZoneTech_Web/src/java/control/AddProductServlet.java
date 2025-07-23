@@ -28,6 +28,10 @@ import dao.SpecTypeDAO;
 import dao.ProductSpecDAO;
 import entity.SpecType;
 import entity.ProductSpec;
+import dal.DBContext;
+import dao.WarehouseDAO;
+import entity.Warehouse;
+import dao.ProductWarehouseDAO;
 
 @WebServlet(name = "AddProductServlet", urlPatterns = {"/add-product"})
 @MultipartConfig(
@@ -45,12 +49,14 @@ public class AddProductServlet extends HttpServlet {
         BrandDAO brandDAO = new BrandDAO();
         SupplierDAO supplierDAO = new SupplierDAO();
         SpecTypeDAO specTypeDAO = new SpecTypeDAO();
-        
+        // Lấy danh sách kho
+        WarehouseDAO warehouseDAO = new WarehouseDAO();
+        List<Warehouse> warehouses = warehouseDAO.getAllWarehouses();
         request.setAttribute("categories", categoryDAO.getAllCategories());
         request.setAttribute("brands", brandDAO.getAllBrands());
         request.setAttribute("suppliers", supplierDAO.getAllSuppliers());
         request.setAttribute("specTypes", specTypeDAO.getAllSpecTypes());
-        
+        request.setAttribute("warehouses", warehouses);
         request.getRequestDispatcher("AddProduct.jsp").forward(request, response);
     }
 
@@ -171,6 +177,51 @@ public class AddProductServlet extends HttpServlet {
                     for (ProductSpec ps : specsForVariant) {
                         ps.setVariantId(v.getVariantId());
                         productSpecDAO.addProductSpec(ps);
+                    }
+                }
+
+                // Thêm vào Product_Warehouse
+                int warehouseId = Integer.parseInt(getParameter(request, "warehouseId"));
+                ProductWarehouseDAO pwDAO = new ProductWarehouseDAO();
+                pwDAO.addProductToWarehouse(productId, warehouseId, stock);
+
+                // Lấy mã bill từ form
+                String billCode = getParameter(request, "billCode");
+                int importQuantity = stock; // Số lượng nhập kho (có thể lấy từ stock hoặc trường riêng)
+                double importPrice = price; // Giá nhập (có thể lấy từ price hoặc trường riêng)
+                String batchCode = null; // Có thể bổ sung trường batchCode nếu cần
+                java.util.Date expiredDate = null; // Có thể bổ sung trường expiredDate nếu cần
+                String detailNote = null; // Có thể bổ sung trường note nếu cần
+
+                // Nếu có billCode thì thêm vào ImportBillDetail
+                if (billCode != null && !billCode.isEmpty()) {
+                    try (java.sql.Connection conn = new DBContext().getConnection()) {
+                        dao.ImportBillDAO billDAO = new dao.ImportBillDAO(conn);
+                        entity.ImportBill bill = billDAO.getImportBillByCode(billCode);
+                        if (bill != null) {
+                            dao.ImportBillDetailDAO detailDAO = new dao.ImportBillDetailDAO(conn);
+                            entity.ImportBillDetail detail = new entity.ImportBillDetail(
+                                bill.getId(),
+                                productId,
+                                importQuantity,
+                                importPrice,
+                                importQuantity * importPrice,
+                                batchCode,
+                                expiredDate,
+                                detailNote
+                            );
+                            detailDAO.insertImportBillDetail(detail);
+                            // Cập nhật tổng tiền bill
+                            billDAO.updateTotalAmount(bill.getId());
+                        } else {
+                            request.setAttribute("errorMessage", "Không tìm thấy bill với mã: " + billCode);
+                            doGet(request, response);
+                            return;
+                        }
+                    } catch (Exception ex) {
+                        request.setAttribute("errorMessage", "Lỗi khi thêm sản phẩm vào bill: " + ex.getMessage());
+                        doGet(request, response);
+                        return;
                     }
                 }
                 response.sendRedirect("manager-product");

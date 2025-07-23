@@ -35,6 +35,10 @@ public class DBContext {
         }
     }
     
+    public Connection getConnection() {
+        return connection;
+    }
+    
     public static void main(String[] args) {
         DBContext conn = new DBContext();
         if (conn.connection != null) {

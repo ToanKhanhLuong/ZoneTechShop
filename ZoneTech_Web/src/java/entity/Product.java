@@ -15,7 +15,16 @@ public class Product {
     private Date manufacture_date;
     private int warranty_period;
     private String origin;
+    private int soldQuantity; // Số lượng đã bán
+    
+    public int getSoldQuantity() {
+        return soldQuantity;
+    }
 
+    public void setSoldQuantity(int soldQuantity) {
+        this.soldQuantity = soldQuantity;
+    }
+    
     // Related entities
     private Category category;
     private Brand brand;

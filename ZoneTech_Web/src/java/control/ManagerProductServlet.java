@@ -29,7 +29,7 @@ public class ManagerProductServlet extends HttpServlet {
             String supplierIdStr = request.getParameter("supplierId");
             String pageStr = request.getParameter("page");
             int page = 1;
-            int pageSize = 10;
+            int pageSize = 8;
             if (pageStr != null) {
                 try {
                     page = Integer.parseInt(pageStr);

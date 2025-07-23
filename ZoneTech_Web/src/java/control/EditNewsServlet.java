@@ -1,5 +1,6 @@
 package control;
 
+import dao.NewsCategoryDAO;
 import dao.NewsDAO;
 import entity.News;
 import java.io.IOException;
@@ -14,6 +15,7 @@ import jakarta.servlet.http.Part;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import entity.account;
 
 @WebServlet(name = "EditNewsServlet", urlPatterns = {"/edit-news"})
 @MultipartConfig
@@ -34,6 +36,11 @@ public class EditNewsServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        account acc = (account) request.getSession().getAttribute("acc");
+        if (acc == null || acc.getRole_id() != 3) {
+            response.sendRedirect("error.jsp");
+            return;
+        }
         request.setCharacterEncoding("UTF-8");
         response.setCharacterEncoding("UTF-8");
         String idStr = request.getParameter("id");
@@ -42,6 +49,9 @@ public class EditNewsServlet extends HttpServlet {
             NewsDAO newsDAO = new NewsDAO();
             News news = newsDAO.getNewsById(id);
             if (news != null) {
+                // Load categories for dropdown
+                NewsCategoryDAO categoryDAO = new NewsCategoryDAO();
+                request.setAttribute("categories", categoryDAO.getAllCategories());
                 request.setAttribute("news", news);
                 request.getRequestDispatcher("EditNews.jsp").forward(request, response);
             } else {
@@ -59,27 +69,30 @@ public class EditNewsServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        account acc = (account) request.getSession().getAttribute("acc");
+        if (acc == null || acc.getRole_id() != 3) {
+            response.sendRedirect("error.jsp");
+            return;
+        }
         request.setCharacterEncoding("UTF-8");
         response.setCharacterEncoding("UTF-8");
         String idStr = request.getParameter("id");
         String title = request.getParameter("title");
         String content = request.getParameter("content");
-        String shortDescription = request.getParameter("shortDescription");
-        String category = request.getParameter("category");
-        String author = request.getParameter("author");
-        String status = request.getParameter("status");
-        String oldImageUrl = request.getParameter("oldImageUrl");
-        String imageUrl = oldImageUrl != null ? oldImageUrl : "";
+        String authorIDStr = request.getParameter("authorID");
+        String statusStr = request.getParameter("status");
+        String newsCategoryIDStr = request.getParameter("newsCategoryID");
+        String oldImage = request.getParameter("oldImage");
+        String image = oldImage != null ? oldImage : "";
         
         // Debug log
         System.out.println("Received POST request:");
         System.out.println("ID: " + idStr);
         System.out.println("Title: " + title);
         System.out.println("Content: " + content);
-        System.out.println("ShortDesc: " + shortDescription);
-        System.out.println("Category: " + category);
-        System.out.println("Author: " + author);
-        System.out.println("Status: " + status);
+        System.out.println("AuthorID: " + authorIDStr);
+        System.out.println("Status: " + statusStr);
+        System.out.println("CategoryID: " + newsCategoryIDStr);
         
         try {
             // Validate required fields
@@ -98,22 +111,20 @@ public class EditNewsServlet extends HttpServlet {
                 Files.createDirectories(Paths.get(uploadDir));
                 String filePath = uploadDir + java.io.File.separator + fileName;
                 Files.copy(filePart.getInputStream(), Paths.get(filePath), StandardCopyOption.REPLACE_EXISTING);
-                imageUrl = request.getContextPath() + "/img/news/" + fileName;
+                image = request.getContextPath() + "/img/news/" + fileName;
             }
             
+            // Parse các giá trị số
             int id = Integer.parseInt(idStr);
+            int authorID = authorIDStr != null && !authorIDStr.isEmpty() ? Integer.parseInt(authorIDStr) : 1;
+            int status = statusStr != null && !statusStr.isEmpty() ? Integer.parseInt(statusStr) : 1;
+            int newsCategoryID = newsCategoryIDStr != null && !newsCategoryIDStr.isEmpty() ? Integer.parseInt(newsCategoryIDStr) : 1;
+            
             NewsDAO newsDAO = new NewsDAO();
             
             // Create new News object with updated values
-            News news = new News();
-            news.setId(id);
-            news.setTitle(title.trim());
-            news.setContent(content.trim());
-            news.setImageUrl(imageUrl);
-            news.setShortDescription(shortDescription != null ? shortDescription.trim() : "");
-            news.setCategory(category != null ? category.trim() : "");
-            news.setAuthor(author != null ? author.trim() : "");
-            news.setStatus(status != null ? status.trim() : "");
+            News news = new News(id, title.trim(), content.trim(), image, status, newsCategoryID);
+            news.setAuthorID(authorID);
             
             boolean updated = newsDAO.updateNews(news);
             if (updated) {
@@ -126,7 +137,7 @@ public class EditNewsServlet extends HttpServlet {
             }
         } catch (NumberFormatException e) {
             System.out.println("Invalid ID format: " + e.getMessage());
-            request.setAttribute("errorMessage", "Invalid News ID format.");
+            request.setAttribute("errorMessage", "Invalid News ID format or number format for ID fields.");
             request.getRequestDispatcher("EditNews.jsp").forward(request, response);
         } catch (Exception e) {
             System.out.println("Error in doPost: " + e.getMessage());

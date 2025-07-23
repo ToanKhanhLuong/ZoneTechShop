@@ -1,6 +1,7 @@
 package control;
 
 import dao.NewsDAO;
+import dao.NewsCategoryDAO;
 import entity.News;
 import java.io.IOException;
 import jakarta.servlet.ServletException;
@@ -19,6 +20,15 @@ public class ViewNewsServlet extends HttpServlet {
             int newsId = Integer.parseInt(request.getParameter("id"));
             NewsDAO newsDAO = new NewsDAO();
             News news = newsDAO.getNewsById(newsId);
+
+            // Lấy danh mục tin tức
+            NewsCategoryDAO newsCategoryDAO = new NewsCategoryDAO();
+            java.util.List<entity.NewsCategory> categories = newsCategoryDAO.getAllCategories();
+            request.setAttribute("categories", categories);
+
+            // Lấy tin tức mới nhất (5 tin)
+            java.util.List<entity.News> latestNews = newsDAO.getLatestNews(5);
+            request.setAttribute("latestNews", latestNews);
 
             if (news != null) {
                 request.setAttribute("news", news);

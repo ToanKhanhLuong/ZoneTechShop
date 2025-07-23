@@ -668,11 +668,14 @@
             <nav class="sidebar-nav">
                 <a href="order-packing?service=order-control"><i class="fas fa-box"></i> Đơn hàng</a>
                 <a href="add-product"><i class="fas fa-plus-circle"></i> Thêm sản phẩm mới</a>
-                <a href="manager-product" class="active"><i class="fas fa-mobile-alt"></i> Danh sách sản phẩm</a>
+                <a href="manager-product"><i class="fas fa-mobile-alt"></i> Danh sách sản phẩm</a>
                 <a href="manager-category"><i class="fas fa-tags"></i> Danh mục</a>
                 <a href="manager-brand"><i class="fas fa-building"></i> Thương hiệu</a>
                 <a href="manager-supplier"><i class="fas fa-truck"></i> Nhà cung cấp</a>
+                <a href="warehouse-management"><i class="fas fa-warehouse"></i> Quản lý kho</a>
+                <a href="ManagerImportBillServlet"><i class="fas fa-file-invoice"></i> Nhập bill</a>
                 <a href="statistics"><i class="fas fa-chart-line"></i> Thống kê</a>
+                <a href="inventory"><i class="fas fa-warehouse"></i> Hàng tồn Kho</a>
                 <a href="productList"><i class="fas fa-home"></i> Về trang chủ</a>
             </nav>
                 </div>

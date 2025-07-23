@@ -10,558 +10,8 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-        <style>
-            :root {
-                --primary-color: #D10024;
-                --primary-hover: #a8001a;
-                --secondary-color: #0f172a;
-                --secondary-light: #1e293b;
-                --accent-color: #ff3b3f;
-                --accent-light: #ffb3b5;
-                --text-primary: #0f172a;
-                --text-secondary: #64748b;
-                --text-muted: #94a3b8;
-                --bg-primary: #ffffff;
-                --bg-secondary: #f8fafc;
-                --bg-tertiary: #f1f5f9;
-                --border-color: #e2e8f0;
-                --border-light: #f1f5f9;
-                --success: #10b981;
-                --warning: #f59e0b;
-                --danger: #ef4444;
-                --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-                --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-                --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-                --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-            }
-
-            * {
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
-            }
-
-            body {
-                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-                background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-                color: var(--text-primary);
-                line-height: 1.6;
-                min-height: 100vh;
-            }
-
-            /* Sidebar Styles */
-            .sidebar {
-                position: fixed;
-                top: 0;
-                left: 0;
-                height: 100vh;
-                width: 280px;
-                background: linear-gradient(180deg, var(--secondary-color) 0%, var(--secondary-light) 100%);
-                padding: 0;
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                box-shadow: var(--shadow-xl);
-                z-index: 1000;
-                overflow-y: auto;
-            }
-
-            .sidebar.collapsed {
-                transform: translateX(-280px);
-            }
-
-            .sidebar-header {
-                padding: 24px 20px;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-                background: rgba(0, 0, 0, 0.2);
-            }
-
-            .sidebar-header h3 {
-                color: var(--bg-primary);
-                font-size: 1.25rem;
-                font-weight: 700;
-                margin: 0;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .sidebar-header .header-icon {
-                width: 32px;
-                height: 32px;
-                background: var(--primary-color);
-                border-radius: 8px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 16px;
-            }
-
-            .sidebar-nav {
-                padding: 20px 0;
-            }
-
-            .sidebar-nav a {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                color: rgba(255, 255, 255, 0.8);
-                text-decoration: none;
-                padding: 12px 20px;
-                margin: 2px 16px;
-                border-radius: 8px;
-                transition: all 0.2s ease;
-                font-weight: 500;
-                position: relative;
-            }
-
-            .sidebar-nav a:hover {
-                background: rgba(255, 255, 255, 0.1);
-                color: var(--bg-primary);
-                transform: translateX(4px);
-            }
-
-            .sidebar-nav a.active {
-                background: var(--primary-color);
-                color: var(--bg-primary);
-                box-shadow: var(--shadow-md);
-            }
-
-            .sidebar-nav a i {
-                width: 20px;
-                font-size: 16px;
-                text-align: center;
-            }
-
-            /* Main Content */
-            .main-content {
-                margin-left: 280px;
-                padding: 24px;
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                min-height: 100vh;
-            }
-
-            .main-content.expanded {
-                margin-left: 0;
-            }
-
-            .page-header {
-                background: var(--bg-primary);
-                padding: 32px;
-                border-radius: 16px;
-                box-shadow: var(--shadow-md);
-                margin-bottom: 24px;
-                border: 1px solid var(--border-light);
-            }
-
-            .page-header h2 {
-                font-size: 2rem;
-                font-weight: 700;
-                color: var(--text-primary);
-                margin: 0;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .page-header .header-icon {
-                width: 40px;
-                height: 40px;
-                background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-                border-radius: 12px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: white;
-                font-size: 18px;
-            }
-
-            /* Form Container */
-            .form-container {
-                background: var(--bg-primary);
-                border-radius: 16px;
-                box-shadow: var(--shadow-md);
-                border: 1px solid var(--border-light);
-                overflow: hidden;
-            }
-
-            .form-section {
-                padding: 32px;
-                border-bottom: 1px solid var(--border-light);
-            }
-
-            .form-section:last-child {
-                border-bottom: none;
-            }
-
-            .section-header {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                margin-bottom: 24px;
-                padding-bottom: 16px;
-                border-bottom: 2px solid var(--border-light);
-            }
-
-            .section-header h4 {
-                font-size: 1.25rem;
-                font-weight: 700;
-                color: var(--text-primary);
-                margin: 0;
-            }
-
-            .section-header .section-icon {
-                width: 32px;
-                height: 32px;
-                background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-                border-radius: 8px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: white;
-                font-size: 14px;
-            }
-
-            /* Form Controls */
-            .form-label {
-                font-weight: 600;
-                color: var(--text-primary);
-                margin-bottom: 8px;
-                font-size: 0.875rem;
-                display: flex;
-                align-items: center;
-                gap: 6px;
-            }
-
-            .required::after {
-                content: " *";
-                color: var(--danger);
-                font-weight: 700;
-            }
-
-            .form-control, .form-select {
-                border: 2px solid var(--border-color);
-                border-radius: 10px;
-                padding: 12px 16px;
-                font-size: 0.9375rem;
-                font-weight: 500;
-                transition: all 0.2s ease;
-                background-color: var(--bg-secondary);
-                color: var(--text-primary);
-            }
-
-            .form-control:focus, .form-select:focus {
-                border-color: var(--primary-color);
-                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-                outline: none;
-                background-color: var(--bg-primary);
-            }
-
-            textarea.form-control {
-                resize: vertical;
-                min-height: 120px;
-            }
-
-            /* Dynamic Rows */
-            .dynamic-row {
-                background: var(--bg-secondary);
-                border: 1px solid var(--border-light);
-                border-radius: 12px;
-                padding: 20px;
-                margin-bottom: 16px;
-                position: relative;
-                transition: all 0.3s ease;
-            }
-
-            .dynamic-row:hover {
-                box-shadow: var(--shadow-md);
-                border-color: var(--primary-color);
-            }
-
-            .remove-btn {
-                position: absolute;
-                top: 16px;
-                right: 16px;
-                width: 32px;
-                height: 32px;
-                background: var(--danger);
-                color: white;
-                border: none;
-                border-radius: 50%;
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 14px;
-                transition: all 0.2s ease;
-                opacity: 0.8;
-            }
-
-            .remove-btn:hover {
-                opacity: 1;
-                transform: scale(1.1);
-                box-shadow: var(--shadow-md);
-            }
-
-            .image-row {
-                background: var(--bg-secondary);
-                border: 1px solid var(--border-light);
-                border-radius: 12px;
-                padding: 20px;
-                margin-bottom: 16px;
-                position: relative;
-                transition: all 0.3s ease;
-            }
-
-            .image-row:hover {
-                box-shadow: var(--shadow-md);
-                border-color: var(--accent-color);
-            }
-
-            .variant-row {
-                background: var(--bg-secondary);
-                border: 1px solid var(--border-light);
-                border-radius: 12px;
-                padding: 24px;
-                margin-bottom: 20px;
-                position: relative;
-                transition: all 0.3s ease;
-            }
-
-            .variant-row:hover {
-                box-shadow: var(--shadow-md);
-                border-color: var(--warning);
-            }
-
-            .specs-container {
-                background: var(--bg-primary);
-                border-radius: 10px;
-                padding: 20px;
-                margin-top: 20px;
-                border: 1px solid var(--border-light);
-            }
-
-            .specs-container h6 {
-                color: var(--text-primary);
-                font-weight: 700;
-                margin-bottom: 16px;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-            }
-
-            .spec-row {
-                background: var(--bg-tertiary);
-                border-radius: 8px;
-                padding: 12px;
-                margin-bottom: 12px;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .spec-row span {
-                min-width: 120px;
-                font-weight: 600;
-                color: var(--text-secondary);
-                font-size: 0.875rem;
-            }
-
-            /* Buttons */
-            .btn {
-                border-radius: 10px;
-                font-weight: 600;
-                padding: 12px 24px;
-                font-size: 0.9375rem;
-                transition: all 0.3s ease;
-                border: none;
-                cursor: pointer;
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                text-decoration: none;
-            }
-
-            .btn:hover {
-                transform: translateY(-2px);
-                box-shadow: var(--shadow-lg);
-            }
-
-            .btn-primary {
-                background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-                color: white;
-                box-shadow: var(--shadow-md);
-            }
-
-            .btn-primary:hover {
-                background: linear-gradient(135deg, var(--primary-hover), var(--primary-color));
-                color: white;
-            }
-
-            .btn-outline-primary {
-                background: var(--bg-primary);
-                color: var(--primary-color);
-                border: 2px solid var(--primary-color);
-            }
-
-            .btn-outline-primary:hover {
-                background: var(--primary-color);
-                color: white;
-                border-color: var(--primary-color);
-            }
-
-            .btn-secondary {
-                background: linear-gradient(135deg, var(--text-secondary), var(--text-muted));
-                color: white;
-                box-shadow: var(--shadow-md);
-            }
-
-            .btn-secondary:hover {
-                background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
-                color: white;
-            }
-
-            .btn-success {
-                background: linear-gradient(135deg, var(--success), #34d399);
-                color: white;
-                box-shadow: var(--shadow-md);
-            }
-
-            .btn-success:hover {
-                background: linear-gradient(135deg, #059669, var(--success));
-                color: white;
-            }
-
-            /* Alerts */
-            .alert {
-                border-radius: 12px;
-                box-shadow: var(--shadow-md);
-                padding: 16px 20px;
-                margin-bottom: 24px;
-                border: none;
-                font-weight: 500;
-            }
-
-            .alert-danger {
-                background: rgba(239, 68, 68, 0.1);
-                color: #991b1b;
-                border-left: 4px solid var(--danger);
-            }
-
-            .alert-success {
-                background: rgba(16, 185, 129, 0.1);
-                color: #065f46;
-                border-left: 4px solid var(--success);
-            }
-
-            /* Form Check */
-            .form-check {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                padding: 12px 16px;
-                background: var(--bg-tertiary);
-                border-radius: 8px;
-                margin-top: 8px;
-                border: 1px solid var(--border-light);
-            }
-
-            .form-check-input {
-                margin: 0;
-                width: 18px;
-                height: 18px;
-            }
-
-            .form-check-label {
-                margin: 0;
-                font-weight: 500;
-                color: var(--text-primary);
-                cursor: pointer;
-            }
-
-            /* Action Buttons */
-            .form-actions {
-                background: var(--bg-secondary);
-                padding: 24px 32px;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 16px;
-            }
-
-            /* Responsive Design */
-            @media (max-width: 768px) {
-                .sidebar {
-                    width: 100%;
-                    transform: translateX(-100%);
-                }
-
-                .sidebar.collapsed {
-                    transform: translateX(-100%);
-                }
-
-                .main-content {
-                    margin-left: 0;
-                    padding: 16px;
-                }
-
-                .page-header {
-                    padding: 20px;
-                }
-
-                .page-header h2 {
-                    font-size: 1.5rem;
-                }
-
-                .form-section {
-                    padding: 20px;
-                }
-
-                .form-actions {
-                    padding: 20px;
-                    flex-direction: column;
-                    gap: 12px;
-                }
-
-                .form-actions .btn {
-                    width: 100%;
-                    justify-content: center;
-                }
-            }
-
-            /* Loading and Animation */
-            .fade-in {
-                animation: fadeIn 0.6s ease-out;
-            }
-
-            @keyframes fadeIn {
-                from {
-                    opacity: 0;
-                    transform: translateY(20px);
-                }
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-
-            /* Custom Scrollbar */
-            ::-webkit-scrollbar {
-                width: 6px;
-            }
-
-            ::-webkit-scrollbar-track {
-                background: var(--bg-secondary);
-            }
-
-            ::-webkit-scrollbar-thumb {
-                background: var(--border-color);
-                border-radius: 3px;
-            }
-
-            ::-webkit-scrollbar-thumb:hover {
-                background: var(--text-muted);
-            }
-        </style>
-    </head>
+        <link rel="stylesheet" href="css/addproduct.css">
+            </head>
     <body>
         <!-- Sidebar Menu -->
         <div class="sidebar" id="sidebar">
@@ -574,13 +24,15 @@
                 </h3>
             </div>
             <nav class="sidebar-nav">
-                <a href="order-packing?service=order-control"><i class="fas fa-box"></i> Đơn hàng</a>
-                <a href="add-product" class="active"><i class="fas fa-plus-circle"></i> Thêm sản phẩm mới</a>
+                <a href="add-product"><i class="fas fa-plus-circle"></i> Thêm sản phẩm mới</a>
                 <a href="manager-product"><i class="fas fa-mobile-alt"></i> Danh sách sản phẩm</a>
                 <a href="manager-category"><i class="fas fa-tags"></i> Danh mục</a>
                 <a href="manager-brand"><i class="fas fa-building"></i> Thương hiệu</a>
                 <a href="manager-supplier"><i class="fas fa-truck"></i> Nhà cung cấp</a>
+                <a href="warehouse-management"><i class="fas fa-warehouse"></i> Quản lý kho</a>
+                <a href="ManagerImportBillServlet"><i class="fas fa-file-invoice"></i> Nhập bill</a>
                 <a href="statistics"><i class="fas fa-chart-line"></i> Thống kê</a>
+                <a href="inventory"><i class="fas fa-warehouse"></i> Hàng tồn Kho</a>
                 <a href="productList"><i class="fas fa-home"></i> Về trang chủ</a>
             </nav>
         </div>
@@ -606,7 +58,7 @@
                 <div class="alert alert-success alert-dismissible fade show fade-in" role="alert">
                     <i class="fas fa-check-circle me-2"></i>${successMessage}
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-                </div>
+</div>
             </c:if>
 
             <!-- Error Message -->
@@ -620,6 +72,17 @@
             <!-- Form Container -->
             <div class="form-container fade-in">
                 <form action="add-product" method="POST" enctype="multipart/form-data">
+                    <!-- Bill Code Field -->
+                    <div class="form-section">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="billCode" class="form-label required">
+                                    <i class="fas fa-file-invoice"></i> Mã bill nhập kho
+                                </label>
+                                <input type="text" class="form-control" id="billCode" name="billCode" required placeholder="Nhập mã bill hoặc mã bill mới">
+                            </div>
+                        </div>
+                    </div>
                     <!-- Basic Product Information -->
                     <div class="form-section">
                         <div class="section-header">
@@ -643,6 +106,20 @@
                                 <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" required>
                             </div>
                         </div>
+                        <!-- Chọn kho -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="warehouseId" class="form-label required">
+                                    <i class="fas fa-warehouse"></i> Chọn kho
+                                </label>
+                                <select class="form-select" id="warehouseId" name="warehouseId" required>
+                                    <option value="">-- Chọn kho --</option>
+                                    <c:forEach var="w" items="${warehouses}">
+                                        <option value="${w.warehouseId}">${w.name}</option>
+                                    </c:forEach>
+                                </select>
+                            </div>
+                        </div>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
@@ -661,7 +138,7 @@
 
                         <div class="row mb-3">
                             <div class="col-md-4">
-                                <label for="category" class="form-label required">
+<label for="category" class="form-label required">
                                     <i class="fas fa-tags"></i> Danh mục
                                 </label>
                                 <select class="form-select" id="category" name="categoryId" required>
@@ -707,7 +184,7 @@
                                     <i class="fas fa-globe"></i> Xuất xứ
                                 </label>
                                 <input type="text" class="form-control" id="origin" name="origin" required>
-                            </div>
+</div>
                         </div>
 
                         <div class="mb-3">
@@ -758,80 +235,88 @@
                         </button>
                     </div>
 
-                    <!-- Product Variants Section -->
-                    <div class="form-section">
-                        <div class="section-header">
-                            <div class="section-icon">
-                                <i class="fas fa-cogs"></i>
+                    <!-- Product Variants Section as Modal Trigger Button -->
+<button type="button" class="btn btn-info mb-3" data-bs-toggle="modal" data-bs-target="#variantModal">
+                        <i class="fas fa-cogs"></i> Biến thể sản phẩm
+                    </button>
+                    
+                    <!-- Modal for Product Variants (moved inside form) -->
+                    <div class="modal fade" id="variantModal" tabindex="-1" aria-labelledby="variantModalLabel" aria-hidden="true">
+                      <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h5 class="modal-title" id="variantModalLabel"><i class="fas fa-cogs"></i> Biến thể sản phẩm</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                          </div>
+                          <div class="modal-body">
+                            <!-- Template for spec rows -->
+                            <div id="specRowsTemplate" style="display:none">
+                                <c:forEach items="${specTypes}" var="stype" varStatus="loop">
+                                    <div class="spec-row">
+                                        <input type="hidden" name="specTypeIds[]" value="${stype.spec_type_id}">
+                                        <input type="hidden" name="specVariantIndexes[]" value="__VARIANT_INDEX__" class="spec-variant-index">
+                                        <span>${stype.display_name}</span>
+                                        <input type="text" class="form-control" name="specValues[]" placeholder="Nhập giá trị">
+                                        <input type="number" class="form-control" name="displayOrders[]" placeholder="Thứ tự" value="${loop.index + 1}" min="1" style="width:90px;">
+                                    </div>
+                                </c:forEach>
                             </div>
-                            <h4>Biến thể sản phẩm</h4>
-                        </div>
-                        
-                        <!-- Template for spec rows -->
-                        <div id="specRowsTemplate" style="display:none">
-                            <c:forEach items="${specTypes}" var="stype" varStatus="loop">
-                                <div class="spec-row">
-                                    <input type="hidden" name="specTypeIds[]" value="${stype.spec_type_id}">
-                                    <input type="hidden" name="specVariantIndexes[]" value="__VARIANT_INDEX__" class="spec-variant-index">
-                                    <span>${stype.display_name}</span>
-                                    <input type="text" class="form-control" name="specValues[]" placeholder="Nhập giá trị">
-                                    <input type="number" class="form-control" name="displayOrders[]" placeholder="Thứ tự" value="${loop.index + 1}" min="1" style="width:90px;">
-                                </div>
-                            </c:forEach>
-                        </div>
-                        
-                        <div id="variantContainer">
-                            <div class="variant-row">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <label class="form-label required">
-                                            <i class="fas fa-list"></i> Thông số
-                                        </label>
-                                        <input type="text" class="form-control" name="specs[]" placeholder="VD: Màu đỏ, Size: M" required>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label required">
-                                            <i class="fas fa-dollar-sign"></i> Giá (VNĐ)
-                                        </label>
-                                        <input type="number" class="form-control" name="variantPrices[]" step="0.01" min="0" required>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label required">
-                                            <i class="fas fa-boxes"></i> Số lượng
-                                        </label>
-                                        <input type="number" class="form-control" name="variantStocks[]" min="0" required>
-                                    </div>
-                                    <div class="col-md-2 d-flex align-items-end">
-                                        <button type="button" class="remove-btn" onclick="removeVariant(this)">
-                                            <i class="fas fa-times"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                
-                                <!-- Product Specs for this variant -->
-                                <div class="specs-container">
-                                    <h6>
-                                        <i class="fas fa-wrench"></i>
-                                        Thông số kỹ thuật
-                                    </h6>
-                                    <c:forEach items="${specTypes}" var="stype" varStatus="loop">
-                                        <div class="spec-row">
-                                            <input type="hidden" name="specTypeIds[]" value="${stype.spec_type_id}">
-                                            <input type="hidden" name="specVariantIndexes[]" value="0" class="spec-variant-index">
-                                            <span>${stype.display_name}</span>
-                                            <input type="text" class="form-control" name="specValues[]" placeholder="Nhập giá trị">
-                                            <input type="number" class="form-control" name="displayOrders[]" placeholder="Thứ tự" value="${loop.index + 1}" min="1" style="width:90px;">
+                            <div id="variantContainer">
+                                <div class="variant-row">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <label class="form-label required">
+                                                <i class="fas fa-list"></i> Thông số
+                                            </label>
+                                            <input type="text" class="form-control" name="specs[]" placeholder="VD: Màu đỏ, Size: M" required>
                                         </div>
-                                    </c:forEach>
+                                        <div class="col-md-3">
+                                            <label class="form-label required">
+                                                <i class="fas fa-dollar-sign"></i> Giá (VNĐ)
+                                            </label>
+<input type="number" class="form-control" name="variantPrices[]" step="0.01" min="0" required>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label required">
+                                                <i class="fas fa-boxes"></i> Số lượng
+                                            </label>
+                                            <input type="number" class="form-control" name="variantStocks[]" min="0" required>
+                                        </div>
+                                        <div class="col-md-2 d-flex align-items-end">
+                                            <button type="button" class="remove-btn" onclick="removeVariant(this)">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- Product Specs for this variant -->
+                                    <div class="specs-container">
+                                        <h6>
+                                            <i class="fas fa-wrench"></i>
+                                            Thông số kỹ thuật
+                                        </h6>
+                                        <c:forEach items="${specTypes}" var="stype" varStatus="loop">
+                                            <div class="spec-row">
+                                                <input type="hidden" name="specTypeIds[]" value="${stype.spec_type_id}">
+                                                <input type="hidden" name="specVariantIndexes[]" value="0" class="spec-variant-index">
+                                                <span>${stype.display_name}</span>
+                                                <input type="text" class="form-control" name="specValues[]" placeholder="Nhập giá trị">
+                                                <input type="number" class="form-control" name="displayOrders[]" placeholder="Thứ tự" value="${loop.index + 1}" min="1" style="width:90px;">
+                                            </div>
+                                        </c:forEach>
+                                    </div>
                                 </div>
                             </div>
+                            <button type="button" class="btn btn-outline-primary mt-3" onclick="addVariant()">
+                                <i class="fas fa-plus"></i> Thêm biến thể
+                            </button>
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                          </div>
                         </div>
-                        <button type="button" class="btn btn-outline-primary" onclick="addVariant()">
-                            <i class="fas fa-plus"></i> Thêm biến thể
-                        </button>
+                      </div>
                     </div>
-
-                    <!-- Form Actions -->
+<!-- Form Actions -->
                     <div class="form-actions">
                         <div class="d-flex gap-3">
                             <button type="submit" class="btn btn-primary">
@@ -892,7 +377,7 @@
                             </div>
                         </div>
                         <div class="col-md-1 d-flex align-items-end">
-                            <button type="button" class="remove-btn" onclick="removeImage(this)">
+<button type="button" class="remove-btn" onclick="removeImage(this)">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
@@ -969,7 +454,7 @@
                 // Remove the row with animation
                 variantRow.style.animation = 'fadeOut 0.3s ease-out forwards';
                 setTimeout(() => {
-                    variantRow.remove();
+variantRow.remove();
                 }, 300);
             }
 
@@ -1038,7 +523,7 @@
                 }
                 
                 // Show loading state
-                const submitBtn = document.querySelector('button[type="submit"]');
+const submitBtn = document.querySelector('button[type="submit"]');
                 submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
                 submitBtn.disabled = true;
             });
@@ -1093,4 +578,4 @@
             document.head.appendChild(style);
         </script>
     </body>
-</html>                                                                                                                                     
+</html>

@@ -1,0 +1,291 @@
+/* Transaction Result Page Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.transaction-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    border-radius: 25px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+    padding: 60px 40px;
+    text-align: center;
+    max-width: 600px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.transaction-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+    background-size: 300% 100%;
+    animation: gradientShift 3s ease-in-out infinite;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.status-icon-wrapper {
+    margin-bottom: 30px;
+    position: relative;
+}
+
+.status-icon {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.status-icon.success {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    animation: successPulse 2s ease-in-out infinite;
+}
+
+.status-icon.error {
+    background: linear-gradient(135deg, #f44336, #d32f2f);
+    animation: errorShake 1s ease-in-out;
+}
+
+.status-icon.pending {
+    background: linear-gradient(135deg, #ff9800, #f57c00);
+    animation: pendingRotate 2s linear infinite;
+}
+
+.status-icon i {
+    font-size: 60px;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes successPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(76, 175, 80, 0); }
+}
+
+@keyframes errorShake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+@keyframes pendingRotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.transaction-title {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.3;
+}
+
+.transaction-title.success {
+    color: #2e7d32;
+}
+
+.transaction-title.error {
+    color: #c62828;
+}
+
+.transaction-title.pending {
+    color: #ef6c00;
+}
+
+.transaction-message {
+    font-size: 1.1rem;
+    color: #555;
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+
+.phone-number {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+    color: white;
+    padding: 15px 25px;
+    border-radius: 50px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 20px 0;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(238, 90, 82, 0.3);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.phone-number::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.phone-number:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(238, 90, 82, 0.4);
+}
+
+.phone-number:hover::before {
+    left: 100%;
+}
+
+.action-button {
+    display: inline-block;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 15px 35px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: 30px;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.action-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.action-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(102, 126, 234, 0.4);
+    color: white;
+    text-decoration: none;
+}
+
+.action-button:hover::before {
+    left: 100%;
+}
+
+.action-button i {
+    margin-right: 8px;
+}
+
+.divider {
+    width: 100px;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    margin: 25px auto;
+    border-radius: 2px;
+}
+
+/* Floating particles animation */
+.transaction-container::after {
+    content: '';
+    position: absolute;
+    top: 20%;
+    left: 10%;
+    width: 6px;
+    height: 6px;
+    background: rgba(102, 126, 234, 0.3);
+    border-radius: 50%;
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 1; }
+    50% { transform: translateY(-20px) rotate(180deg); opacity: 0.5; }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .transaction-container {
+        padding: 40px 25px;
+        margin: 20px;
+        border-radius: 20px;
+    }
+    
+    .status-icon {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .status-icon i {
+        font-size: 50px;
+    }
+    
+    .transaction-title {
+        font-size: 1.8rem;
+    }
+    
+    .transaction-message {
+        font-size: 1rem;
+    }
+    
+    .phone-number {
+        font-size: 1.2rem;
+        padding: 12px 20px;
+    }
+    
+    .action-button {
+        padding: 12px 30px;
+        font-size: 1rem;
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+    }
+    
+    .transaction-container {
+        padding: 30px 20px;
+    }
+    
+    .transaction-title {
+        font-size: 1.6rem;
+    }
+    
+    .status-icon {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .status-icon i {
+        font-size: 40px;
+    }
+}

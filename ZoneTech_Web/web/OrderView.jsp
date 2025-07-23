@@ -7,6 +7,10 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%
+    dao.FeedbackDAO feedbackDAO = new dao.FeedbackDAO();
+    entity.account acc = (entity.account) session.getAttribute("acc");
+%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -742,12 +746,25 @@
                                                                 ₫<fmt:formatNumber value="${orderItem.quantity * orderItem.price}" pattern="#,###"/>
                                                             </div>
                                                             <c:if test="${order.status == 'Completed' || order.status == 'Delivered'}">
-                                                                <form action="OrderFeedbackServlet?orderId=${order.orderId}" method="get" style="display:inline-block; margin-left: 12px;">
-                                                                    <input type="hidden" name="order_id" value="${order.orderId}"/>
-                                                                    <button type="submit" class="btn btn-warning btn-sm">
-                                                                        <i class="fa fa-star"></i> Đánh giá
-                                                                    </button>
-                                                                </form>
+                                                                <c:choose>
+                                                                    <c:when test="${feedbacksByProductId[product.product_id] == null}">
+                                                                        <form action="OrderFeedbackServlet" method="get" style="display:inline-block; margin-left: 12px;">
+                                                                            <input type="hidden" name="order_id" value="${order.orderId}"/>
+                                                                            <button type="submit" class="btn btn-warning btn-sm">
+                                                                                <i class="fa fa-star"></i> Đánh giá
+                                                                            </button>
+                                                                        </form>
+                                                                    </c:when>
+                                                                    <c:otherwise>
+                                                                        <form action="OrderFeedbackServlet" method="get" style="display:inline-block; margin-left: 12px;">
+                                                                            <input type="hidden" name="order_id" value="${order.orderId}"/>
+                                                                            <input type="hidden" name="product_id" value="${product.product_id}"/>
+                                                                            <button type="submit" class="btn btn-info btn-sm">
+                                                                                <i class="fa fa-edit"></i> Sửa đánh giá
+                                                                            </button>
+                                                                        </form>
+                                                                    </c:otherwise>
+                                                                </c:choose>
                                                             </c:if>
                                                         </div>
                                                     </c:forEach>

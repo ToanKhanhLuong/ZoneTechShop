@@ -11,7 +11,9 @@ public class Feedback {
     private String visitPurpose;
     private String goalAchieved;
     private String visitFrequency;
+    private String imageUrl;
     private Timestamp submittedAt;
+    private int rating;
 
     // Constructors
     public Feedback() {}
@@ -96,11 +98,25 @@ public class Feedback {
         this.visitFrequency = visitFrequency;
     }
 
+    public String getImageUrl() {
+        return imageUrl;
+    }
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
     public Timestamp getSubmittedAt() {
         return submittedAt;
     }
 
     public void setSubmittedAt(Timestamp submittedAt) {
         this.submittedAt = submittedAt;
+    }
+
+    public int getRating() {
+        return rating;
+    }
+    public void setRating(int rating) {
+        this.rating = rating;
     }
 }

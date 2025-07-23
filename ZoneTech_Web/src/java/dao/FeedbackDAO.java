@@ -33,13 +33,14 @@ public class FeedbackDAO extends DBContext {
         return false;
     }
 
-    public boolean insertProductFeedback(int userId, int productId, String comment, int rating) {
-        String query = "INSERT INTO Feedback (user_id, product_id, comment, rating) VALUES (?, ?, ?, ?)";
+    public boolean insertProductFeedback(int userId, int productId, String comment, int rating, String imageUrl) {
+        String query = "INSERT INTO Feedback (user_id, product_id, comment, rating, image_url) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setInt(1, userId);
             ps.setInt(2, productId);
             ps.setString(3, comment);
             ps.setInt(4, rating);
+            ps.setString(5, imageUrl);
             int result = ps.executeUpdate();
             return result > 0;
         } catch (SQLException e) {
@@ -74,6 +75,52 @@ public class FeedbackDAO extends DBContext {
             e.printStackTrace();
         }
         return feedbackList;
+    }
+
+    public Feedback getFeedbackByUserAndProduct(int userId, int productId) {
+        String query = "SELECT * FROM Feedback WHERE user_id = ? AND product_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setInt(1, userId);
+            ps.setInt(2, productId);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Feedback fb = new Feedback();
+                    fb.setId(rs.getInt("feedback_id"));
+                    fb.setComment(rs.getString("comment"));
+                    fb.setRating(rs.getInt("rating"));
+                    fb.setImageUrl(rs.getString("image_url"));
+                    // set thêm các trường khác nếu cần
+                    return fb;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getFeedbackByUserAndProduct: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public List<Feedback> getFeedbacksByProductId(int productId) {
+        List<Feedback> list = new java.util.ArrayList<>();
+        String query = "SELECT * FROM Feedback WHERE product_id = ? ORDER BY feedback_id DESC";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setInt(1, productId);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Feedback fb = new Feedback();
+                    fb.setId(rs.getInt("feedback_id"));
+                    fb.setComment(rs.getString("comment"));
+                    fb.setRating(rs.getInt("rating"));
+                    fb.setImageUrl(rs.getString("image_url"));
+                    // set thêm các trường khác nếu cần
+                    list.add(fb);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getFeedbacksByProductId: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return list;
     }
 
     // Optional test method
