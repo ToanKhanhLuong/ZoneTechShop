@@ -41,7 +41,7 @@
           <!-- Main banner + shop boxes -->
           <div class="col-md-9">
             <c:if test="${not empty banner1}">
-              <a href="${banner1.target_url}">
+              <a href="banner-detail?banner_id=${banner1.banner_id}">
                 <img src="${pageContext.request.contextPath}/${banner1.image_url}" alt="${banner1.name}"
                   style="width:100%; border-radius:10px; margin-bottom: 24px;">
               </a>
@@ -50,15 +50,17 @@
               <div class="col-md-4 col-xs-6">
                 <c:if test="${not empty banner2}">
                   <div class="shop">
-<div class="shop-img" style="aspect-ratio: 4 / 3; overflow: hidden;">
-                      <a href="${banner2.target_url}">
+                    <div class="shop-img" style="aspect-ratio: 4 / 3; overflow: hidden;">
+                      <a href="banner-detail?banner_id=${banner2.banner_id}">
                         <img src="${pageContext.request.contextPath}/${banner2.image_url}" alt="${banner2.name}"
                           style="width:100%; height: 100%; object-fit: cover;">
                       </a>
                     </div>
                     <div class="shop-body">
                       <h3>${banner2.name}</h3>
-                      <a href="${banner2.target_url}" class="cta-btn">Mua ngay <i
+                      <!--                      <a href="${banner2.target_url}" class="cta-btn">Mua ngay <i
+                          class="fa fa-arrow-circle-right"></i></a>-->
+                      <a href="banner-detail?banner_id=${banner2.banner_id}" class="cta-btn">Xem chi tiết banner <i
                           class="fa fa-arrow-circle-right"></i></a>
                     </div>
                   </div>
@@ -68,14 +70,16 @@
                 <c:if test="${not empty banner3}">
                   <div class="shop">
                     <div class="shop-img" style="aspect-ratio: 4 / 3; overflow: hidden;">
-                      <a href="${banner3.target_url}">
+                      <a href="banner-detail?banner_id=${banner3.banner_id}">
                         <img src="${pageContext.request.contextPath}/${banner3.image_url}" alt="${banner3.name}"
                           style="width:100%; height: 100%; object-fit: cover;">
                       </a>
                     </div>
                     <div class="shop-body">
                       <h3>${banner3.name}</h3>
-                      <a href="${banner3.target_url}" class="cta-btn">Mua ngay <i
+                      <!--                      <a href="${banner3.target_url}" class="cta-btn">Mua ngay <i
+                          class="fa fa-arrow-circle-right"></i></a>-->
+                      <a href="banner-detail?banner_id=${banner3.banner_id}" class="cta-btn">Xem chi tiết banner <i
                           class="fa fa-arrow-circle-right"></i></a>
                     </div>
                   </div>
@@ -85,14 +89,16 @@
                 <c:if test="${not empty banner4}">
                   <div class="shop">
                     <div class="shop-img" style="aspect-ratio: 4 / 3; overflow: hidden;">
-                      <a href="${banner4.target_url}">
-                        <img src="${pageContext.request.contextPath}/${banner4.image_url}" alt="${banner4.name}"
-                          style="width:100%; height: 100%; object-fit: cover;">
+                      <a href="banner-detail?banner_id=${banner4.banner_id}">
+<img src="${pageContext.request.contextPath}/${banner4.image_url}" alt="${banner4.name}"
+style="width:100%; height: 100%; object-fit: cover;">
                       </a>
                     </div>
                     <div class="shop-body">
                       <h3>${banner4.name}</h3>
-                      <a href="${banner4.target_url}" class="cta-btn">Mua ngay <i
+                      <!--                      <a href="${banner4.target_url}" class="cta-btn">Mua ngay <i
+                          class="fa fa-arrow-circle-right"></i></a>-->
+                      <a href="banner-detail?banner_id=${banner4.banner_id}" class="cta-btn">Xem chi tiết banner <i
                           class="fa fa-arrow-circle-right"></i></a>
                     </div>
                   </div>

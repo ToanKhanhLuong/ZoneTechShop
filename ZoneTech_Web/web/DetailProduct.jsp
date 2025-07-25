@@ -14,7 +14,7 @@
         <!-- Google Fonts -->
         <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,700" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-
+        <link rel="icon" href="img/logoWebsite.jpg" type="img/x-icon">
         <!-- Bootstrap -->
         <link rel="stylesheet" href="css/bootstrap.min.css"/>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
@@ -157,26 +157,24 @@
                                 <hr />
 
                                 <div class="row mb-4">
-                                    <div class="col-md-4 col-6 mb-3">
-                                        <label class="mb-2 d-block">Quantity</label>
-                                        <div class="input-group mb-3" style="width: 170px;">
-                                            <button class="btn btn-white border border-secondary px-3" type="button" id="button-addon1" data-mdb-ripple-color="dark">
-                                                <i class="fas fa-minus"></i>
+                                    <div class="col-md-4 col-6 mb-3 d-flex flex-column align-items-center justify-content-center">
+                                        <label class="mb-2 d-block text-center w-100">Quantity</label>
+                                        <div class="input-group mb-3 justify-content-center" style="width: 220px; margin: 0 auto;">
+                                            <button class="btn btn-white border border-secondary px-3" type="button" id="button-addon1" data-mdb-ripple-color="dark" style="font-size: 1.3rem; font-weight: bold;">
+                                                -
                                             </button>
-                                            <input type="text" class="form-control text-center border border-secondary" placeholder="1" aria-label="Example text with button addon" aria-describedby="button-addon1" />
-                                            <button class="btn btn-white border border-secondary px-3" type="button" id="button-addon2" data-mdb-ripple-color="dark">
-                                                <i class="fas fa-plus"></i>
+                                            <input type="text" class="form-control text-center border border-secondary" placeholder="1" aria-label="Example text with button addon" aria-describedby="button-addon1" style="max-width: 80px; min-width: 60px; margin: 0 4px; font-size: 1.15rem;" />
+                                            <button class="btn btn-white border border-secondary px-3" type="button" id="button-addon2" data-mdb-ripple-color="dark" style="font-size: 1.3rem; font-weight: bold;">
+                                                +
                                             </button>
                                         </div>
                                     </div>
                                 </div>
                                 <button class="btn btn-buy-now">MUA NGAY</button>
-                                <div class="action-row">
-                                    <button class="add-to-cart-btn btn btn-primary shadow-0" data-product-id="${product.product_id}"><i class="me-1 fa fa-shopping-cart"></i> Thêm vào giỏ</button>
-                                    <button class="add-to-wishlist btn btn-light border border-secondary py-2 icon-hover px-3" 
-                                            data-variant-id="${productVariant != null ? productVariant.variantId : 0}">
-                                        <i class="me-1 fa fa-heart fa-lg"></i> Thêm vào wishlist
-                                    </button>
+                                <div class="add-to-cart">
+                                    <button class="add-to-cart-btn" data-product-id="<c:out value='${product.product_id}'/>"><i class="fa fa-shopping-cart"></i>Thêm vào giỏ</button>
+                                    <button class="add-to-wishlist" data-variant-id="<c:out value='${product.product_id}'/>"><i class="fa fa-heart-o"></i><span class="tooltipp">Yêu thích</span></button>
+
                                 </div>
                             </div>
                         </main>
@@ -318,6 +316,43 @@
                 color: #1976d2;
                 text-decoration: underline;
                 font-size: 1.05rem;
+            }
+            .add-to-cart {
+                display: flex;
+                gap: 16px;
+                margin-top: 12px;
+                justify-content: center;
+            }
+            .add-to-cart-btn, .add-to-wishlist {
+                display: flex;
+                align-items: center;
+                font-size: 1.08rem;
+                font-weight: 600;
+                padding: 12px 28px;
+                border-radius: 8px;
+                border: none;
+                cursor: pointer;
+                transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+                box-shadow: 0 2px 8px rgba(209,0,36,0.08);
+            }
+            .add-to-cart-btn {
+                background: linear-gradient(135deg, #D10024 0%, #ff416c 100%);
+                color: #fff;
+            }
+            .add-to-cart-btn:hover {
+                background: linear-gradient(135deg, #b8001c 0%, #ff416c 100%);
+            }
+            .add-to-wishlist {
+                background: #fff;
+                color: #D10024;
+                border: 2px solid #D10024;
+            }
+            .add-to-wishlist:hover {
+                background: #D10024;
+                color: #fff;
+            }
+            .add-to-wishlist .fa-heart-o {
+                margin-right: 8px;
             }
         </style>
         <section class="bg-light border-top py-4 detail-section">
@@ -683,51 +718,188 @@
                 }
             });
             
-            // Add to Wishlist function
-            function addToWishlist(productId, quantity) {
-                // Get the first variant of the product (you might want to show variant selection)
-                $.ajax({
-                    url: 'WishlistControl',
-                    type: 'POST',
-                    data: {
-                        action: 'add',
-                        variant_id: productId, // This should be variant_id, not product_id
-                        quantity: quantity,
-                        note: ''
-                    },
-                    success: function(response) {
-                        var data = JSON.parse(response);
-                        if (data.status === 'success') {
-                            Swal.fire({
-                                title: "Thành công!",
-                                text: "Sản phẩm đã được thêm vào wishlist!",
-                                icon: "success",
-                                timer: 2000,
-                                showConfirmButton: false
-                            });
-                            // Change button appearance to indicate it's in wishlist
-                            $('.add-to-wishlist-btn').html('<i class="me-1 fa fa-heart fa-lg text-danger"></i> Đã thêm vào wishlist');
-                            $('.add-to-wishlist-btn').addClass('btn-success').removeClass('btn-light');
-                        } else {
-                            Swal.fire({
-                                title: "Lỗi!",
-                                text: data.message,
-                                icon: "error"
-                            });
-                        }
-                    },
-                    error: function() {
+        </script>
+
+        <script>
+            //JS lắng nghe click từ Add to Cart
+            $(document).ready(function () {
+                // Xử lý tăng giảm số lượng
+                var $qtyInput = $(".input-group input[type='text']");
+                var maxStock = parseInt('${product.stock}');
+                $qtyInput.val(1);
+                $("#button-addon1").on('click', function () {
+                    var val = parseInt($qtyInput.val()) || 1;
+                    if (val > 1) $qtyInput.val(val - 1);
+                });
+                $("#button-addon2").on('click', function () {
+                    var val = parseInt($qtyInput.val()) || 1;
+                    if (val < maxStock) {
+                        $qtyInput.val(val + 1);
+                    } else {
                         Swal.fire({
-                            title: "Lỗi!",
-                            text: "Có lỗi xảy ra khi thêm vào wishlist.",
-                            icon: "error"
+                            title: "Hết hàng!",
+                            text: "Số lượng bạn chọn đã đạt tối đa tồn kho.",
+                            icon: "warning"
                         });
                     }
                 });
-            }
+                $qtyInput.on('input', function () {
+                    var val = parseInt($qtyInput.val()) || 1;
+                    if (val < 1) $qtyInput.val(1);
+                    if (val > maxStock) $qtyInput.val(maxStock);
+                });
+
+                // Sửa sự kiện thêm vào giỏ để lấy đúng số lượng
+                $('.add-to-cart-btn').off('click').on('click', function (e) {
+                    e.preventDefault();
+                    var productId = $(this).data('product-id');
+                    var quantity = parseInt($qtyInput.val()) || 1;
+                    if (quantity > maxStock) {
+                        Swal.fire({
+                            title: "Hết hàng!",
+                            text: "Không thể thêm quá số lượng tồn kho vào giỏ hàng.",
+                            icon: "warning"
+                        });
+                        return;
+                    }
+                    if (maxStock === 0) {
+                        Swal.fire({
+                            title: "Hết hàng!",
+                            text: "Sản phẩm này đã hết hàng.",
+                            icon: "error"
+                        });
+                        return;
+                    }
+                    //Gửi AJAX đến serlvet CartControl
+                    $.ajax({
+                        url: 'CartControl',
+                        type: 'POST',
+                        data: {
+                            action: 'add',
+                            productId: productId,
+                            quantity: quantity
+                        },
+                        dataType: 'json',
+                        //JS xử lý kết quả
+                        success: function (response) {
+                            console.log("Parsed response: ", response); // kiểm tra
+                            if (response.status === "success") {
+                                Swal.fire({
+                                    title: "Thành công!",
+                                    text: response.message,
+                                    icon: "success",
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: "Lỗi!",
+                                    text: response.message || 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.',
+                                    icon: "error"
+                                });
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error("Error adding product to cart: ", error);
+                            if (xhr.status === 401 || xhr.status === 403) {
+                                var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.';
+                                Swal.fire({
+                                    title: "Cần đăng nhập!",
+                                    text: errorMessage,
+                                    icon: "warning",
+                                    confirmButtonText: "Đăng nhập",
+                                    showCancelButton: true,
+                                    cancelButtonText: "Hủy"
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        window.location.href = "Login.jsp";
+                                    }
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: "Lỗi!",
+                                    text: 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.',
+                                    icon: "error"
+                                });
+                            }
+                        }
+                    });
+                });
+            $('.add-to-wishlist').on('click', function (e) {
+                    e.preventDefault();
+                    var variantId = $(this).data('variant-id');
+                    var quantity = 1; // Default quantity
+                    
+                    // Debug log
+                    console.log("Debug - variantId from data attribute:", variantId);
+                    
+                    // Check if variantId exists
+                    if (!variantId) {
+                        showNotification('Không tìm thấy thông tin sản phẩm. Vui lòng thử lại.', 'error', 3000);
+                        return;
+                    }
+                
+                //Gửi AJAX đến serlvet WishlistControl
+                    $.ajax({
+                        url: 'WishlistControl',
+                        type: 'POST',
+                        data: {
+                            action: 'add',
+                            variant_id: variantId,
+                            quantity: quantity
+                        },
+                        dataType: 'json',
+                        //JS xử lý kết quả
+                        success: function (response) {
+                            console.log("Parsed response: ", response); // kiểm tra
+                            if (response.status === "success") {
+                                Swal.fire({
+                                    title: "Thành công!",
+                                    text: response.message,
+                                    icon: "success",
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: "Lỗi!",
+                                    text: response.message || 'Có lỗi xảy ra khi thêm sản phẩm vào wishlist.',
+                                    icon: "error"
+                                });
+                            }
+                        },
+
+                        error: function (xhr, status, error) {
+                            console.error("Error adding product to wishlist: ", error);
+                            if (xhr.status === 401 || xhr.status === 403) {
+                                var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào wishlist.';
+                                Swal.fire({
+                                    title: "Cần đăng nhập!",
+                                    text: errorMessage,
+                                    icon: "warning",
+                                    confirmButtonText: "Đăng nhập",
+                                    showCancelButton: true,
+                                    cancelButtonText: "Hủy"
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        window.location.href = "Login.jsp";
+                                    }
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: "Lỗi!",
+                                    text: 'Có lỗi xảy ra khi thêm sản phẩm vào wishlist.',
+                                    icon: "error"
+                                });
+                            }
+                        }
+                    });
+                });
+            });
         </script>
+
     </body>
-</html>
+
 
 <style>
     .product-detail-card {
@@ -984,3 +1156,4 @@
     }
 </style>
 
+</html>

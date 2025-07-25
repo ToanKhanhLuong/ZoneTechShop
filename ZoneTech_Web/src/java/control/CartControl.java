@@ -1,14 +1,17 @@
 package control;
 
+import com.google.gson.Gson;
 import dao.CartDAO;
 import dao.ProductDAO;
 import dao.ProductSpecDAO;
 import dao.OrderItemDao;
+import dao.DiscountDAO; // Thêm import DiscountDAO
 import entity.Cart;
 import entity.CartItem;
 import entity.account;
 import entity.ProductSpec;
 import entity.OrderItem;
+import entity.Discount; // Thêm import Discount
 import java.io.IOException;
 import java.util.List;
 import jakarta.servlet.ServletException;
@@ -17,6 +20,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import java.util.ArrayList;
+import java.util.HashMap;
 
 @WebServlet(name="CartControl", urlPatterns={"/CartControl"})
 public class CartControl extends HttpServlet {
@@ -216,6 +221,43 @@ public class CartControl extends HttpServlet {
                         response.getWriter().write("{\"status\": \"error\", \"message\": \"An error occurred: " + e.getMessage() + "\"}");
                     }
                     break;
+                case "getCartItems":
+                    try {
+                        
+                        if (user == null) {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            return;
+                        }
+
+                        // Lấy cart và cart items
+                        Cart cart = cartDAO.getCartByUserId(user.getUser_id());
+                        final List<CartItem> cartItems = new ArrayList<>();
+                        if (cart != null) {
+                            cartItems.addAll(cartDAO.getCartItemsByCartId(cart.getCart_id()));
+                            // Load product specs cho mỗi variant
+                            ProductSpecDAO productSpecDAO = new ProductSpecDAO();
+                            for (CartItem item : cartItems) {
+                                if (item.getProductVariant() != null && (item.getProductVariant().getSpecs() == null || item.getProductVariant().getSpecs().isEmpty())) {
+                                    List<ProductSpec> specs = productSpecDAO.getSpecsByVariantId(item.getProductVariant().getVariantId());
+                                    item.getProductVariant().setSpecs(specs);
+                                }
+                            }
+                        }
+
+                        // Convert to JSON and send response
+                        response.setContentType("application/json");
+                        response.setCharacterEncoding("UTF-8");
+                        com.google.gson.Gson gson = new com.google.gson.Gson();
+                        String jsonResponse = gson.toJson(new HashMap<String, Object>() {{
+                            put("cartItems", cartItems);
+                        }});
+                        response.getWriter().write(jsonResponse);
+                    } catch (Exception e) {
+                        System.out.println("Debug - Error in getCartItems: " + e.getMessage());
+                        e.printStackTrace();
+                        response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                    }
+                    break;
                     //update sản phẩm trong Cart
                 case "update":
                     int updateItemId = Integer.parseInt(request.getParameter("cartItemId"));
@@ -228,23 +270,29 @@ public class CartControl extends HttpServlet {
                     response.sendRedirect("CartControl?action=view");
                     break;
                 case "updateCheckout":
-                    int updateCheckoutItemId = Integer.parseInt(request.getParameter("cartItemId"));
-                    int currentQuantity = Integer.parseInt(request.getParameter("currentQuantity"));
-                    String updateType = request.getParameter("updateType");
-                    
-                    int newCheckoutQuantity = currentQuantity;
-                    if ("increase".equals(updateType)) {
-                        newCheckoutQuantity = currentQuantity + 1;
-                    } else if ("decrease".equals(updateType)) {
-                        newCheckoutQuantity = currentQuantity - 1;
+                    try {
+                        int updateCheckoutItemId = Integer.parseInt(request.getParameter("cartItemId"));
+                        int currentQuantity = Integer.parseInt(request.getParameter("currentQuantity"));
+                        String updateType = request.getParameter("updateType");
+                        
+                        int newCheckoutQuantity = currentQuantity;
+                        if ("increase".equals(updateType)) {
+                            newCheckoutQuantity = currentQuantity + 1;
+                        } else if ("decrease".equals(updateType)) {
+                            newCheckoutQuantity = currentQuantity - 1;
+                        }
+                        
+                        if (newCheckoutQuantity <= 0) {
+                            cartDAO.deleteCartItem(updateCheckoutItemId);
+                        } else {
+                            cartDAO.updateCartItemQuantity(updateCheckoutItemId, newCheckoutQuantity);
+                        }
+                        response.sendRedirect("CartControl?action=checkout");
+                    } catch (Exception e) {
+                        System.out.println("Debug - Error in updateCheckout: " + e.getMessage());
+                        e.printStackTrace();
+                        response.sendRedirect("CartControl?action=checkout");
                     }
-                    
-                    if (newCheckoutQuantity <= 0) {
-                        cartDAO.deleteCartItem(updateCheckoutItemId);
-                    } else {
-                        cartDAO.updateCartItemQuantity(updateCheckoutItemId, newCheckoutQuantity);
-                    }
-                    response.sendRedirect("CartControl?action=checkout");
                     break;
                     //Delete sản phẩm trong Cart
                 case "delete":
@@ -270,25 +318,102 @@ public class CartControl extends HttpServlet {
                             }
                         }
                         double total = calculateCartTotal(cartItems);
+                        System.out.println("Debug - Initial cart total: " + total);
+                        
                         // Lấy phí ship từ request
                         String shipFeeStr = request.getParameter("shipFee");
                         double shipFee = 0;
                         try {
                             shipFee = Double.parseDouble(shipFeeStr);
+                            System.out.println("Debug - Ship fee: " + shipFee);
                         } catch (Exception e) {
-                            // Nếu không có phí ship, giữ mặc định là 0
+                            System.out.println("Debug - No ship fee provided or invalid format");
                         }
+                        
+                        // Tính tổng ban đầu với phí ship
                         double totalPayment = total + shipFee;
+                        System.out.println("Debug - Total with shipping before discount: " + totalPayment);
+
+                        // Áp dụng mã giảm giá nếu có
+                        String discountIdStr = request.getParameter("discountId");
+                        System.out.println("Debug - Received discount ID: " + discountIdStr);
+                        
+                        Discount appliedDiscount = null;
+                        double discountAmount = 0;
+                        
+                        if (discountIdStr != null && !discountIdStr.isEmpty()) {
+                            try {
+                                int discountId = Integer.parseInt(discountIdStr);
+                                DiscountDAO discountDAO = new DiscountDAO();
+                                appliedDiscount = discountDAO.getDiscountById(discountId);
+                                
+                                if (appliedDiscount != null) {
+                                    System.out.println("Debug - Found discount: " + appliedDiscount.getName());
+                                    System.out.println("Debug - Discount type: " + appliedDiscount.getDiscount_type());
+                                    System.out.println("Debug - Discount value: " + appliedDiscount.getDiscount_value());
+                                    System.out.println("Debug - Is active: " + appliedDiscount.isIs_active());
+                                    
+                                    if (appliedDiscount.isIs_active()) {
+                                        // Kiểm tra thời hạn
+                                        java.sql.Timestamp now = new java.sql.Timestamp(System.currentTimeMillis());
+                                        if (now.after(appliedDiscount.getStart_date()) && now.before(appliedDiscount.getEnd_date())) {
+                                            if ("percentage".equals(appliedDiscount.getDiscount_type())) {
+                                                // Giảm giá theo phần trăm
+                                                discountAmount = totalPayment * (appliedDiscount.getDiscount_value() / 100.0);
+                                                System.out.println("Debug - Calculated percentage discount amount: " + discountAmount);
+                                            } else if ("fixed_amount".equals(appliedDiscount.getDiscount_type())) {
+                                                // Giảm giá trực tiếp
+                                                discountAmount = appliedDiscount.getDiscount_value();
+                                                System.out.println("Debug - Fixed discount amount: " + discountAmount);
+                                            }
+                                            
+                                            System.out.println("Debug - Total after applying discount: " + totalPayment);
+                                        } else {
+                                            System.out.println("Debug - Discount is not within valid date range");
+                                        }
+                                    } else {
+                                        System.out.println("Debug - Discount is not active");
+                                    }
+                                } else {
+                                    System.out.println("Debug - No discount found for ID: " + discountId);
+                                }
+                            } catch (NumberFormatException e) {
+                                System.out.println("Debug - Invalid discount ID format: " + e.getMessage());
+                            } catch (Exception e) {
+                                System.out.println("Debug - Error applying discount: " + e.getMessage());
+                                e.printStackTrace();
+                            }
+                        }
+                        
+                        // Áp dụng giảm giá
+                        totalPayment = totalPayment - discountAmount;
+                        
+                        // Đảm bảo tổng tiền không âm
+                        totalPayment = Math.max(0, totalPayment);
+                        System.out.println("Debug - Final total payment: " + totalPayment);
+                        
                         request.setAttribute("cartItems", cartItems);
                         request.setAttribute("cartTotal", total);
                         request.setAttribute("shipFee", shipFee);
                         request.setAttribute("totalPayment", totalPayment);
+                        request.setAttribute("discountAmount", discountAmount); // Thêm số tiền được giảm
+                        request.setAttribute("selectedDiscountId", discountIdStr);
+                        request.setAttribute("appliedDiscount", appliedDiscount);
+                        
+                        // Lấy danh sách mã giảm giá đang hoạt động
+                        DiscountDAO discountDAO = new DiscountDAO();
+                        List<Discount> activeVouchers = discountDAO.getActiveDiscounts();
+                        request.setAttribute("activeVouchers", activeVouchers);
+                        
                         // Lấy danh sách phương thức thanh toán
                         dao.PaymentMethodDAO pmDAO = new dao.PaymentMethodDAO();
                         java.util.List<entity.PaymentMethod> paymentMethods = pmDAO.getAll();
                         request.setAttribute("paymentMethods", paymentMethods);
+                        
                         request.getRequestDispatcher("payment.jsp").forward(request, response);
                     } catch (Exception e) {
+                        System.out.println("Debug - Error in checkout: " + e.getMessage());
+                        e.printStackTrace();
                         request.setAttribute("error", "An error occurred: " + e.getMessage());
                         request.getRequestDispatcher("Cart.jsp").forward(request, response);
                     }

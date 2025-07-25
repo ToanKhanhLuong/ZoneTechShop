@@ -300,4 +300,50 @@
                     font-size: 12px;
                     margin-left: 4px;
                 }
+
+                .dropdown-menu.cart-preview {
+                    min-width: 300px;
+                    padding: 15px;
+                    right: 0;
+                    left: auto;
+                }
+
+                .cart-items {
+                    max-height: 300px;
+                    overflow-y: auto;
+                }
+
+                .cart-item {
+                    display: flex;
+                    padding: 10px 0;
+                    border-bottom: 1px solid #eee;
+                }
+
+                .cart-item img {
+                    width: 50px;
+                    height: 50px;
+                    object-fit: cover;
+                    margin-right: 10px;
+                }
+
+                .item-details {
+                    flex: 1;
+                }
+
+                .item-name {
+                    font-weight: bold;
+                    margin-bottom: 5px;
+                }
+
+                .cart-footer {
+                    margin-top: 15px;
+                    padding-top: 15px;
+                    border-top: 1px solid #eee;
+                }
+
+                .total {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 10px;
+                }
             </style>

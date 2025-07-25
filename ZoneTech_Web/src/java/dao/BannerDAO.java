@@ -74,7 +74,7 @@ public class BannerDAO extends DBContext {
             ps.setString(4, banner.getPosition());
             ps.setBoolean(5, banner.isIs_active());
             ps.setTimestamp(6, banner.getStart_date());
-            ps.setTimestamp(7, banner.getEnd_date());
+ps.setTimestamp(7, banner.getEnd_date());
             ps.setInt(8, banner.getBanner_id());
             int affected = ps.executeUpdate();
             return affected > 0;
@@ -141,7 +141,7 @@ public class BannerDAO extends DBContext {
 
     // Xóa banner theo id (xóa cả các sản phẩm đã gán)
     public boolean deleteBanner(int id) {
-        String deleteBannerProducts = "DELETE FROM Banner_Products WHERE banner_id = ?";
+String deleteBannerProducts = "DELETE FROM Banner_Products WHERE banner_id = ?";
         String deleteBanner = "DELETE FROM Banners WHERE banner_id = ?";
         try (PreparedStatement ps1 = connection.prepareStatement(deleteBannerProducts);
                 PreparedStatement ps2 = connection.prepareStatement(deleteBanner)) {
@@ -180,6 +180,22 @@ public class BannerDAO extends DBContext {
         } catch (SQLException e) {
             e.printStackTrace();
         }
+    }
+
+    // Kiểm tra sản phẩm đã thuộc banner nào chưa
+    public boolean isProductInAnyBanner(int productId) {
+        String sql = "SELECT COUNT(*) FROM Banner_Products WHERE product_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, productId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
     }
 
     // Có thể bổ sung các hàm: getBannerById(), addBanner(), updateBanner(),

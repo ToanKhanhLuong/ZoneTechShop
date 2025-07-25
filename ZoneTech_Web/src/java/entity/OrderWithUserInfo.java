@@ -8,7 +8,7 @@ public class OrderWithUserInfo {
     private Date orderDate;
     private double totalPrice;
     private String status;
-    private Integer promotionId;
+    private Integer discountId;
     private Integer shipperId;
     
     // User info
@@ -22,14 +22,14 @@ public class OrderWithUserInfo {
     public OrderWithUserInfo() {}
     
     public OrderWithUserInfo(int orderId, int userId, Date orderDate, double totalPrice, 
-                           String status, Integer promotionId, String userName, 
+                           String status, Integer discountId, String userName, 
                            String userAddress, String userPhone) {
         this.orderId = orderId;
         this.userId = userId;
         this.orderDate = orderDate;
         this.totalPrice = totalPrice;
         this.status = status;
-        this.promotionId = promotionId;
+        this.discountId = discountId;
         this.userName = userName;
         this.userAddress = userAddress;
         this.userPhone = userPhone;
@@ -51,8 +51,8 @@ public class OrderWithUserInfo {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     
-    public Integer getPromotionId() { return promotionId; }
-    public void setPromotionId(Integer promotionId) { this.promotionId = promotionId; }
+    public Integer getDiscountId() { return discountId; }
+    public void setDiscountId(Integer discountId) { this.discountId = discountId; }
     
     public Integer getShipperId() { return shipperId; }
     public void setShipperId(Integer shipperId) { this.shipperId = shipperId; }

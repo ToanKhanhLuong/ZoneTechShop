@@ -14,7 +14,7 @@ import java.util.List;
 public class OrderDao extends DBContext {
 
     public int insertOrder(Order order) {
-        String sql = "INSERT INTO Orders (user_id, order_date, total_price, status, promotion_id, address, ward, district, province, shipcod) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Orders (user_id, order_date, total_price, status, discount_id, address, ward, district, province, shipcod) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         int orderId = -1;
 
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -22,7 +22,7 @@ public class OrderDao extends DBContext {
             System.out.println("[OrderDao] 🧾 Preparing to insert order...");
             System.out.println("[OrderDao] ▶ userId       = " + order.getUserId());
             System.out.println("[OrderDao] ▶ totalPrice   = " + order.getTotalPrice());
-            System.out.println("[OrderDao] ▶ promotionId  = " + order.getPromotionId());
+            System.out.println("[OrderDao] ▶ discountId  = " + order.getDiscountId());
             System.out.println("[OrderDao] ▶ address      = " + order.getAddress());
             System.out.println("[OrderDao] ▶ ward         = " + order.getWard());
             System.out.println("[OrderDao] ▶ district     = " + order.getDistrict());
@@ -35,8 +35,8 @@ public class OrderDao extends DBContext {
             ps.setDouble(3, order.getTotalPrice());
             ps.setString(4, "Pending");
 
-            if (order.getPromotionId() != null && order.getPromotionId() > 0) {
-                ps.setInt(5, order.getPromotionId());
+            if (order.getDiscountId() != null && order.getDiscountId() > 0) {
+                ps.setInt(5, order.getDiscountId());
             } else {
                 ps.setNull(5, java.sql.Types.INTEGER);
             }
@@ -146,7 +146,7 @@ public class OrderDao extends DBContext {
         Order order = new Order();
         order.setUserId(1); // Thay bằng userId hợp lệ trong DB
         order.setTotalPrice(123456.78);
-        order.setPromotionId(1); // Nếu không có promotion, để 0 hoặc <0
+        order.setDiscountId(1); // Nếu không có promotion, để 0 hoặc <0
 
         int orderId = dao.insertOrder(order);
         if (orderId != -1) {
@@ -177,7 +177,7 @@ public class OrderDao extends DBContext {
                     order.setOrderDate(rs.getDate("order_date"));
                     order.setTotalPrice(rs.getDouble("total_price"));
                     order.setStatus(rs.getString("status"));
-                    order.setPromotionId(rs.getInt("promotion_id"));
+                    order.setDiscountId(rs.getInt("discount_id"));
                     order.setAddress(rs.getString("address"));
                     order.setWard(rs.getString("ward"));
                     order.setDistrict(rs.getString("district"));
@@ -208,7 +208,7 @@ public class OrderDao extends DBContext {
                     order.setOrderDate(rs.getDate("order_date"));
                     order.setTotalPrice(rs.getDouble("total_price"));
                     order.setStatus(rs.getString("status"));
-                    order.setPromotionId(rs.getInt("promotion_id"));
+                    order.setDiscountId(rs.getInt("discount_id"));
                     order.setAddress(rs.getString("address"));
                     order.setWard(rs.getString("ward"));
                     order.setDistrict(rs.getString("district"));
@@ -239,7 +239,7 @@ public class OrderDao extends DBContext {
                     order.setOrderDate(rs.getDate("order_date"));
                     order.setTotalPrice(rs.getDouble("total_price"));
                     order.setStatus(rs.getString("status"));
-                    order.setPromotionId(rs.getInt("promotion_id"));
+                    order.setDiscountId(rs.getInt("discount_id"));
                     orders.add(order);
                 }
             }
@@ -280,7 +280,7 @@ public class OrderDao extends DBContext {
                     order.setOrderDate(rs.getDate("order_date"));
                     order.setTotalPrice(rs.getDouble("total_price"));
                     order.setStatus(rs.getString("status"));
-                    order.setPromotionId(rs.getInt("promotion_id"));
+                    order.setDiscountId(rs.getInt("discount_id"));
                     order.setAddress(rs.getString("address"));
                     order.setWard(rs.getString("ward"));
                     order.setDistrict(rs.getString("district"));
@@ -299,7 +299,7 @@ public class OrderDao extends DBContext {
     // Lấy toàn bộ danh sách đơn hàng kèm thông tin user
     public List<OrderWithUserInfo> getAllOrdersWithUserInfo() {
         List<OrderWithUserInfo> orders = new ArrayList<>();
-        String sql = "SELECT o.order_id, o.user_id, o.order_date, o.total_price, o.status, o.promotion_id, " +
+        String sql = "SELECT o.order_id, o.user_id, o.order_date, o.total_price, o.status, o.discount_id, " +
                     "u.name as user_name, u.address as user_address, u.ward as ward, u.district as district, u.province as province, u.phone as user_phone " +
                     "FROM Orders o " +
                     "LEFT JOIN Users u ON o.user_id = u.user_id " +
@@ -313,7 +313,7 @@ public class OrderDao extends DBContext {
                     order.setOrderDate(rs.getDate("order_date"));
                     order.setTotalPrice(rs.getDouble("total_price"));
                     order.setStatus(rs.getString("status"));
-                    order.setPromotionId(rs.getInt("promotion_id"));
+                    order.setDiscountId(rs.getInt("discount_id"));
                     order.setUserName(rs.getString("user_name"));
                     order.setUserAddress(rs.getString("user_address"));
                     order.setWard(rs.getString("ward"));
@@ -333,7 +333,7 @@ public class OrderDao extends DBContext {
     // Lấy danh sách đơn hàng kèm thông tin user theo trạng thái (không phân biệt hoa thường)
     public List<OrderWithUserInfo> getOrdersWithUserInfoByStatus(String status) {
         List<OrderWithUserInfo> orders = new ArrayList<>();
-        String sql = "SELECT o.order_id, o.user_id, o.order_date, o.total_price, o.status, o.promotion_id, " +
+        String sql = "SELECT o.order_id, o.user_id, o.order_date, o.total_price, o.status, o.discount_id, " +
                     "u.name as user_name, u.address as user_address, u.ward as ward, u.district as district, u.province as province, u.phone as user_phone " +
                     "FROM Orders o " +
                     "LEFT JOIN Users u ON o.user_id = u.user_id " +
@@ -349,7 +349,7 @@ public class OrderDao extends DBContext {
                     order.setOrderDate(rs.getDate("order_date"));
                     order.setTotalPrice(rs.getDouble("total_price"));
                     order.setStatus(rs.getString("status"));
-                    order.setPromotionId(rs.getInt("promotion_id"));
+                    order.setDiscountId(rs.getInt("discount_id"));
                     order.setUserName(rs.getString("user_name"));
                     order.setUserAddress(rs.getString("user_address"));
                     order.setWard(rs.getString("ward"));
@@ -369,7 +369,7 @@ public class OrderDao extends DBContext {
     // Lấy danh sách đơn hàng ReadyToShip chưa gán shipper
     public List<OrderWithUserInfo> getReadyToShipOrdersNotAssigned() {
         List<OrderWithUserInfo> orders = new ArrayList<>();
-        String sql = "SELECT o.order_id, o.user_id, o.order_date, o.total_price, o.status, o.promotion_id, " +
+        String sql = "SELECT o.order_id, o.user_id, o.order_date, o.total_price, o.status, o.discount_id, " +
                      "u.name as user_name, u.address as user_address, u.ward as ward, u.district as district, u.province as province, u.phone as user_phone " +
                      "FROM Orders o " +
                      "LEFT JOIN Users u ON o.user_id = u.user_id " +
@@ -385,7 +385,7 @@ public class OrderDao extends DBContext {
                     order.setOrderDate(rs.getDate("order_date"));
                     order.setTotalPrice(rs.getDouble("total_price"));
                     order.setStatus(rs.getString("status"));
-                    order.setPromotionId(rs.getInt("promotion_id"));
+                    order.setDiscountId(rs.getInt("discount_id"));
                     order.setUserName(rs.getString("user_name"));
                     order.setUserAddress(rs.getString("user_address"));
                     order.setWard(rs.getString("ward"));
@@ -405,7 +405,7 @@ public class OrderDao extends DBContext {
     // Lấy danh sách đơn hàng ReadyToShip đã gán shipper (có shipperId)
     public List<OrderWithUserInfo> getConfirmedOrdersAssigned() {
         List<OrderWithUserInfo> orders = new ArrayList<>();
-        String sql = "SELECT o.order_id, o.user_id, o.order_date, o.total_price, o.status, o.promotion_id, " +
+        String sql = "SELECT o.order_id, o.user_id, o.order_date, o.total_price, o.status, o.discount_id, " +
                      "u.name as user_name, u.address as user_address, u.ward as ward, u.district as district, u.province as province, u.phone as user_phone, " +
                      "d.user_id as shipper_id " +
                      "FROM Orders o " +
@@ -422,7 +422,7 @@ public class OrderDao extends DBContext {
                     order.setOrderDate(rs.getDate("order_date"));
                     order.setTotalPrice(rs.getDouble("total_price"));
                     order.setStatus(rs.getString("status"));
-                    order.setPromotionId(rs.getInt("promotion_id"));
+                    order.setDiscountId(rs.getInt("discount_id"));
                     order.setUserName(rs.getString("user_name"));
                     order.setUserAddress(rs.getString("user_address"));
                     order.setWard(rs.getString("ward"));

@@ -15,7 +15,6 @@
 <%@ page import="java.util.List" %>
 
 
-
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -45,7 +44,7 @@
         <link type="text/css" rel="stylesheet" href="css/style.css"/>
 
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-        
+
         <!-- SweetAlert2 -->
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     </head>
@@ -53,7 +52,7 @@
         <!-- HEADER -->
         <jsp:include page="HomePage/Header.jsp"/>
         <!-- /HEADER -->
-        
+
         <!-- Cart Notification -->
         <div id="cart-notification" style="display: none; position: fixed; top: 20px; right: 20px; background-color: #4CAF50; color: white; padding: 15px; border-radius: 5px; z-index: 1000; overflow: hidden;">
             <span id="notification-message"></span>
@@ -83,15 +82,15 @@
 
         <!--        Laptop Gaming-->
         <jsp:include page="HomePage/LaptopGaming.jsp"/>
-        
-        
+
+
         <!-- Section Gaming Gear -->
         <jsp:include page="HomePage/GamingGear.jsp"/>
         <!-- /SECTION -->
-        
+
         <!--        Recently Viewed Products-->
         <jsp:include page="HomePage/RecentlyViewed.jsp"/>
-        
+
         <!-- NEWSLETTER -->
         <jsp:include page="HomePage/NewSletter.jsp"/>
         <!-- /NEWSLETTER -->
@@ -111,137 +110,134 @@
         <script>
             //JS lắng nghe click từ Add to Cart
             $(document).ready(function () {
-                $('.add-to-cart-btn').on('click', function (e) {
-                    e.preventDefault();
-                    var productId = $(this).data('product-id');
-                    var quantity = 1; // Default quantity
+            $('.add-to-cart-btn').on('click', function (e) {
+            e.preventDefault();
+            var productId = $(this).data('product-id');
+            var quantity = 1; // Default quantity
 
-                    //Gửi AJAX đến serlvet CartControl
-                    $.ajax({
-                        url: 'CartControl',
-                        type: 'POST',
-                        data: {
-                            action: 'add',
+            //Gửi AJAX đến serlvet CartControl
+            $.ajax({
+            url: 'CartControl',
+                    type: 'POST',
+                    data: {
+                    action: 'add',
                             productId: productId,
                             quantity: quantity
-                        },
-                        dataType: 'json',
-                        //JS xử lý kết quả
-                        success: function (response) {
-                            console.log("Parsed response: ", response); // kiểm tra
-                            if (response.status === "success") {
-                                Swal.fire({
-                                    title: "Thành công!",
-                                    text: response.message,
-                                    icon: "success",
-                                    timer: 2000,
-                                    showConfirmButton: false
-                                });
-                            } else {
-                                Swal.fire({
-                                    title: "Lỗi!",
-                                    text: response.message || 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.',
-                                    icon: "error"
-                                });
-                            }
-                        },
-
-                        error: function (xhr, status, error) {
-                            console.error("Error adding product to cart: ", error);
-                            if (xhr.status === 401 || xhr.status === 403) {
-                                var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.';
-                                Swal.fire({
-                                    title: "Cần đăng nhập!",
-                                    text: errorMessage,
-                                    icon: "warning",
-                                    confirmButtonText: "Đăng nhập",
-                                    showCancelButton: true,
-                                    cancelButtonText: "Hủy"
-                                }).then((result) => {
-                                    if (result.isConfirmed) {
-                                        window.location.href = "Login.jsp";
-                                    }
-                                });
-                            } else {
-                                Swal.fire({
-                                    title: "Lỗi!",
-                                    text: 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.',
-                                    icon: "error"
-                                });
-                            }
-                        }
+                    },
+                    dataType: 'json',
+                    //JS xử lý kết quả
+                    success: function (response) {
+                    console.log("Parsed response: ", response); // kiểm tra
+                    if (response.status === "success") {
+                    Swal.fire({
+                    title: "Thành công!",
+                            text: response.message,
+                            icon: "success",
+                            timer: 2000,
+                            showConfirmButton: false
                     });
-                });
-                $('.add-to-wishlist').on('click', function (e) {
-                    e.preventDefault();
-                    var variantId = $(this).data('variant-id');
-                    var quantity = 1; // Default quantity
-                    
-                    // Debug log
-                    console.log("Debug - variantId from data attribute:", variantId);
-                    
-                    // Check if variantId exists
-                    if (!variantId) {
-                        showNotification('Không tìm thấy thông tin sản phẩm. Vui lòng thử lại.', 'error', 3000);
-                        return;
+                    } else {
+                    Swal.fire({
+                    title: "Lỗi!",
+                            text: response.message || 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.',
+                            icon: "error"
+                    });
                     }
-                
-                //Gửi AJAX đến serlvet WishlistControl
-                    $.ajax({
-                        url: 'WishlistControl',
-                        type: 'POST',
-                        data: {
-                            action: 'add',
+                    },
+                    error: function (xhr, status, error) {
+                    console.error("Error adding product to cart: ", error);
+                    if (xhr.status === 401 || xhr.status === 403) {
+                    var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.';
+                    Swal.fire({
+                    title: "Cần đăng nhập!",
+                            text: errorMessage,
+                            icon: "warning",
+                            confirmButtonText: "Đăng nhập",
+                            showCancelButton: true,
+                            cancelButtonText: "Hủy"
+                    }).then((result) => {
+                    if (result.isConfirmed) {
+                    window.location.href = "Login.jsp";
+                    }
+                    });
+                    } else {
+                    Swal.fire({
+                    title: "Lỗi!",
+                            text: 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.',
+                            icon: "error"
+                    });
+                    }
+                    }
+            });
+            });
+            $('.add-to-wishlist').on('click', function (e) {
+            e.preventDefault();
+            var variantId = $(this).data('variant-id');
+            var quantity = 1; // Default quantity
+
+            // Debug log
+            console.log("Debug - variantId from data attribute:", variantId);
+            // Check if variantId exists
+            if (!variantId) {
+            showNotification('Không tìm thấy thông tin sản phẩm. Vui lòng thử lại.', 'error', 3000);
+            return;
+            }
+
+            //Gửi AJAX đến serlvet WishlistControl
+            $.ajax({
+            url: 'WishlistControl',
+                    type: 'POST',
+                    data: {
+                    action: 'add',
                             variant_id: variantId,
                             quantity: quantity
-                        },
-                        dataType: 'json',
-                        //JS xử lý kết quả
-                        success: function (response) {
-                            console.log("Parsed response: ", response); // kiểm tra
-                            if (response.status === "success") {
-                                Swal.fire({
-                                    title: "Thành công!",
-                                    text: response.message,
-                                    icon: "success",
-                                    timer: 2000,
-                                    showConfirmButton: false
-                                });
-                            } else {
-                                Swal.fire({
-                                    title: "Lỗi!",
-                                    text: response.message || 'Có lỗi xảy ra khi thêm sản phẩm vào wishlist.',
-                                    icon: "error"
-                                });
-                            }
-                        },
-
-                        error: function (xhr, status, error) {
-                            console.error("Error adding product to wishlist: ", error);
-                            if (xhr.status === 401 || xhr.status === 403) {
-                                var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào wishlist.';
-                                Swal.fire({
-                                    title: "Cần đăng nhập!",
-                                    text: errorMessage,
-                                    icon: "warning",
-                                    confirmButtonText: "Đăng nhập",
-                                    showCancelButton: true,
-                                    cancelButtonText: "Hủy"
-                                }).then((result) => {
-                                    if (result.isConfirmed) {
-                                        window.location.href = "Login.jsp";
-                                    }
-                                });
-                            } else {
-                                Swal.fire({
-                                    title: "Lỗi!",
-                                    text: 'Có lỗi xảy ra khi thêm sản phẩm vào wishlist.',
-                                    icon: "error"
-                                });
-                            }
-                        }
+                    },
+                    dataType: 'json',
+                    //JS xử lý kết quả
+                    success: function (response) {
+                    console.log("Parsed response: ", response); // kiểm tra
+                    if (response.status === "success") {
+                    Swal.fire({
+                    title: "Thành công!",
+                            text: response.message,
+                            icon: "success",
+                            timer: 2000,
+                            showConfirmButton: false
                     });
-                });
+                    } else {
+                    Swal.fire({
+                    title: "Lỗi!",
+                            text: response.message || 'Có lỗi xảy ra khi thêm sản phẩm vào wishlist.',
+                            icon: "error"
+                    });
+                    }
+                    },
+                    error: function (xhr, status, error) {
+                    console.error("Error adding product to wishlist: ", error);
+                    if (xhr.status === 401 || xhr.status === 403) {
+                    var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào wishlist.';
+                    Swal.fire({
+                    title: "Cần đăng nhập!",
+                            text: errorMessage,
+                            icon: "warning",
+                            confirmButtonText: "Đăng nhập",
+                            showCancelButton: true,
+                            cancelButtonText: "Hủy"
+                    }).then((result) => {
+                    if (result.isConfirmed) {
+                    window.location.href = "Login.jsp";
+                    }
+                    });
+                    } else {
+                    Swal.fire({
+                    title: "Lỗi!",
+                            text: 'Có lỗi xảy ra khi thêm sản phẩm vào wishlist.',
+                            icon: "error"
+                    });
+                    }
+                    }
+            });
+            });
             });
         </script>
 
@@ -447,82 +443,179 @@
             const chatbotForm = document.getElementById("chatbot-form");
             const chatbotInput = document.getElementById("chatbot-input");
             const chatbotMessages = document.getElementById("chatbot-messages");
-
             chatbotToggle.onclick = () => {
-                chatbotContainer.style.display = chatbotContainer.style.display === "none" ? "flex" : "none";
+            chatbotContainer.style.display = chatbotContainer.style.display === "none" ? "flex" : "none";
             };
-
             function appendMessage(sender, text) {
-                const bubble = document.createElement("div");
-                bubble.className = `chat-bubble ${sender}`;
+            const bubble = document.createElement("div");
+            bubble.className = `chat-bubble ${sender}`;
+            const avatar = document.createElement("img");
+            avatar.className = "chat-avatar";
+            avatar.src = sender === "user" ? "https://cdn-icons-png.flaticon.com/512/1144/1144760.png" : "https://cdn-icons-png.flaticon.com/512/4712/4712107.png";
+            const msg = document.createElement("div");
+            msg.className = "chat-text";
+            msg.textContent = text;
+            if (sender === "user") {
+            bubble.appendChild(msg);
+            bubble.appendChild(avatar);
+            } else {
+            bubble.appendChild(avatar);
+            bubble.appendChild(msg);
+            }
 
-                const avatar = document.createElement("img");
-                avatar.className = "chat-avatar";
-                avatar.src = sender === "user" ? "https://cdn-icons-png.flaticon.com/512/1144/1144760.png" : "https://cdn-icons-png.flaticon.com/512/4712/4712107.png";
-
-                const msg = document.createElement("div");
-                msg.className = "chat-text";
-                msg.textContent = text;
-
-                if (sender === "user") {
-                    bubble.appendChild(msg);
-                    bubble.appendChild(avatar);
-                } else {
-                    bubble.appendChild(avatar);
-                    bubble.appendChild(msg);
-                }
-
-                chatbotMessages.appendChild(bubble);
-                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            chatbotMessages.appendChild(bubble);
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
             }
 
             async function sendMessage(message) {
-                appendMessage("user", message);
-                appendMessage("bot", "Đang trả lời...");
+            appendMessage("user", message);
+            appendMessage("bot", "Đang trả lời...");
+            try {
+            const res = await fetch("chatbot", {
+            method: "POST",
+                    headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: "message=" + encodeURIComponent(message)
+            });
+            const data = await res.json();
+            // Xóa "Đang trả lời..."
+            const bubbles = document.querySelectorAll(".chat-bubble.bot");
+            if (bubbles.length > 0) {
+            const last = bubbles[bubbles.length - 1];
+            last.remove();
+            }
 
-                try {
-                    const res = await fetch("chatbot", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/x-www-form-urlencoded"
-                        },
-                        body: "message=" + encodeURIComponent(message)
-                    });
-
-                    const data = await res.json();
-                    // Xóa "Đang trả lời..."
-                    const bubbles = document.querySelectorAll(".chat-bubble.bot");
-                    if (bubbles.length > 0) {
-                        const last = bubbles[bubbles.length - 1];
-                        last.remove();
-                    }
-
-                    appendMessage("bot", data.reply);
-                } catch (err) {
-                    appendMessage("bot", "Xin lỗi, có lỗi xảy ra.");
-                    console.error(err);
-                }
+            appendMessage("bot", data.reply);
+            } catch (err) {
+            appendMessage("bot", "Xin lỗi, có lỗi xảy ra.");
+            console.error(err);
+            }
             }
 
             chatbotForm.onsubmit = function (e) {
-                e.preventDefault();
-                const msg = chatbotInput.value.trim();
-                if (!msg)
+            e.preventDefault();
+            const msg = chatbotInput.value.trim();
+            if (!msg)
                     return;
-                chatbotInput.value = "";
-                sendMessage(msg);
+            chatbotInput.value = "";
+            sendMessage(msg);
             };
-
             document.querySelectorAll(".quick-questions button").forEach(btn => {
-                btn.onclick = () => sendMessage(btn.dataset.q);
+            btn.onclick = () => sendMessage(btn.dataset.q);
             });
+            async function loadChatHistory() {
+            try {
+            const res = await fetch("chat");
+            console.log("Chat API Response status:", res.status);
+            if (res.status === 401) {
+            document.getElementById('chat-content').innerHTML = "<div style='padding:16px;'>Bạn cần đăng nhập để sử dụng chat!</div>";
+            return;
+            }
+            if (!res.ok) {
+            console.error("Chat API Error:", res.statusText);
+            document.getElementById('chat-content').innerHTML = "<div style='padding:16px;'>Không thể tải lịch sử chat!</div>";
+            return;
+            }
 
-            document.getElementById('open-chat-btn').onclick = function() {
-                document.getElementById('chat-popup').style.display = 'block';
+            const messages = await res.json();
+            console.log("Chat messages received:", messages); // Check data format
+
+            const chatContent = document.getElementById('chat-content');
+            chatContent.innerHTML = "";
+            if (!messages || messages.length === 0) {
+            chatContent.innerHTML = "<div style='padding:16px;'>Chưa có tin nhắn nào</div>";
+            return;
+            }
+
+            const currentUserId = ${sessionScope.acc.user_id}; // Lấy ID user từ session
+
+            messages.forEach(msg => {
+            // Log để debug
+            console.log("Processing message:", msg);
+            const isSale = msg.senderId === currentUserId; // Kiểm tra người gửi có phải là sale không
+            const align = isSale ? "right" : "left";
+            const bubbleColor = isSale ? "#007bff" : "#e9ecef";
+            const color = isSale ? "white" : "black";
+            const timestamp = new Date(msg.sendAt).toLocaleString(); // Thêm thời gian gửi
+
+            chatContent.innerHTML += `
+                <div style="text-align: ${align}; margin-bottom: 12px;">
+                    <div style="background: ${bubbleColor}; color: ${color}; border-radius: 8px; padding: 8px 12px; display: inline-block;">
+                        <div>${msg.message}</div>
+                        <div style="font-size: 0.8em; opacity: 0.7; margin-top: 4px;">${timestamp}</div>
+                    </div>
+                </div>
+            `;
+            });
+            chatContent.scrollTop = chatContent.scrollHeight;
+            } catch (error) {
+            console.error("Error loading chat history:", error);
+            document.getElementById('chat-content').innerHTML = "<div style='padding:16px; color: red;'>Lỗi khi tải tin nhắn: " + error.message + "</div>";
+            }
+            }
+
+            async function sendChatMessage(message) {
+            const res = await fetch("chat", {
+            method: "POST",
+                    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+                    body: "message=" + encodeURIComponent(message)
+            });
+            if (res.status === 401) {
+            document.getElementById('chat-content').innerHTML = "<div style='padding:16px;'>Bạn cần đăng nhập để sử dụng chat!</div>";
+            return;
+            }
+            loadChatHistory();
+            }
+
+            // Sự kiện mở popup chat
+            const openBtn = document.getElementById('open-chat-btn');
+            if (openBtn) {
+            openBtn.onclick = function () {
+            document.getElementById('chat-popup').style.display = 'block';
+            loadChatHistory();
             };
-            document.getElementById('close-chat-btn').onclick = function() {
-                document.getElementById('chat-popup').style.display = 'none';
+            }
+            // Đóng popup chat
+            const closeBtn = document.getElementById('close-chat-btn');
+            if (closeBtn) {
+            closeBtn.onclick = function () {
+            document.getElementById('chat-popup').style.display = 'none';
             };
+            }
+            // Thêm form gửi tin nhắn vào chat-popup nếu chưa có
+            const chatPopup = document.getElementById('chat-popup');
+            if (chatPopup && !document.getElementById('chat-popup-form')) {
+            const form = document.createElement('form');
+            form.id = 'chat-popup-form';
+            form.innerHTML = `
+                    <input type="text" id="chat-popup-input" placeholder="Nhập tin nhắn..." style="width:70%;" required />
+                    <button type="submit">Gửi</button>
+                `;
+            chatPopup.appendChild(form);
+            form.onsubmit = function (e) {
+            e.preventDefault();
+            const msg = document.getElementById('chat-popup-input').value.trim();
+            if (!msg)
+                    return;
+            document.getElementById('chat-popup-input').value = "";
+            sendChatMessage(msg);
+            };
+            }
+
+            // Thêm vào cuối file
+            let chatRefreshInterval;
+            function startChatRefresh() {
+            // Refresh mỗi 5 giây
+            chatRefreshInterval = setInterval(loadChatHistory, 5000);
+            }
+
+            function stopChatRefresh() {
+            if (chatRefreshInterval) {
+            clearInterval(chatRefreshInterval);
+            }
+            }
+
         </script>
 
     </body>

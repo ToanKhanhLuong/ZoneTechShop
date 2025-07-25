@@ -635,12 +635,12 @@
                                         </div>
                                     </div>
                                     
-                                    <c:if test="${order.promotionId != null && order.promotionId > 0}">
+                                    <c:if test="${order.discountId != null && order.discountId > 0}">
                                         <div class="order-info-card">
                                             <div class="order-info-label">Mã khuyến mãi</div>
                                             <div class="order-info-value">
                                                 <i class="fa fa-gift"></i>
-                                                #${order.promotionId}
+                                                #${order.discountId}
                                             </div>
                                         </div>
                                     </c:if>

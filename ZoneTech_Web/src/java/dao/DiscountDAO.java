@@ -147,20 +147,66 @@ public class DiscountDAO extends DBContext {
         return list;
     }
 
-    // Test method
+    // Test methods
     public static void main(String[] args) {
         try {
             DiscountDAO dao = new DiscountDAO();
+            
+            // Test 1: Test getDiscountById với ID hợp lệ
+            System.out.println("\n=== Test 1: Get Discount with valid ID ===");
+            Discount discount1 = dao.getDiscountById(1); // Thay số 1 bằng ID thực tế trong DB của bạn
+            if (discount1 != null) {
+                System.out.println("✓ Found discount:");
+                System.out.println("  - ID: " + discount1.getDiscount_id());
+                System.out.println("  - Name: " + discount1.getName());
+                System.out.println("  - Type: " + discount1.getDiscount_type());
+                System.out.println("  - Value: " + discount1.getDiscount_value());
+                System.out.println("  - Active: " + discount1.isIs_active());
+                System.out.println("  - Start Date: " + discount1.getStart_date());
+                System.out.println("  - End Date: " + discount1.getEnd_date());
+            } else {
+                System.out.println("✗ Test 1 failed: No discount found with ID 1");
+            }
 
-            // Test getAllDiscounts
-            List<Discount> discounts = dao.getAllDiscounts();
-            System.out.println("\nAll discounts:");
-            for (Discount d : discounts) {
-                System.out.println(d.toString());
+            // Test 2: Test getDiscountById với ID không tồn tại
+            System.out.println("\n=== Test 2: Get Discount with invalid ID ===");
+            Discount discount2 = dao.getDiscountById(-1);
+            if (discount2 == null) {
+                System.out.println("✓ Test passed: Correctly returned null for invalid ID");
+            } else {
+                System.out.println("✗ Test 2 failed: Should return null for invalid ID");
+            }
+
+            // Test 3: Test getDiscountById với ID = 0
+            System.out.println("\n=== Test 3: Get Discount with ID = 0 ===");
+            Discount discount3 = dao.getDiscountById(0);
+            if (discount3 == null) {
+                System.out.println("✓ Test passed: Correctly returned null for ID = 0");
+            } else {
+                System.out.println("✗ Test 3 failed: Should return null for ID = 0");
+            }
+
+            // Test 4: Test getActiveDiscounts
+            System.out.println("\n=== Test 4: Get All Active Discounts ===");
+            List<Discount> activeDiscounts = dao.getActiveDiscounts();
+            if (activeDiscounts != null) {
+                System.out.println("✓ Found " + activeDiscounts.size() + " active discounts");
+                for (Discount d : activeDiscounts) {
+                    System.out.println("\nDiscount Details:");
+                    System.out.println("  - ID: " + d.getDiscount_id());
+                    System.out.println("  - Name: " + d.getName());
+                    System.out.println("  - Type: " + d.getDiscount_type());
+                    System.out.println("  - Value: " + d.getDiscount_value());
+                    System.out.println("  - Active: " + d.isIs_active());
+                    System.out.println("  - Start Date: " + d.getStart_date());
+                    System.out.println("  - End Date: " + d.getEnd_date());
+                }
+            } else {
+                System.out.println("✗ Test 4 failed: getActiveDiscounts returned null");
             }
 
         } catch (Exception e) {
-            System.out.println("Error in main: " + e.getMessage());
+            System.out.println("\n✗ Test failed with exception: " + e.getMessage());
             e.printStackTrace();
         }
     }

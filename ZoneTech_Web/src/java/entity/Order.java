@@ -14,7 +14,7 @@ public class Order {
     private java.sql.Date orderDate;
     private double totalPrice;
     private String status;
-    private Integer promotionId;
+    private Integer discountId;
     private String address;
     private String ward;
     private String district;
@@ -25,13 +25,13 @@ public class Order {
     public Order() {
     }
 
-    public Order(int orderId, int userId, java.sql.Date orderDate, double totalPrice, String status, int promotionId, Double shipcod) {
+    public Order(int orderId, int userId, java.sql.Date orderDate, double totalPrice, String status, int discountId, Double shipcod) {
         this.orderId = orderId;
         this.userId = userId;
         this.orderDate = orderDate;
         this.totalPrice = totalPrice;
         this.status = status;
-        this.promotionId = promotionId;
+        this.discountId = discountId;
         this.shipcod = shipcod;
     }
 
@@ -76,12 +76,11 @@ public class Order {
         this.status = status;
     }
 
-    public Integer getPromotionId() {
-        return promotionId;
+    public Integer getDiscountId() {
+        return discountId;
     }
-
-    public void setPromotionId(int promotionId) {
-        this.promotionId = promotionId;
+    public void setDiscountId(int discountId) {
+        this.discountId = discountId;
     }
 
     public String getAddress() {
@@ -125,7 +124,7 @@ public class Order {
                 ", orderDate=" + orderDate +
                 ", totalPrice=" + totalPrice +
                 ", status='" + status + '\'' +
-                ", promotionId=" + promotionId +
+                ", discountId=" + discountId +
                 ", shipcod=" + shipcod +
                 '}';
     }

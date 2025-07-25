@@ -159,6 +159,52 @@
                 background-color: #fff !important; /* Ensure white background */
                 border: 1px solid #ddd !important;
             }
+            .price-summary {
+                border: 1px solid #ddd;
+                padding: 15px;
+                border-radius: 8px;
+                background: #f9f9f9;
+            }
+            .summary-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 10px;
+                padding: 5px 0;
+            }
+            .summary-item:not(:last-child) {
+                border-bottom: 1px dashed #ddd;
+            }
+            .summary-item.discount {
+                color: #D10024;
+            }
+            .summary-item.total {
+                border-top: 2px solid #ddd;
+                margin-top: 10px;
+                padding-top: 10px;
+                font-weight: bold;
+                font-size: 1.2em;
+            }
+            .price {
+                font-weight: 600;
+            }
+            #totalPayment {
+                font-size: 1.2em;
+                font-weight: bold;
+                color: #D10024;
+                text-align: right;
+                border: none;
+                background: transparent;
+                width: auto;
+                padding: 0;
+            }
+            #shipFee {
+                text-align: right;
+                border: none;
+                background: transparent;
+                width: auto;
+                padding: 0;
+            }
         </style>
     </head>
     <body>
@@ -220,61 +266,110 @@
                 </div>
             </div>
 
-            <div class="checkout-section">
-                <h4><i class="fas fa-map-marker-alt"></i> Thông Tin Giao Hàng</h4>
-                <form action="payment" method="post">
-                    <input type="hidden" name="totalBill" value="${cartTotal}">
-                    <div class="form-row">
-                        <div class="form-group col-md-6">
-                            <label for="fullname">Họ tên</label>
-                            <input type="text" id="fullname" name="fullname" class="form-control" required value="${sessionScope.acc != null ? sessionScope.acc.name : ''}">
-                        </div>
-                        <div class="form-group col-md-6">
-                            <label for="email">Email</label>
-                            <input type="email" id="email" name="email" class="form-control" required value="${sessionScope.acc != null ? sessionScope.acc.email : ''}">
-                        </div>
-                        <div class="form-group col-md-6">
-                            <label for="phone">Số điện thoại</label>
-                            <input type="text" id="phone" name="phone" class="form-control" required value="${sessionScope.acc != null ? sessionScope.acc.phone : ''}">
-                        </div>
-                        <div class="form-group col-md-6">
-                            <label for="address">Địa chỉ chi tiết</label>
-                            <input type="text" id="address" name="address" class="form-control" required value="${sessionScope.acc != null ? sessionScope.acc.address : ''}">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="province">Tỉnh/Thành phố</label>
-                            <select id="province" name="province" class="form-control" required></select>
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="district">Quận/Huyện</label>
-                            <select id="district" name="district" class="form-control" required></select>
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="ward">Phường/Xã</label>
-                            <select id="ward" name="ward" class="form-control" required></select>
-                        </div>
-                        <div class="form-group col-md-6">
-                            <label for="paymentMethod">Phương thức thanh toán</label>
-                            <select id="paymentMethod" name="paymentMethodId" class="form-control" required>
-                                <c:forEach var="pm" items="${paymentMethods}">
-                                    <option value="${pm.paymentMethodId}">${pm.name}</option>
-                                </c:forEach>
-                            </select>
-                        </div>
-                        <div class="form-group col-md-6">
-                            <label>Phí vận chuyển (GHN):</label>
-                            <input type="text" id="shipFee" class="form-control" readonly value="Đang tính...">
-                            <input type="hidden" name="shipFee" id="shipFeeHidden">
-                        </div>
-                        <div class="form-group col-12">
-                            <label>Tổng thanh toán:</label>
-                            <input type="text" id="totalPayment" class="form-control form-control-lg total-price-display" readonly value="${totalPayment != null ? totalPayment : ''}">
+            <div class="row">
+                <form action="payment" id="frmCreateOrder" method="post">
+                    <!-- Phần Thông Tin Giao Hàng -->
+                    <div class="col-md-8">
+                        <div class="checkout-section">
+                            <h4><i class="fas fa-map-marker-alt"></i> Thông Tin Giao Hàng</h4>
+                            <input type="hidden" name="totalBill" value="${totalPayment}">
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="fullname">Họ tên</label>
+                                    <input type="text" id="fullname" name="fullname" class="form-control" required value="${sessionScope.acc != null ? sessionScope.acc.name : ''}">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="email">Email</label>
+                                    <input type="email" id="email" name="email" class="form-control" required value="${sessionScope.acc != null ? sessionScope.acc.email : ''}">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="phone">Số điện thoại</label>
+                                    <input type="text" id="phone" name="phone" class="form-control" required value="${sessionScope.acc != null ? sessionScope.acc.phone : ''}">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="address">Địa chỉ chi tiết</label>
+                                    <input type="text" id="address" name="address" class="form-control" required value="${sessionScope.acc != null ? sessionScope.acc.address : ''}">
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label for="province">Tỉnh/Thành phố</label>
+                                    <select id="province" name="province" class="form-control" required></select>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label for="district">Quận/Huyện</label>
+                                    <select id="district" name="district" class="form-control" required></select>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label for="ward">Phường/Xã</label>
+                                    <select id="ward" name="ward" class="form-control" required></select>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="paymentMethod">Phương thức thanh toán</label>
+                                    <select id="paymentMethod" name="paymentMethodId" class="form-control" required>
+                                        <c:forEach var="pm" items="${paymentMethods}">
+                                            <option value="${pm.paymentMethodId}">${pm.name}</option>
+                                        </c:forEach>
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="voucher">Chọn Voucher</label>
+                                    <select id="voucher" name="discountId" class="form-control">
+                                        <option value="">-- Chọn voucher --</option>
+                                        <c:forEach var="voucher" items="${activeVouchers}">
+                                            <option value="${voucher.discount_id}" 
+                                                    <c:if test="${voucher.discount_id == selectedDiscountId}">selected</c:if>>
+                                                ${voucher.name} - 
+                                                <c:choose>
+                                                    <c:when test="${voucher.discount_type == 'percentage'}">
+                                                        Giảm ${voucher.discount_value}%
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        Giảm ${voucher.discount_value}đ
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </option>
+                                        </c:forEach>
+                                    </select>
+                                    <c:if test="${appliedDiscount != null}">
+                                        <small class="text-success">
+                                            <i class="fas fa-check-circle"></i>
+                                            Đã áp dụng mã giảm giá: ${appliedDiscount.name}
+                                        </small>
+                                    </c:if>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="text-right mt-4">
-                        <button type="submit" class="btn btn-success btn-lg">
-                            <i class="fas fa-check-circle"></i> Thanh Toán Ngay
-                        </button>
+
+                    <!-- Phần Chi Tiết Thanh Toán -->
+                    <div class="col-md-4">
+                        <div class="price-summary">
+                            <h4><i class="fas fa-money-bill"></i> Chi Tiết Thanh Toán</h4>
+                            <div class="summary-item">
+                                <label>Tổng tiền hàng:</label>
+                                <span class="price"><fmt:formatNumber value="${cartTotal}" type="number" minFractionDigits="0"/> đ</span>
+                            </div>
+                            <c:if test="${appliedDiscount != null}">
+                                <div class="summary-item discount">
+                                    <label>Giảm giá (${appliedDiscount.name}):</label>
+                                    <span class="price">-<fmt:formatNumber value="${discountAmount}" type="number" minFractionDigits="0"/> đ</span>
+                                </div>
+                            </c:if>
+                            <div class="summary-item">
+                                <label>Phí vận chuyển (GHN):</label>
+                                <input type="text" id="shipFee" class="form-control" readonly value="Đang tính...">
+                                <input type="hidden" name="shipFee" id="shipFeeHidden">
+                            </div>
+                            <div class="summary-item total">
+                                <label>Tổng thanh toán:</label>
+                                <input type="text" id="totalPayment" class="form-control form-control-lg total-price-display" readonly>
+                            </div>
+
+                            <div class="text-right mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg" id="payBtn" >
+                                    <i class="fas fa-credit-card"></i> Thanh toán
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -334,6 +429,44 @@
 
                 // Initialize total payment on page load
                 updateTotalPayment();
+
+                // Xử lý khi người dùng chọn voucher
+                $('#voucher').change(function() {
+                    var selectedDiscountId = $(this).val();
+                    console.log("Selected discount ID: " + selectedDiscountId);
+                    // Tạo form ẩn và submit
+                    var form = $('<form></form>');
+                    form.attr('method', 'get');
+                    form.attr('action', 'CartControl');
+                    
+                    // Thêm action checkout
+                    var actionInput = $('<input />');
+                    actionInput.attr('type', 'hidden');
+                    actionInput.attr('name', 'action');
+                    actionInput.attr('value', 'checkout');
+                    form.append(actionInput);
+                    
+                    // Thêm discountId
+                    var discountInput = $('<input />');
+                    discountInput.attr('type', 'hidden');
+                    discountInput.attr('name', 'discountId');
+                    discountInput.attr('value', selectedDiscountId);
+                    form.append(discountInput);
+                    
+                    // Thêm shipFee nếu có
+                    var shipFee = $('#shipFee').val();
+                    if (shipFee) {
+                        var shipFeeInput = $('<input />');
+                        shipFeeInput.attr('type', 'hidden');
+                        shipFeeInput.attr('name', 'shipFee');
+                        shipFeeInput.attr('value', shipFee);
+                        form.append(shipFeeInput);
+                    }
+                    
+                    // Thêm form vào body và submit
+                    $('body').append(form);
+                    form.submit();
+                });
             });
 
             // Function to decode UTF-8 for address names
@@ -468,16 +601,47 @@
                 }
             }
 
-            // Get cartTotal from server (rendered into JS)
-            var cartTotal = Number('${cartTotal}');
+            // Lưu các giá trị từ server
+            const initialCartTotal = parseFloat('${cartTotal}');
+            const initialDiscountAmount = parseFloat('${discountAmount != null ? discountAmount : 0}');
 
             function updateTotalPayment() {
                 const shipFeeStr = document.getElementById('shipFeeHidden').value;
-                const shipFee = Number(shipFeeStr) || 0; // Use the hidden input for the numeric value
-
-                const total = cartTotal + shipFee;
-                document.getElementById('totalPayment').value = total.toLocaleString() + ' đ';
+                const shipFee = Number(shipFeeStr) || 0;
+                
+                // Tổng sau giảm giá
+                const totalAfterDiscount = initialCartTotal - initialDiscountAmount;
+                
+                // Tổng cuối cùng = (Tổng hàng - Giảm giá) + Phí ship
+                const finalTotal = totalAfterDiscount + shipFee;
+                
+                // Hiển thị tổng thanh toán
+                document.getElementById('totalPayment').value = finalTotal.toLocaleString() + ' đ';
             }
+
+            // Gọi hàm khi trang load và khi có thay đổi về ship fee
+            document.addEventListener('DOMContentLoaded', updateTotalPayment);
+
+            // Cập nhật khi phí ship thay đổi
+            document.getElementById('shipFeeHidden').addEventListener('change', updateTotalPayment);
+
+            // Cập nhật khi chọn voucher
+            $('#voucher').change(function() {
+                var selectedDiscountId = $(this).val();
+                var form = $('<form></form>');
+                form.attr('method', 'get').attr('action', 'CartControl');
+                form.append($('<input />').attr('type', 'hidden').attr('name', 'action').attr('value', 'checkout'));
+                form.append($('<input />').attr('type', 'hidden').attr('name', 'discountId').attr('value', selectedDiscountId));
+                
+                // Thêm shipFee vào form nếu có
+                var shipFee = $('#shipFeeHidden').val();
+                if (shipFee) {
+                    form.append($('<input />').attr('type', 'hidden').attr('name', 'shipFee').attr('value', shipFee));
+                }
+                
+                $('body').append(form);
+                form.submit();
+            });
         </script>
     </body>
 </html>

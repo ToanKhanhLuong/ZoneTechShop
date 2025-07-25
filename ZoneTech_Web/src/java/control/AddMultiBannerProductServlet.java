@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 
 @WebServlet("/add-multi-banner-product")
 public class AddMultiBannerProductServlet extends HttpServlet {
@@ -18,7 +19,12 @@ public class AddMultiBannerProductServlet extends HttpServlet {
         BannerDAO bannerDAO = new BannerDAO();
         if (productIds != null) {
             for (String pid : productIds) {
-                bannerDAO.addProductToBanner(bannerId, Integer.parseInt(pid));
+                int productId = Integer.parseInt(pid);
+                // Kiểm tra sản phẩm đã thuộc banner nào chưa
+                if (!bannerDAO.isProductInAnyBanner(productId)) {
+                    bannerDAO.addProductToBanner(bannerId, productId);
+                }
+                // Nếu đã thuộc banner khác thì bỏ qua
             }
         }
         response.sendRedirect("manage-banner-products?banner_id=" + bannerId);
