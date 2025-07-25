@@ -115,6 +115,19 @@
             e.preventDefault();
             var productId = $(this).data('product-id');
             var quantity = 1; // Default quantity
+            var $button = $(this);
+            var stock = $button.data('stock');
+
+            // Kiểm tra stock trước khi thêm vào giỏ hàng
+            if (stock <= 0) {
+                Swal.fire({
+                    title: "Hết hàng!",
+                    text: "Sản phẩm này hiện đã hết hàng",
+                    icon: "warning",
+                    confirmButtonText: "OK"
+                });
+                return;
+            }
 
             //Gửi AJAX đến serlvet CartControl
             $.ajax({

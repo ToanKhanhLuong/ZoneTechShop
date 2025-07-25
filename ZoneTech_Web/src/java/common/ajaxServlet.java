@@ -115,7 +115,12 @@ public class ajaxServlet extends HttpServlet {
         Order order = new Order();
         order.setUserId(userId);
         order.setTotalPrice(totalPayment);
-        order.setDiscountId(Integer.parseInt(discountId));
+        // Set discount ID nếu có
+        if (discountId != null && !discountId.trim().isEmpty()) {
+            order.setDiscountId(Integer.parseInt(discountId));
+        } else {
+            order.setDiscountId(null); // Set null khi không có mã giảm giá
+        }
         order.setAddress(req.getParameter("address"));
         order.setWard(wardName);
         order.setDistrict(districtName);
@@ -149,6 +154,7 @@ public class ajaxServlet extends HttpServlet {
         payment.setPaymentMethodId(paymentMethodId);
         payment.setPaymentStatus("Pending");
         new PaymentDAO().insert(payment);
+        
         // 4. Tạo Invoice (Pending)
         dao.InvoiceDAO invoiceDAO = new dao.InvoiceDAO();
         entity.Invoice invoice = new entity.Invoice();
@@ -228,6 +234,11 @@ public class ajaxServlet extends HttpServlet {
                         if (cart != null) {
                             cartDAO.clearCart(cart.getCart_id());
                         }
+                        
+                        // Trừ stock trong kho
+                        dao.ProductStockDAO stockDAO = new dao.ProductStockDAO();
+                        stockDAO.reduceStockForOrder(payment.getOrderId());
+                        
             resp.sendRedirect("paymentResult.jsp?offline=1");
         }
     }

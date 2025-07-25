@@ -58,7 +58,17 @@
                                                 </div>
                                             </div>
                                             <div class="add-to-cart">
-                                                <button class="add-to-cart-btn" data-product-id="<c:out value='${product.product_id}'/>"><i class="fa fa-shopping-cart"></i> add to cart</button>
+                                                <button class="add-to-cart-btn" data-product-id="<c:out value='${product.product_id}'/>" data-stock="<c:out value='${product.stock}'/>">
+                                                    <i class="fa fa-shopping-cart"></i> 
+                                                    <c:choose>
+                                                        <c:when test="${product.stock > 0}">
+                                                            add to cart
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <span style="color: #ff0000;">Hết hàng</span>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </button>
                                             </div>
                                         </div>
                                         <!-- /product -->

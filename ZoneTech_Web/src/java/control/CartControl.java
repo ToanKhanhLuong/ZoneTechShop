@@ -119,6 +119,14 @@ public class CartControl extends HttpServlet {
                         request.setAttribute("cartTotal", total);
                         System.out.println("Debug - Cart total: " + total);
                         
+                        // Lấy wishlist items của user
+                        dao.WishlistDAO wishlistDAO = new dao.WishlistDAO();
+                        entity.Wishlist wishlist = wishlistDAO.getWishlistByUserId(user.getUser_id());
+                        if (wishlist != null) {
+                            List<entity.WishlistItem> wishlistItems = wishlistDAO.getWishlistItemsByWishlistId(wishlist.getWishlist_id());
+                            request.setAttribute("wishlistItems", wishlistItems);
+                        }
+                        
                         // Debug session attributes
                         System.out.println("Debug - Session attributes before forwarding:");
                         java.util.Enumeration<String> attributeNames = session.getAttributeNames();
@@ -260,14 +268,19 @@ public class CartControl extends HttpServlet {
                     break;
                     //update sản phẩm trong Cart
                 case "update":
-                    int updateItemId = Integer.parseInt(request.getParameter("cartItemId"));
-                    int newQuantity = Integer.parseInt(request.getParameter("quantity"));
-                    if (newQuantity <= 0) {
-                        cartDAO.deleteCartItem(updateItemId);
-                    } else {
-                        cartDAO.updateCartItemQuantity(updateItemId, newQuantity);
+                    try {
+                        int updateItemId = Integer.parseInt(request.getParameter("cartItemId"));
+                        int newQuantity = Integer.parseInt(request.getParameter("quantity"));
+                        if (newQuantity <= 0) {
+                            cartDAO.deleteCartItem(updateItemId);
+                        } else {
+                            cartDAO.updateCartItemQuantity(updateItemId, newQuantity);
+                        }
+                        response.sendRedirect("CartControl?action=view");
+                    } catch (NumberFormatException e) {
+                        System.out.println("Debug - Error parsing quantity: " + e.getMessage());
+                        response.sendRedirect("CartControl?action=view");
                     }
-                    response.sendRedirect("CartControl?action=view");
                     break;
                 case "updateCheckout":
                     try {
@@ -278,7 +291,7 @@ public class CartControl extends HttpServlet {
                         int newCheckoutQuantity = currentQuantity;
                         if ("increase".equals(updateType)) {
                             newCheckoutQuantity = currentQuantity + 1;
-                        } else if ("decrease".equals(updateType)) {
+                        } else if ("decrease".equals(updateType) && currentQuantity > 1) {
                             newCheckoutQuantity = currentQuantity - 1;
                         }
                         
@@ -287,6 +300,9 @@ public class CartControl extends HttpServlet {
                         } else {
                             cartDAO.updateCartItemQuantity(updateCheckoutItemId, newCheckoutQuantity);
                         }
+                        response.sendRedirect("CartControl?action=checkout");
+                    } catch (NumberFormatException e) {
+                        System.out.println("Debug - Error parsing quantity: " + e.getMessage());
                         response.sendRedirect("CartControl?action=checkout");
                     } catch (Exception e) {
                         System.out.println("Debug - Error in updateCheckout: " + e.getMessage());

@@ -46,7 +46,7 @@
                         <p class="empty-description">
                             Hãy thêm ít nhất 2 sản phẩm vào danh sách để bắt đầu so sánh
                         </p>
-                        <a href="PCConfig.jsp" class="btn btn-primary">
+                        <a href="productList" class="btn btn-primary">
                             <i class="fas fa-plus"></i>
                             Thêm Sản Phẩm
                         </a>
@@ -75,7 +75,7 @@
                         </div>
 
                         <div style="display: flex; gap: 15px; justify-content: center;">
-                            <a href="PCConfig.jsp" class="btn btn-primary">
+                            <a href="productList" class="btn btn-primary">
                                 <i class="fas fa-plus"></i>
                                 Thêm Sản Phẩm Thứ 2
                             </a>

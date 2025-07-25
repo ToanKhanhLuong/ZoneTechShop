@@ -666,6 +666,7 @@
                 </h3>
             </div>
             <nav class="sidebar-nav">
+                 <a href="order-packing?service=order-control"><i class="fas fa-box"></i> Đơn hàng</a>
                 <a href="add-product"><i class="fas fa-plus-circle"></i> Thêm sản phẩm mới</a>
                 <a href="manager-product"><i class="fas fa-mobile-alt"></i> Danh sách sản phẩm</a>
                 <a href="manager-category"><i class="fas fa-tags"></i> Danh mục</a>
@@ -675,7 +676,7 @@
                 <a href="ManagerImportBillServlet"><i class="fas fa-file-invoice"></i> Nhập bill</a>
                 <a href="statistics"><i class="fas fa-chart-line"></i> Thống kê</a>
                 <a href="inventory"><i class="fas fa-warehouse"></i> Hàng tồn Kho</a>
-                <a href="LoginCon trol?service=logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+                <a href="LoginControl?service=logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
             </nav>
         </div>
 

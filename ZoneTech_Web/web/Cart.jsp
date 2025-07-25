@@ -11,7 +11,7 @@
 <html>
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>Cart</title>
+        <title>Giỏ hàng</title>
 
         <!-- Google Fonts -->
         <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,700" rel="stylesheet">
@@ -19,7 +19,6 @@
 
         <!-- Bootstrap -->
         <link rel="stylesheet" href="css/bootstrap.min.css"/>
-        <!--        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>-->
 
         <!-- Other Styles -->
         <link rel="stylesheet" href="css/slick.css"/>
@@ -30,15 +29,11 @@
         <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
         <!--        Cart-->
         <link rel="stylesheet" href="css/cart.css" />
-        <!------ Include the above in your HEAD tag ---------->
-
-
     </head>
     <body>
         <!-- HEADER -->
         <jsp:include page="HomePage/Header.jsp"/>
         <!-- /HEADER -->
-        <!--        cart card-->
 
         <div class="container">
             <div class="wrapper wrapper-content animated fadeInRight">
@@ -46,14 +41,13 @@
                     <div class="col-md-9">
                         <div class="ibox">
                             <div class="ibox-title">
-                                <span class="pull-right">(<strong><c:out value="${cartItems.size()}"/></strong>) items</span>
-                                <h5>Items in your cart</h5>
+                                <span class="pull-right">(<strong><c:out value="${cartItems.size()}"/></strong>) sản phẩm</span>
+                                <h5>Giỏ hàng của bạn</h5>
                             </div>
                             <div class="ibox-content">
                                 <div class="table-responsive">
                                     <table class="table shoping-cart-table">
                                         <tbody>
-                                            
                                             <c:set var="totalCartPrice" value="0" />
                                             <c:forEach var="item" items="${cartItems}">
                                                 <c:set var="itemPrice" value="${item.product.price}" />
@@ -85,23 +79,23 @@
                                                             <form action="CartControl" method="post" style="display: inline;">
                                                                 <input type="hidden" name="action" value="delete"/>
                                                                 <input type="hidden" name="cart_item_id" value="<c:out value="${item.cart_item_id}"/>"/>
-                                                                <button type="submit" class="text-muted btn btn-link" style="padding: 0; border: none; background: none;"><i class="fa fa-trash"></i> Remove item</button>
+                                                                <button type="submit" class="text-muted btn btn-link" style="padding: 0; border: none; background: none;"><i class="fa fa-trash"></i> Xóa</button>
                                                             </form>
                                                         </div>
                                                     </td>
                                                     <td>
-                                                        $<fmt:formatNumber value="${itemPrice}" type="number" minFractionDigits="2" maxFractionDigits="2"/>
+                                                        <fmt:formatNumber value="${itemPrice}" type="number" pattern="#,###"/>đ
                                                     </td>
                                                     <td width="65">
                                                         <form action="CartControl" method="post">
                                                             <input type="hidden" name="action" value="update"/>
                                                             <input type="hidden" name="cartItemId" value="<c:out value="${item.cart_item_id}"/>"/>
-                                                            <input type="number" name="quantity" class="form-control" value="<c:out value="${item.quantity}"/>" min="1" onchange="this.form.submit()" style="width: 80px; font-size: 1.15rem;" data-product-stock="${item.product.stock}" data-variant-stock="${item.productVariant != null ? item.productVariant.stock : item.product.stock}" />
+                                                            <input type="number" name="quantity" class="form-control" value="<c:out value="${item.quantity}"/>" min="1" onchange="this.form.submit()" style="width: 80px; font-size: 1.15rem;" />
                                                         </form>
                                                     </td>
                                                     <td>
                                                         <h4>
-                                                            $<fmt:formatNumber value="${subtotal}" type="number" minFractionDigits="2" maxFractionDigits="2"/>
+                                                            <fmt:formatNumber value="${subtotal}" type="number" pattern="#,###"/>đ
                                                         </h4>
                                                     </td>
                                                 </tr>
@@ -113,35 +107,33 @@
                             <div class="ibox-content">
                                 <form action="CartControl" method="get" style="display:inline;">
                                     <input type="hidden" name="action" value="checkout"/>
-                                    <button type="submit" class="btn btn-primary pull-right"><i class="fa fa-shopping-cart"></i> Checkout</button>
+                                    <button type="submit" class="btn btn-primary pull-right"><i class="fa fa-shopping-cart"></i> Thanh toán</button>
                                 </form>
-                                <button class="btn btn-white"><i class="fa fa-arrow-left"></i> Continue shopping</button>
-
+                                <a href="productList" class="btn btn-white"><i class="fa fa-arrow-left"></i> Tiếp tục mua sắm</a>
                             </div>
                         </div>
-
                     </div>
                     <div class="col-md-3">
                         <div class="ibox">
                             <div class="ibox-title">
-                                <h5>Cart Summary</h5>
+                                <h5>Tổng giỏ hàng</h5>
                             </div>
                             <div class="ibox-content">
                                 <span>
-                                    Total
+                                    Tổng tiền
                                 </span>
                                 <h2 class="font-bold">
-                                    $<fmt:formatNumber value="${totalCartPrice}" type="number" minFractionDigits="2" maxFractionDigits="2"/>
+                                    <fmt:formatNumber value="${totalCartPrice}" type="number" pattern="#,###"/>đ
                                 </h2>
 
                                 <hr>
                                 <span class="text-muted small">
-                                    *For United States, Canada and Mexico service charges apply
+                                    *Giá đã bao gồm thuế VAT
                                 </span>
                                 <div class="m-t-sm">
                                     <div class="btn-group">
-                                        <a href="Checkout.jsp" class="btn btn-primary btn-sm"><i class="fa fa-shopping-cart"></i> Checkout</a>
-                                        <a href="./HomePageControl" class="btn btn-white btn-sm"> Cancel</a>
+                                        <a href="Checkout.jsp" class="btn btn-primary btn-sm"><i class="fa fa-shopping-cart"></i> Thanh toán</a>
+                                        <a href="./HomePageControl" class="btn btn-white btn-sm"> Hủy</a>
                                     </div>
                                 </div>
                             </div>
@@ -149,44 +141,46 @@
 
                         <div class="ibox">
                             <div class="ibox-title">
-                                <h5>Support</h5>
+                                <h5>Hỗ trợ</h5>
                             </div>
                             <div class="ibox-content text-center">
-                                <h3><i class="fa fa-phone"></i> +43 100 783 001</h3>
+                                <h3><i class="fa fa-phone"></i> +84 123 456 789</h3>
                                 <span class="small">
-                                    Please contact with us if you have any questions. We are confident that our 30 years experience in IT sector will help to find best solution for your needs.
+                                    Vui lòng liên hệ với chúng tôi nếu bạn có bất kỳ câu hỏi nào. Chúng tôi sẽ hỗ trợ bạn trong thời gian sớm nhất.
                                 </span>
                             </div>
                         </div>
 
                         <div class="ibox">
                             <div class="ibox-content">
-
                                 <p class="font-bold">
-                                    Other products you may be interested
+                                    Sản phẩm trong danh sách yêu thích
                                 </p>
                                 <hr>
-                                <div>
-                                    <a href="#" class="product-name"> Product 1</a>
-                                    <div class="small m-t-xs">
-                                        Many desktop publishing packages and web page editors now.
-                                    </div>
-                                    <div class="m-t text-end">
-
-                                        <a href="#" class="btn btn-xs btn-outline btn-primary">Info <i class="fa fa-long-arrow-right"></i> </a>
-                                    </div>
-                                </div>
-                                <hr>
-                                <div>
-                                    <a href="#" class="product-name"> Product 2</a>
-                                    <div class="small m-t-xs">
-                                        Many desktop publishing packages and web page editors now.
-                                    </div>
-                                    <div class="m-t text-end">
-
-                                        <a href="#" class="btn btn-xs btn-outline btn-primary">Info <i class="fa fa-long-arrow-right"></i> </a>
-                                    </div>
-                                </div>
+                                <c:choose>
+                                    <c:when test="${not empty wishlistItems}">
+                                        <c:forEach var="item" items="${wishlistItems}" begin="0" end="2">
+                                            <div>
+                                                <a href="DetailProductControl?product_id=${item.product.product_id}" class="product-name">
+                                                    <c:out value="${item.product.name}"/>
+                                                </a>
+                                                <div class="small m-t-xs">
+                                                    <fmt:formatNumber value="${item.productVariant != null ? item.productVariant.price : item.product.price}" type="number" pattern="#,###"/>đ
+                                                </div>
+                                                <div class="m-t text-end">
+                                                    <a href="DetailProductControl?product_id=${item.product.product_id}" class="btn btn-xs btn-outline btn-primary">Chi tiết <i class="fa fa-long-arrow-right"></i> </a>
+                                                </div>
+                                            </div>
+                                            <hr>
+                                        </c:forEach>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <div class="text-center text-muted py-3">
+                                            <p>Chưa có sản phẩm nào trong danh sách yêu thích</p>
+                                            <a href="productList" class="btn btn-sm btn-primary mt-2">Xem sản phẩm</a>
+                                        </div>
+                                    </c:otherwise>
+                                </c:choose>
                             </div>
                         </div>
                     </div>
@@ -205,58 +199,5 @@
         <script src="js/jquery.zoom.min.js"></script>
         <script src="js/main.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        <script>
-        // Lưu thông tin tồn kho cho từng item vào JS object
-        var cartStockInfo = {};
-        $(document).ready(function() {
-            $("input[name='quantity']").each(function() {
-                var $form = $(this).closest('form');
-                var cartItemId = $form.find("input[name='cartItemId']").val();
-                var productStock = parseInt($(this).data('product-stock'));
-                var variantStock = $(this).data('variant-stock');
-                variantStock = (variantStock === undefined || variantStock === null || variantStock === "" || isNaN(parseInt(variantStock))) ? null : parseInt(variantStock);
-                // Nếu có variantStock thì kiểm tra theo variant, không thì chỉ kiểm tra theo product
-                var maxStock = (variantStock !== null) ? variantStock : productStock;
-                cartStockInfo[cartItemId] = {
-                    productStock: productStock,
-                    variantStock: variantStock,
-                    maxStock: maxStock
-                };
-                $(this).attr('max', maxStock);
-            });
-            $("input[name='quantity']").on('input', function(e) {
-                var $form = $(this).closest('form');
-                var cartItemId = $form.find("input[name='cartItemId']").val();
-                var newQty = parseInt($(this).val()) || 1;
-                var stockInfo = cartStockInfo[cartItemId];
-                var maxStock = stockInfo.maxStock;
-                if (newQty > maxStock) {
-                    $(this).val(maxStock);
-                    Swal.fire({
-                        title: 'Vượt quá tồn kho!',
-                        text: 'Số lượng bạn chọn vượt quá số lượng còn lại trong kho. Vui lòng chọn số lượng nhỏ hơn hoặc bằng ' + maxStock + '.',
-                        icon: 'warning',
-                        confirmButtonText: 'OK'
-                    });
-                    e.preventDefault();
-                    return false;
-                }
-            });
-            $("input[name='quantity']").on('change', function(e) {
-                var $form = $(this).closest('form');
-                var cartItemId = $form.find("input[name='cartItemId']").val();
-                var newQty = parseInt($(this).val()) || 1;
-                var stockInfo = cartStockInfo[cartItemId];
-                var maxStock = stockInfo.maxStock;
-                if (newQty > maxStock) {
-                    $(this).val(maxStock);
-                    e.preventDefault();
-                    return false;
-                }
-                $form.submit();
-            });
-        });
-        </script>
     </body>
-
 </html>

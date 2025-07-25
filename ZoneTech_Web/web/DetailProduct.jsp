@@ -575,7 +575,39 @@
                                     <dt class="col-3">Warranty</dt>
                                     <dd class="col-9"><c:out value='${product.warranty_period}'/> tháng</dd>
                                 </div>
-
+                                    <div class="featured-category-card mt-4">
+                                    <div class="accordion" id="specAccordion">
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header" id="headingSpec">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSpec" aria-expanded="false" aria-controls="collapseSpec">
+                                                    Thông số kỹ thuật
+                                                </button>
+                                            </h2>
+                                            <div id="collapseSpec" class="accordion-collapse collapse" aria-labelledby="headingSpec" data-bs-parent="#specAccordion">
+                                                <div class="accordion-body">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered align-middle">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th><strong>Tên thông số</strong></th>
+                                                                    <th><strong>Cấu hình</strong></th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <c:forEach var="spec" items="${productVariant.specs}">
+                                                                    <tr>
+                                                                        <td><strong>${spec.displayName}</strong></td>
+                                                                        <td><strong>${spec.specValue} ${spec.unit}</strong></td>
+                                                                    </tr>
+                                                                </c:forEach>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                                 <hr />
 
                                 <div class="row mb-4">
@@ -959,7 +991,8 @@
                                 <div class="mb-4">
                                     <c:forEach var="feedbackProduct" items="${feedbackList2}">
                                         <c:if test="${not fn:containsIgnoreCase(feedbackProduct.status, 'ẩn')}">
-                                            <div class="feedback-card">
+                                           <div class="feedback-card" data-rating="${feedbackProduct.rating}" data-has-image="${not empty feedbackProduct.image_url}">
+
                                                 <div class="feedback-avatar">
                                                     <c:out value="${fn:substring(feedbackProduct.user_name, 0, 1)}"/>
                                                 </div>
@@ -1013,10 +1046,12 @@
                                                 <img src="${relatedProduct.mainImage.image_url}" style="width: 96px; height: 96px; object-fit: cover; border-radius: 4px;" class="img-md img-thumbnail" />
                                             </a>
                                             <div class="info flex-grow-1">
-                                                <a href="DetailProductControl?product_id=${relatedProduct.product_id}" class="nav-link mb-1 text-truncate" style="font-size: 1.1rem; font-weight: 600; color: #333;">
+                                                <a href="DetailProductControl?product_id=${relatedProduct.product_id}" class="nav-link mb-1" style="font-size: 1.1rem; font-weight: 600; color: #333; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                                                     <c:out value='${relatedProduct.name}'/>
                                                 </a>
-                                                <strong class="text-dark" style="font-size: 1.2rem; color: #D10024;">${relatedProduct.price} VNĐ</strong>
+                                                <strong class="text-dark" style="font-size: 1.2rem; color: #D10024;">
+                                                    <fmt:formatNumber value="${relatedProduct.price}" type="number" pattern="#,###"/> VNĐ
+                                                </strong>
                                             </div>
                                         </div>
                                     </c:forEach>
@@ -1630,7 +1665,29 @@
     </script>
     <!-- DEBUG: In ra feedbackList để kiểm tra -->
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
+<script>
+// Feedback filter logic
+$(document).ready(function () {
+    $('.feedback-filter-bar .filter-btn').click(function () {
+        $('.feedback-filter-bar .filter-btn').removeClass('active');
+        $(this).addClass('active');
+        var filter = $(this).text().trim();
+        $('.feedback-card').show();
+        if (filter === 'Có hình ảnh') {
+            $('.feedback-card').filter(function () {
+                return $(this).attr('data-has-image') !== 'true';
+            }).hide();
+        } else if (['5 sao', '4 sao', '3 sao', '2 sao', '1 sao'].includes(filter)) {
+            var star = parseInt(filter);
+            $('.feedback-card').filter(function () {
+                return parseInt($(this).attr('data-rating')) !== star;
+            }).hide();
+        } // 'Tất cả' sẽ show hết
+    });
+});
+</script>
 
 </body>
 </html>

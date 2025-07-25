@@ -25,7 +25,7 @@ public class Order {
     public Order() {
     }
 
-    public Order(int orderId, int userId, java.sql.Date orderDate, double totalPrice, String status, int discountId, Double shipcod) {
+    public Order(int orderId, int userId, java.sql.Date orderDate, double totalPrice, String status, Integer discountId, Double shipcod) {
         this.orderId = orderId;
         this.userId = userId;
         this.orderDate = orderDate;
@@ -79,7 +79,7 @@ public class Order {
     public Integer getDiscountId() {
         return discountId;
     }
-    public void setDiscountId(int discountId) {
+    public void setDiscountId(Integer discountId) {
         this.discountId = discountId;
     }
 

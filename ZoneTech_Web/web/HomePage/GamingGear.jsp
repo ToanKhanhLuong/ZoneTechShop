@@ -12,6 +12,28 @@
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         <title>Gaming Gear</title>
+        <style>
+            .btn-sm {
+                padding: 2px 5px;
+                font-size: 12px;
+                margin-top: 5px;
+                background: #D10024;
+                color: #fff;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            .btn-sm:hover {
+                background: #a8001a;
+            }
+            .btn-sm[data-stock="0"] {
+                background: #ccc;
+                cursor: not-allowed;
+            }
+            .product-widget {
+                margin-bottom: 10px;
+            }
+        </style>
     </head>
     <body>
         <div class="section">
@@ -42,6 +64,17 @@
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
+                                                <button class="add-to-cart-btn btn-sm" data-product-id="<c:out value='${product.product_id}'/>" data-stock="<c:out value='${product.stock}'/>">
+                                                    <i class="fa fa-shopping-cart"></i> 
+                                                    <c:choose>
+                                                        <c:when test="${product.stock > 0}">
+                                                            add to cart
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <span style="color: #ff0000;">Hết hàng</span>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </button>
                                     </div>
                                 </div>
                                 <!-- /product widget -->
@@ -63,6 +96,17 @@
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
+                                                <button class="add-to-cart-btn btn-sm" data-product-id="<c:out value='${product.product_id}'/>" data-stock="<c:out value='${product.stock}'/>">
+                                                    <i class="fa fa-shopping-cart"></i> 
+                                                    <c:choose>
+                                                        <c:when test="${product.stock > 0}">
+                                                            add to cart
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <span style="color: #ff0000;">Hết hàng</span>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </button>
                                     </div>
                                 </div>
                                 <!-- /product widget -->
@@ -95,6 +139,17 @@
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
+                                                <button class="add-to-cart-btn btn-sm" data-product-id="<c:out value='${product.product_id}'/>" data-stock="<c:out value='${product.stock}'/>">
+                                                    <i class="fa fa-shopping-cart"></i> 
+                                                    <c:choose>
+                                                        <c:when test="${product.stock > 0}">
+                                                            add to cart
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <span style="color: #ff0000;">Hết hàng</span>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </button>
                                     </div>
                                 </div>
                                 <!-- /product widget -->
@@ -116,6 +171,17 @@
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
+                                                <button class="add-to-cart-btn btn-sm" data-product-id="<c:out value='${product.product_id}'/>" data-stock="<c:out value='${product.stock}'/>">
+                                                    <i class="fa fa-shopping-cart"></i> 
+                                                    <c:choose>
+                                                        <c:when test="${product.stock > 0}">
+                                                            add to cart
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <span style="color: #ff0000;">Hết hàng</span>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </button>
                                     </div>
                                 </div>
                                 <!-- /product widget -->
@@ -150,6 +216,17 @@
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
+                                                <button class="add-to-cart-btn btn-sm" data-product-id="<c:out value='${product.product_id}'/>" data-stock="<c:out value='${product.stock}'/>">
+                                                    <i class="fa fa-shopping-cart"></i> 
+                                                    <c:choose>
+                                                        <c:when test="${product.stock > 0}">
+                                                            add to cart
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <span style="color: #ff0000;">Hết hàng</span>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </button>
                                     </div>
                                 </div>
                                 <!-- /product widget -->
@@ -171,6 +248,17 @@
                                                 <h4 class="product-price">
                                                     <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/> VNĐ
                                                 </h4>
+                                                <button class="add-to-cart-btn btn-sm" data-product-id="<c:out value='${product.product_id}'/>" data-stock="<c:out value='${product.stock}'/>">
+                                                    <i class="fa fa-shopping-cart"></i> 
+                                                    <c:choose>
+                                                        <c:when test="${product.stock > 0}">
+                                                            add to cart
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <span style="color: #ff0000;">Hết hàng</span>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </button>
                                     </div>
                                 </div>
                                 <!-- /product widget -->
