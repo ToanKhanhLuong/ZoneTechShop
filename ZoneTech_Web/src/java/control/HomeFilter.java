@@ -51,6 +51,7 @@ public class HomeFilter extends HttpServlet {
         String supplier = request.getParameter("supplier");
         String priceRange = request.getParameter("price");
         String sort = request.getParameter("sort");
+        String txtSearch = request.getParameter("txt");
 
 // Khởi tạo các DAO để truy xuất dữ liệu
         ProductDAO productDAO = new ProductDAO();
@@ -84,6 +85,11 @@ public class HomeFilter extends HttpServlet {
                 double min = Double.parseDouble(prices[0]);
                 double max = Double.parseDouble(prices[1]);
                 match &= product.getPrice() >= min && product.getPrice() <= max;
+            }
+
+            // Thêm filter theo tên sản phẩm nếu có txtSearch
+            if (txtSearch != null && !txtSearch.trim().isEmpty()) {
+                match &= product.getName().toLowerCase().contains(txtSearch.trim().toLowerCase());
             }
 
             return match;
@@ -123,13 +129,38 @@ public class HomeFilter extends HttpServlet {
             }
         }
 
-// Truyền dữ liệu và chuyển tiếp sang JSP
-        request.setAttribute("listProducts", filteredProducts);
+        // PHÂN TRANG
+        String pageStr = request.getParameter("page");
+        int page = 1;
+        int pageSize = 8; // Số sản phẩm mỗi trang, giống ManagerShop
+        if (pageStr != null) {
+            try {
+                page = Integer.parseInt(pageStr);
+                if (page < 1) page = 1;
+            } catch (NumberFormatException e) {
+                page = 1;
+            }
+        }
+        int totalProducts = filteredProducts.size();
+        int totalPage = (int) Math.ceil((double) totalProducts / pageSize);
+        int fromIndex = (page - 1) * pageSize;
+        int toIndex = Math.min(fromIndex + pageSize, totalProducts);
+        List<Product> pagedProducts = filteredProducts;
+        if (fromIndex < totalProducts) {
+            pagedProducts = filteredProducts.subList(fromIndex, toIndex);
+        } else {
+            pagedProducts = new java.util.ArrayList<>();
+        }
+        // Truyền dữ liệu và chuyển tiếp sang JSP
+        request.setAttribute("listProducts", pagedProducts);
+        request.setAttribute("page", page);
+        request.setAttribute("totalPage", totalPage);
         request.setAttribute("selectedCategory", category);
         request.setAttribute("selectedBrand", brandToFilter);
         request.setAttribute("selectedSupplier", supplier);
         request.setAttribute("selectedPrice", priceRange);
         request.setAttribute("selectedSort", sort);
+        request.setAttribute("txtSearch", txtSearch);
         
         
         request.getRequestDispatcher("HomeFilter.jsp").forward(request, response);

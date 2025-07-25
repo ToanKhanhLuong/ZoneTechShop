@@ -5,6 +5,8 @@ public class Brand {
     private String name;
     private String description;
 
+    
+
     // Constructor
     public Brand(int brand_id, String name, String description) {
         this.brand_id = brand_id;

@@ -88,7 +88,7 @@ public class EditProductServlet extends HttpServlet {
             int productId = Integer.parseInt(request.getParameter("productId"));
             String name = getParameter(request, "name");
             String description = getParameter(request, "description");
-            double price = Double.parseDouble(getParameter(request, "price"));
+            double price = Double.parseDouble(getParameter(request, "price").replace(",", ""));
             int stock = Integer.parseInt(getParameter(request, "stock"));
             int categoryId = Integer.parseInt(getParameter(request, "categoryId"));
             int brandId = Integer.parseInt(getParameter(request, "brandId"));
@@ -114,15 +114,26 @@ public class EditProductServlet extends HttpServlet {
             // Handle existing images
             List<ProductImage> images = new ArrayList<>();
             String[] existingImageIds = request.getParameterValues("existingImageIds[]");
+            String[] removeExistingImageFlags = request.getParameterValues("removeExistingImageIds[]");
             String mainImageValue = getParameter(request, "mainImage");
             int mainImageIndex = 0;
             boolean hasNewImage = false;
             int firstNewImageIndex = -1;
-            
-            // Process existing images
+
+            // Process existing images & remove images marked for deletion
             if (existingImageIds != null) {
                 ProductImageDAO imageDAO = new ProductImageDAO();
-                for (String imageId : existingImageIds) {
+                for (int i = 0; i < existingImageIds.length; i++) {
+                    String imageId = existingImageIds[i];
+                    boolean toRemove = false;
+                    if (removeExistingImageFlags != null && i < removeExistingImageFlags.length) {
+                        toRemove = "1".equals(removeExistingImageFlags[i]);
+                    }
+                    if (toRemove) {
+                        // Xóa ảnh khỏi DB
+                        imageDAO.deleteProductImage(Integer.parseInt(imageId));
+                        continue;
+                    }
                     ProductImage existingImage = imageDAO.getImageById(Integer.parseInt(imageId));
                     if (existingImage != null) {
                         existingImage.setIs_main(false); // Tạm thời set false, sẽ xử lý lại sau
@@ -217,7 +228,7 @@ public class EditProductServlet extends HttpServlet {
                         }
                         variant.setProductId(productId);
                         variant.setSpec(specs[i].trim());
-                        variant.setPrice(Double.parseDouble(variantPrices[i].trim()));
+                        variant.setPrice(Double.parseDouble(variantPrices[i].trim().replace(",", "")));
                         variant.setStock(Integer.parseInt(variantStocks[i].trim()));
                         variants.add(variant);
                     }

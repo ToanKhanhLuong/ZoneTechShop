@@ -292,6 +292,14 @@
                                 <i class="fas fa-image"></i>
                                 Quản lí Banner
                             </a>
+                            <a href="FeedbackProduct?serviceProduct=viewFeedback" >
+                                <i class="fas fa-image"></i>
+                                Quản lí Feedback Product
+                            </a>
+                            <a href="ContactManagementServlet?service=list" >
+                                <i class="fas fa-image"></i>
+                                Contact Us
+                            </a>
                         <a href="productList"><i class="fas fa-home mr-2"></i> Về trang chủ</a>
                     </c:if>
                 </nav>

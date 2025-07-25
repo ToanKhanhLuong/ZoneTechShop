@@ -1,11 +1,14 @@
 package entity;
 
+import java.util.Date;
+
 public class ProductWarehouse {
     private int id;
     private int productId;
     private int warehouseId;
     private int quantity;
     private Product product;
+    private Date importDate;
 
     public ProductWarehouse() {}
 
@@ -27,4 +30,6 @@ public class ProductWarehouse {
     public void setQuantity(int quantity) { this.quantity = quantity; }
     public Product getProduct() { return product; }
     public void setProduct(Product product) { this.product = product; }
+    public Date getImportDate() { return importDate; }
+    public void setImportDate(Date importDate) { this.importDate = importDate; }
 } 

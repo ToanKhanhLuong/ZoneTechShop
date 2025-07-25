@@ -325,8 +325,8 @@
                         <td><b><fmt:formatNumber value="${p.stock * p.price}" type="number" groupingUsed="true"/> ₫</b></td>
                         <td>
                             <c:choose>
-                                <c:when test="${not empty p.manufacture_date}">
-                                    <fmt:formatDate value="${p.manufacture_date}" pattern="dd/MM/yyyy"/>
+                                <c:when test="${not empty p.importDate}">
+                                    <fmt:formatDate value="${p.importDate}" pattern="dd/MM/yyyy"/>
                                 </c:when>
                                 <c:otherwise>
                                     -

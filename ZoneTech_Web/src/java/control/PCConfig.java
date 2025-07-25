@@ -15,6 +15,8 @@ import dao.SpecTypeDAO;
 import entity.SpecType;
 import java.util.HashMap;
 import java.util.Map;
+import dao.BrandDAO;
+import entity.Brand;
 
 @WebServlet(name = "PCConfig", urlPatterns = {"/pc-config"})
 public class PCConfig extends HttpServlet {
@@ -34,20 +36,25 @@ public class PCConfig extends HttpServlet {
 
         ProductDAO productDAO = new ProductDAO();
         SpecTypeDAO specTypeDAO = new SpecTypeDAO();
+        BrandDAO brandDAO = new BrandDAO();
         List<SpecType> specTypes = specTypeDAO.getAllSpecTypes();
+        List<Brand> brands = brandDAO.getAllBrands();
 
         // Lấy tham số lọc mới
         String sort = request.getParameter("sort");
         String minPriceStr = request.getParameter("minPrice");
         String maxPriceStr = request.getParameter("maxPrice");
         String specTypeIdStr = request.getParameter("specTypeId");
+        String brandIdStr = request.getParameter("brandId");
         Double minPrice = null;
         Double maxPrice = null;
         Integer specTypeId = null;
+        Integer brandId = null;
         try {
             if (minPriceStr != null && !minPriceStr.isEmpty()) minPrice = Double.parseDouble(minPriceStr);
             if (maxPriceStr != null && !maxPriceStr.isEmpty()) maxPrice = Double.parseDouble(maxPriceStr);
             if (specTypeIdStr != null && !specTypeIdStr.isEmpty()) specTypeId = Integer.parseInt(specTypeIdStr);
+            if (brandIdStr != null && !brandIdStr.isEmpty()) brandId = Integer.parseInt(brandIdStr);
         } catch (NumberFormatException e) { /* ignore */ }
 
         boolean isAll = (specTypeId == null);
@@ -56,12 +63,12 @@ public class PCConfig extends HttpServlet {
         if (isAll) {
             for (SpecType type : specTypes) {
                 if (type.getSpec_type_id() >= 1 && type.getSpec_type_id() <= 9) {
-                    List<Product> list = productDAO.getFilteredProductsForPCConfig(type.getSpec_type_id(), minPrice, maxPrice, sort);
+                    List<Product> list = productDAO.getFilteredProductsForPCConfig(type.getSpec_type_id(), minPrice, maxPrice, sort, brandId);
                     productsBySpecType.put(type.getSpec_type_id(), list);
                 }
             }
         } else {
-            filteredProducts = productDAO.getFilteredProductsForPCConfig(specTypeId, minPrice, maxPrice, sort);
+            filteredProducts = productDAO.getFilteredProductsForPCConfig(specTypeId, minPrice, maxPrice, sort, brandId);
         }
 
         double totalPrice = 0;
@@ -79,6 +86,8 @@ public class PCConfig extends HttpServlet {
         request.setAttribute("isAll", isAll);
         request.setAttribute("productsBySpecType", productsBySpecType);
         request.setAttribute("filteredProducts", filteredProducts);
+        request.setAttribute("brands", brands);
+        request.setAttribute("brandId", brandIdStr);
 
         request.getRequestDispatcher("PCConfig.jsp").forward(request, response);
     }

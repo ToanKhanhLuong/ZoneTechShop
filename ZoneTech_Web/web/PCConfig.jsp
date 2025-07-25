@@ -55,7 +55,7 @@
                             <fmt:formatNumber value="${totalPrice}" type="currency" currencySymbol="₫" maxFractionDigits="0"/>
                         </span>
                     </div>
-                    <button class="btn btn-primary w-100 fw-bold" ${empty selectedComponents ? 'disabled' : ''}>
+                    <button id="addToCartPCConfig" class="btn btn-primary w-100 fw-bold" ${empty selectedComponents ? 'disabled' : ''}>
                         <i class="fas fa-shopping-cart me-2"></i> Thêm vào giỏ hàng
                     </button>
                 </div>
@@ -81,13 +81,21 @@
                             </c:forEach>
                         </select>
                     </div>
-                    <div class="col-md-2">
-                        <input type="number" class="form-control" name="minPrice" placeholder="Giá tối thiểu" value="${minPrice != null ? minPrice : ''}">
-                    </div>
-                    <div class="col-md-2">
-                        <input type="number" class="form-control" name="maxPrice" placeholder="Giá tối đa" value="${maxPrice != null ? maxPrice : ''}">
-                    </div>
                     <div class="col-md-3">
+                        <select class="form-select" name="brandId">
+                            <option value="">Tất cả thương hiệu</option>
+                            <c:forEach var="brand" items="${brands}">
+                                <option value="${brand.brand_id}" ${brandId == brand.brand_id ? 'selected' : ''}> ${brand.name}</option>
+                            </c:forEach>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="text" class="form-control" name="minPrice" id="minPrice" placeholder="Giá tối thiểu" value="${minPrice != null ? minPrice : ''}" oninput="formatNumberInput(this)">
+                    </div>
+                    <div class="col-md-2">
+                        <input type="text" class="form-control" name="maxPrice" id="maxPrice" placeholder="Giá tối đa" value="${maxPrice != null ? maxPrice : ''}" oninput="formatNumberInput(this)">
+                    </div>
+                    <div class="col-md-2">
                         <select class="form-select" name="sort">
                             <option value="" ${empty sort ? 'selected' : ''}>Sắp xếp</option>
                             <option value="price_asc" ${sort == 'price_asc' ? 'selected' : ''}>Giá tăng dần</option>
@@ -120,6 +128,7 @@
                                                         </div>
                                                         <div class="product-card-body d-flex flex-column">
                                                             <div class="product-card-name" title="${product.name}">${product.name}</div>
+                                                            <div class="product-card-brand text-secondary small mb-1">Nhãn hiệu: ${product.brand.name}</div>
                                                             <div class="mt-auto">
                                                                 <div class="product-card-price mb-3">
                                                                     <fmt:formatNumber value="${product.price}" type="currency" currencySymbol="₫" maxFractionDigits="0"/>
@@ -127,6 +136,7 @@
                                                                 <form action="pc-config" method="post">
                                                                     <input type="hidden" name="action" value="add">
                                                                     <input type="hidden" name="productId" value="${product.product_id}">
+                                                                    <a href="DetailProductControl?product_id=${product.product_id}" class="btn btn-outline-primary">Xem chi tiết</a>
                                                                     <button type="submit" class="btn btn-sm btn-outline-primary w-100">
                                                                         <i class="fas fa-plus"></i> Thêm vào cấu hình
                                                                     </button>
@@ -156,6 +166,7 @@
                                             </div>
                                             <div class="product-card-body d-flex flex-column">
                                                 <div class="product-card-name" title="${product.name}">${product.name}</div>
+                                                <div class="product-card-brand text-secondary small mb-1">Nhãn hiệu: ${product.brand.name}</div>
                                                 <div class="mt-auto">
                                                     <div class="product-card-price mb-3">
                                                         <fmt:formatNumber value="${product.price}" type="currency" currencySymbol="₫" maxFractionDigits="0"/>
@@ -163,6 +174,7 @@
                                                     <form action="pc-config" method="post">
                                                         <input type="hidden" name="action" value="add">
                                                         <input type="hidden" name="productId" value="${product.product_id}">
+                                                        <a href="DetailProductControl?product_id=${product.product_id}" class="btn btn-outline-primary">Xem chi tiết</a>
                                                         <button type="submit" class="btn btn-sm btn-outline-primary w-100">
                                                             <i class="fas fa-plus"></i> Thêm vào cấu hình
                                                         </button>
@@ -180,19 +192,122 @@
         </div>
 
         <script>
-            document.getElementById('searchInput').addEventListener('keyup', function() {
-                let filter = this.value.toUpperCase();
-                let cards = document.querySelectorAll('.product-card');
-                cards.forEach(card => {
-                    let name = card.querySelector('.product-card-name').textContent.toUpperCase();
-                    if (name.includes(filter)) {
-                        card.style.display = "";
-                    } else {
-                        card.style.display = "none";
+            function formatNumberInput(input) {
+                let value = input.value.replace(/,/g, '');
+                if (!isNaN(value) && value !== '') {
+                    input.value = Number(value).toLocaleString('en-US');
+                } else if (value === '') {
+                    input.value = '';
+                } else {
+                    input.value = input.value.replace(/[^\d,]/g, '');
+                }
+            }
+            // Khi submit form, loại bỏ dấu phẩy trước khi gửi
+            const filterForm = document.querySelector('form.row.g-2.mb-3');
+            if (filterForm) {
+                filterForm.addEventListener('submit', function(e) {
+                    const minPriceInput = document.getElementById('minPrice');
+                    const maxPriceInput = document.getElementById('maxPrice');
+                    if (minPriceInput) {
+                        minPriceInput.value = minPriceInput.value.replace(/,/g, '');
+                    }
+                    if (maxPriceInput) {
+                        maxPriceInput.value = maxPriceInput.value.replace(/,/g, '');
                     }
                 });
-            });
+            }
+
+
+// Xử lý sự kiện thêm sản phẩm vào giỏ hàng
+            var addToCartBtn = document.getElementById('addToCartPCConfig');
+            if (addToCartBtn) {
+                addToCartBtn.addEventListener('click', function (e) {
+                    e.preventDefault(); // Ngừng hành động mặc định của nút
+
+                    // Tạo mảng selectedIds từ các linh kiện được chọn
+                    var selectedIds = [
+            <c:forEach var="item" items="${selectedComponents}" varStatus="status">
+                ${item.product_id}<c:if test="${!status.last}">,</c:if>
+            </c:forEach>
+                    ];
+
+                    // Kiểm tra xem người dùng đã chọn linh kiện chưa
+                    if (selectedIds.length === 0 || (selectedIds.length === 1 && !selectedIds[0])) {
+                        Swal.fire({
+                            title: "Chưa có linh kiện!",
+                            text: "Vui lòng chọn linh kiện trước khi thêm vào giỏ hàng.",
+                            icon: "warning"
+                        });
+                        return;
+                    }
+
+                    // Gửi yêu cầu AJAX cho từng sản phẩm được chọn
+                    var successCount = 0;
+                    var errorCount = 0;
+                    var requests = selectedIds.map(function (productId) {
+                        return $.ajax({
+                            url: 'CartControl', // URL của servlet CartControl
+                            type: 'POST',
+                            data: {
+                                action: 'add',
+                                productId: productId,
+                                quantity: 1 // Số lượng mặc định là 1
+                            },
+                            dataType: 'json',
+                            success: function (response) {
+                                if (response.status === "success") {
+                                    successCount++; // Đếm số lần thêm thành công
+                                } else {
+                                    errorCount++; // Đếm số lần xảy ra lỗi
+                                }
+                            },
+                            error: function (xhr, status, error) {
+                                // Xử lý lỗi đăng nhập nếu người dùng chưa đăng nhập
+                                if (xhr.status === 401 || xhr.status === 403) {
+                                    Swal.fire({
+                                        title: "Bạn cần đăng nhập!",
+                                        text: "Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.",
+                                        icon: "warning",
+                                        confirmButtonText: "Đăng nhập",
+                                        showCancelButton: true,
+                                        cancelButtonText: "Hủy"
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            window.location.href = "Login.jsp"; // Chuyển hướng đến trang đăng nhập
+                                        }
+                                    });
+                                } else {
+                                    errorCount++; // Đếm số lỗi ngoài lỗi đăng nhập
+                                }
+                            }
+                        });
+                    });
+
+                    // Sau khi tất cả các yêu cầu AJAX hoàn tất
+                    $.when.apply($, requests).then(function () {
+                        // Hiển thị thông báo sau khi hoàn tất
+                        if (successCount > 0) {
+                            Swal.fire({
+                                title: "Thành công!",
+                                text: "Đã thêm cấu hình vào giỏ hàng.",
+                                icon: "success",
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
+                        } else if (errorCount > 0) {
+                            Swal.fire({
+                                title: "Lỗi!",
+                                text: "Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.",
+                                icon: "error"
+                            });
+                        }
+                    });
+                });
+            }
+
         </script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html> 

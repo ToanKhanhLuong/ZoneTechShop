@@ -85,7 +85,6 @@ public class BrandDAO extends DBContext {
             return false;
         }
     }
-    
 
     // Test method
     public static void main(String[] args) {

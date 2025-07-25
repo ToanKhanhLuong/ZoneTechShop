@@ -1,7 +1,12 @@
+
 package entity;
 
 import java.sql.Date;
 import java.util.List;
+import entity.Brand;
+import entity.Category;
+import entity.ProductImage;
+import entity.ProductVariant;
 
 public class Product {
     private int product_id;
@@ -9,14 +14,14 @@ public class Product {
     private String description;
     private double price;
     private int stock;
+    private int soldQuantity; // Số lượng đã bán
     private int category_id;
     private int brand_id;
     private int supplier_id;
     private Date manufacture_date;
     private int warranty_period;
     private String origin;
-    private int soldQuantity; // Số lượng đã bán
-    
+    private java.util.Date importDate;
     public int getSoldQuantity() {
         return soldQuantity;
     }
@@ -24,7 +29,7 @@ public class Product {
     public void setSoldQuantity(int soldQuantity) {
         this.soldQuantity = soldQuantity;
     }
-    
+
     // Related entities
     private Category category;
     private Brand brand;
@@ -186,6 +191,9 @@ public class Product {
         this.variants = variants;
     }
 
+    public java.util.Date getImportDate() { return importDate; }
+    public void setImportDate(java.util.Date importDate) { this.importDate = importDate; }
+
     @Override
     public String toString() {
         return "Product{" +
@@ -194,6 +202,7 @@ public class Product {
                ", description='" + description + '\'' +
                ", price=" + price +
                ", stock=" + stock +
+               ", soldQuantity=" + soldQuantity +
                ", category_id=" + category_id +
                ", brand_id=" + brand_id +
                ", supplier_id=" + supplier_id +

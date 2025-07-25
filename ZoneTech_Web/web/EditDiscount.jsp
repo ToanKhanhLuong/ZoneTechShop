@@ -354,30 +354,26 @@
                     <div class="header-icon">
                         <i class="fas fa-cog"></i>
                     </div>
-                    Bảng quản trị
+                    Sale Manager
                 </h3>
             </div>
             <nav class="sidebar-nav">
-                <a href="manager-product">
-                    <i class="fas fa-box"></i>
-                    Quản lý sản phẩm
-                </a>
-                <a href="manager-shop">
-                    <i class="fas fa-store"></i>
-                    Quản lý cửa hàng
-                </a>
+
                 <a href="discount-management" class="active">
                     <i class="fas fa-percentage"></i>
-                    Quản lý khuyến mãi
+                    Quản Lí Discount
                 </a>
-                <a href="view-feedback">
-                    <i class="fas fa-comments"></i>
-                    Quản lý phản hồi
+                <a href="banner-management" >
+                    <i class="fas fa-image"></i>
+                    Quản lí Banner
                 </a>
-                <a href="admin-console">
-                    <i class="fas fa-users-cog"></i>
-                    Quản lý người dùng
-                </a>
+
+
+                <a href="manager-news" ><i class="fas fa-list"></i> Danh sách tin
+                    tức</a>
+
+                <a href="category-list"><i class="fas fa-list"></i> Danh sách danh mục</a>
+
             </nav>
         </div>
 
@@ -536,6 +532,10 @@
                 </form>
             </div>
         </div>
+        <a href="${pageContext.request.contextPath}/productList" title="Quay lại trang chủ" id="back-to-home-btn"
+           style="position: fixed; bottom: 24px; left: 24px; z-index: 9999; background: #D10024; color: #fff; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-size: 26px; text-decoration: none; transition: background 0.2s;">
+            <i class="fas fa-home"></i>
+        </a>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
         <script>
@@ -558,7 +558,8 @@
                     discountValue.placeholder = 'VD: 10.0 hoặc 50000 (dùng dấu chấm, không dùng dấu phẩy)';
                 }
             });
-// Initialize help text on page load
+
+            // Initialize help text on page load
             document.addEventListener('DOMContentLoaded', function () {
                 const discountType = document.getElementById('discountType').value;
                 const helpText = document.getElementById('discountValueHelp');

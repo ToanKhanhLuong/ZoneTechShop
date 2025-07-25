@@ -169,7 +169,39 @@
                                    name="phone" 
                                    placeholder="Nhập số điện thoại..."
                                    required
-                                   maxlength="20"/>
+                                   maxlength="20"
+                                   pattern="0[0-9]{9,}" 
+                                   title="Số điện thoại phải bắt đầu bằng 0 và chỉ gồm số"/>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var phoneInput = document.getElementById('addSupplierPhone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function() {
+            var regex = /^0[0-9]{9,}$/;
+            if (this.value && !regex.test(this.value)) {
+                this.setCustomValidity('Số điện thoại phải bắt đầu bằng 0 và chỉ gồm số, tối thiểu 10 số');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    }
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var phoneInput = document.getElementById('addSupplierPhone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function() {
+            var regex = /^[0-9]+$/;
+            if (this.value && !regex.test(this.value)) {
+                this.setCustomValidity('Chỉ nhập số điện thoại');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    }
+});
+</script>
                         </div>
                         <div class="mb-3">
                             <label for="addSupplierEmail" class="form-label">
@@ -247,7 +279,24 @@
                                    id="editSupplierPhone"
                                    name="phone" 
                                    required
-                                   maxlength="20"/>
+                                   maxlength="20"
+                                   pattern="0[0-9]{9,}" 
+                                   title="Số điện thoại phải bắt đầu bằng 0 và chỉ gồm số"/>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var phoneInput = document.getElementById('editSupplierPhone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function() {
+            var regex = /^0[0-9]{9,}$/;
+            if (this.value && !regex.test(this.value)) {
+                this.setCustomValidity('Số điện thoại phải bắt đầu bằng 0 và chỉ gồm số, tối thiểu 10 số');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    }
+});
+</script>
                         </div>
                         <div class="mb-3">
                             <label for="editSupplierEmail" class="form-label">

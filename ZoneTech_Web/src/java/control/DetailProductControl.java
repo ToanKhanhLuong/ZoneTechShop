@@ -23,7 +23,9 @@ import entity.ProductReviewArticle;
 import jakarta.servlet.http.Cookie;
 import java.util.ArrayList;
 import dao.FeedbackDAO;
+import dao.FeedbackProductDAO;
 import entity.Feedback;
+import entity.FeedbackProductWithUser;
 
 /**
  *
@@ -52,7 +54,7 @@ public class DetailProductControl extends HttpServlet {
                 ProductDAO productDAO = new ProductDAO();
                 Product product = productDAO.getProductById(idsp);
                 NewsDAO newsDAO = new NewsDAO();
-                
+
                 List<News> latestNews = newsDAO.getLatestNews(4);
                 if (product != null) {
                     // Get related products from the same category
@@ -73,12 +75,12 @@ public class DetailProductControl extends HttpServlet {
                         // Đảm bảo specs đã được load trong DAO
                         productVariant = variantDAO.getVariantById(productVariant.getVariantId());
                     }
-                    
-                    //Cookie sản phẩm
+
+                    // Cookie sản phẩm
                     Cookie[] cookies = request.getCookies();
                     List<Product> recentlyViewed = new ArrayList<>();
                     List<String> viewedProductIds = new ArrayList<>();
-                    
+
                     // Đọc cookie hiện tại
                     if (cookies != null) {
                         for (Cookie c : cookies) {
@@ -92,17 +94,17 @@ public class DetailProductControl extends HttpServlet {
                             }
                         }
                     }
-                    
+
                     // Thêm sản phẩm hiện tại vào đầu danh sách (nếu chưa có)
                     String currentProductId = String.valueOf(product.getProduct_id());
                     viewedProductIds.remove(currentProductId); // Xóa nếu đã có
                     viewedProductIds.add(0, currentProductId); // Thêm vào đầu
-                    
+
                     // Giới hạn tối đa 10 sản phẩm
                     if (viewedProductIds.size() > 10) {
                         viewedProductIds = viewedProductIds.subList(0, 10);
                     }
-                    
+
                     // Loại bỏ tất cả duplicate của sản phẩm hiện tại (trừ instance đầu tiên)
                     List<String> uniqueIds = new ArrayList<>();
                     boolean firstOccurrence = true;
@@ -118,14 +120,14 @@ public class DetailProductControl extends HttpServlet {
                         }
                     }
                     viewedProductIds = uniqueIds;
-                    
+
                     // Tạo cookie mới
                     String cookieValue = String.join("-", viewedProductIds);
                     Cookie viewedCookie = new Cookie("viewedProducts", cookieValue);
                     viewedCookie.setMaxAge(7 * 24 * 60 * 60); // 7 ngày
                     viewedCookie.setPath("/");
                     response.addCookie(viewedCookie);
-                    
+
                     // Lấy thông tin sản phẩm đã xem (trừ sản phẩm hiện tại)
                     for (String idSP : viewedProductIds) {
                         if (!idSP.equals(currentProductId)) {
@@ -147,14 +149,14 @@ public class DetailProductControl extends HttpServlet {
                             System.out.println("Skipping current product ID: " + idSP);
                         }
                     }
-                    
+
                     // Debug log - di chuyển xuống đây để hiển thị số lượng chính xác
                     System.out.println("=== COOKIE DEBUG ===");
                     System.out.println("Current Product ID: " + currentProductId);
                     System.out.println("Cookie Value: " + cookieValue);
                     System.out.println("Recently Viewed Count: " + recentlyViewed.size());
                     System.out.println("===================");
-                    
+
                     request.setAttribute("recentlyViewed", recentlyViewed);
 
                     // Lấy danh sách bài viết đánh giá
@@ -165,7 +167,10 @@ public class DetailProductControl extends HttpServlet {
                     // Lấy danh sách feedback của sản phẩm
                     FeedbackDAO feedbackDAO = new FeedbackDAO();
                     List<Feedback> feedbackList = feedbackDAO.getFeedbacksByProductId(product.getProduct_id());
+                    FeedbackProductDAO feedbackProductDAO = new FeedbackProductDAO();
+                    List<FeedbackProductWithUser> feedbackList2 = feedbackProductDAO.getFeedbackProductWithUserNameByProductId(idsp);
                     request.setAttribute("feedbackList", feedbackList);
+                    request.setAttribute("feedbackList2", feedbackList2);
 
                     request.setAttribute("product", product);
                     request.setAttribute("relatedProducts", relatedProducts);
@@ -183,7 +188,8 @@ public class DetailProductControl extends HttpServlet {
         }
     }
 
-    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
+    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the
+    // + sign on the left to edit the code.">
     /**
      * Handles the HTTP <code>GET</code> method.
      *

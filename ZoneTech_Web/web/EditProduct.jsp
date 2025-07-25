@@ -35,8 +35,8 @@
                     <i class="fas fa-box"></i>
                     Quản lý sản phẩm
                 </a>
-               
-                
+
+
                 <a href="manager-product">
                     <i class="fas fa-users-cog"></i>
                     Trở về
@@ -100,7 +100,7 @@
                                 <label for="price" class="form-label required">
                                     <i class="fas fa-dollar-sign"></i> Giá gốc (VNĐ)
                                 </label>
-                                <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" value="${product.price}" required>
+                                <input type="text" class="form-control" id="price" name="price" value="${product.price}" required oninput="formatNumberInput(this)">
                             </div>
                         </div>
 
@@ -166,8 +166,23 @@
                                 <label for="origin" class="form-label required">
                                     <i class="fas fa-globe"></i> Xuất xứ
                                 </label>
-                                <input type="text" class="form-control" id="origin" name="origin" value="${product.origin}" required>
+                                <input type="text" class="form-control" id="origin" name="origin" value="${product.origin}" required pattern="[\p{L} ]+" title="Chỉ nhập chữ cái (có thể có dấu)">
                             </div>
+                            <script>
+                                document.addEventListener('DOMContentLoaded', function () {
+                                    var originInput = document.getElementById('origin');
+                                    if (originInput) {
+                                        originInput.addEventListener('input', function () {
+                                            var regex = /^[\p{L} ]+$/u;
+                                            if (this.value && !regex.test(this.value)) {
+                                                this.setCustomValidity('Chỉ nhập chữ cái, có thể có dấu tiếng Việt');
+                                            } else {
+                                                this.setCustomValidity('');
+                                            }
+                                        });
+                                    }
+                                });
+                            </script>
                         </div>
 
                         <div class="mb-3">
@@ -194,16 +209,23 @@
                                 Ảnh hiện tại
                             </h6>
                             <c:forEach items="${product.images}" var="image" varStatus="status">
-                                <div class="existing-image-container">
-                                    <input type="hidden" name="existingImageIds[]" value="${image.image_id}">
-                                    <img src="${image.image_url}" alt="Product Image" class="existing-image">
-                                    <div class="form-check">
-                                        <input class="form-check-input main-image" type="radio" name="mainImage" value="${status.index}" ${image.is_main ? 'checked' : ''}>
-                                        <label class="form-check-label">Đặt làm ảnh chính</label>
+                                <div class="existing-image-container row align-items-center mb-2">
+                                    <div class="col-md-3">
+                                        <img src="${image.image_url}" alt="Product Image" class="existing-image" style="max-width:100px; max-height:100px; border-radius:8px; border:1px solid #eee;">
                                     </div>
-                                    <button type="button" class="remove-btn" onclick="removeExistingImage(this)">
-                                        <i class="fas fa-times"></i>
-                                    </button>
+                                    <div class="col-md-5">
+                                        <input type="hidden" name="existingImageIds[]" value="${image.image_id}">
+                                        <input type="hidden" name="removeExistingImageIds[]" value="" class="remove-existing-image-flag">
+                                        <div class="form-check">
+                                            <input class="form-check-input main-image" type="radio" name="mainImage" value="${status.index}" ${image.is_main ? 'checked' : ''}>
+                                            <label class="form-check-label">Đặt làm ảnh chính</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 d-flex align-items-center">
+                                        <button type="button" class="btn btn-danger btn-sm ms-2" onclick="removeExistingImage(this)">
+                                            <i class="fas fa-trash-alt"></i> Xóa ảnh này
+                                        </button>
+                                    </div>
                                 </div>
                             </c:forEach>
                         </c:if>
@@ -351,61 +373,60 @@
                                 let imageIndex = 1;
                                 let variantIndex = 0;
 
-                                // Add new image row
+// Hàm thêm ảnh mới vào form
                                 function addImage() {
                                     const container = document.getElementById('imageContainer');
                                     const newImageRow = document.createElement('div');
                                     newImageRow.className = 'image-row fade-in';
 
                                     newImageRow.innerHTML = `
-                    <div class="row">
-                        <div class="col-md-6">
-                            <label class="form-label">
-                                <i class="fas fa-image"></i> Ảnh mới (không bắt buộc)
-                            </label>
-                            <input type="file" class="form-control" name="images[]" accept="image/*">
-                        </div>
-                        <div class="col-md-5">
-                            <label class="form-label">
-                                <i class="fas fa-star"></i> Ảnh chính
-                            </label>
-                            <div class="form-check">
-                                <input class="form-check-input main-image" type="radio" name="mainImage" value="new_${imageIndex}">
-                                <label class="form-check-label">Đặt làm ảnh chính</label>
-                            </div>
-                        </div>
-                        <div class="col-md-1 d-flex align-items-end">
-                            <button type="button" class="remove-btn" onclick="removeImage(this)">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fas fa-image"></i> Ảnh mới (không bắt buộc)
+                </label>
+                <input type="file" class="form-control" name="images[]" accept="image/*">
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">
+                    <i class="fas fa-star"></i> Ảnh chính
+                </label>
+                <div class="form-check">
+                    <input class="form-check-input main-image" type="radio" name="mainImage" value="new_${imageIndex}">
+                    <label class="form-check-label">Đặt làm ảnh chính</label>
+                </div>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="button" class="remove-btn" onclick="removeImage(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    `;
                                     container.appendChild(newImageRow);
                                     imageIndex++;
                                 }
 
-                                // Remove image row
+// Hàm xóa ảnh
                                 function removeImage(button) {
                                     const imageRow = button.closest('.image-row');
                                     const container = document.getElementById('imageContainer');
 
-                                    // Don't allow removing the last new image row if no existing images
+                                    // Không cho phép xóa ảnh cuối cùng nếu không có ảnh cũ
                                     const existingImages = document.querySelectorAll('.existing-image-container');
                                     if (container.children.length <= 1 && existingImages.length === 0) {
                                         alert('At least one image is required');
                                         return;
                                     }
 
-                                    // Check if this was the main image
                                     const wasMainImage = imageRow.querySelector('.main-image').checked;
 
-                                    // Remove the row with animation
+                                    // Xóa ảnh với hiệu ứng fade-out
                                     imageRow.style.animation = 'fadeOut 0.3s ease-out forwards';
                                     setTimeout(() => {
                                         imageRow.remove();
 
-                                        // If we removed the main image, set the first remaining image as main
+                                        // Nếu ảnh chính bị xóa, chọn ảnh khác làm ảnh chính
                                         if (wasMainImage) {
                                             const firstRadio = document.querySelector('.main-image');
                                             if (firstRadio) {
@@ -415,19 +436,25 @@
                                     }, 300);
                                 }
 
-                                // Remove existing image
+// Hàm xóa ảnh cũ
                                 function removeExistingImage(button) {
                                     const imageContainer = button.closest('.existing-image-container');
                                     const wasMainImage = imageContainer.querySelector('.main-image').checked;
 
-                                    // Remove the container with animation
+                                    // Đánh dấu ảnh cần xóa bằng cách set value cho input hidden
+                                    const removeFlag = imageContainer.querySelector('.remove-existing-image-flag');
+                                    if (removeFlag) {
+                                        removeFlag.value = '1';
+                                    }
+
+                                    // Ẩn ảnh thay vì xóa khỏi DOM để giữ lại dữ liệu khi submit
                                     imageContainer.style.animation = 'fadeOut 0.3s ease-out forwards';
                                     setTimeout(() => {
-                                        imageContainer.remove();
+                                        imageContainer.style.display = 'none';
 
-                                        // If we removed the main image, set the first remaining image as main
+                                        // Nếu ảnh chính bị xóa, chọn ảnh khác làm ảnh chính
                                         if (wasMainImage) {
-                                            const firstRadio = document.querySelector('.main-image');
+                                            const firstRadio = document.querySelector('.main-image:not([disabled]):not([style*="display: none"])');
                                             if (firstRadio) {
                                                 firstRadio.checked = true;
                                             }
@@ -435,18 +462,19 @@
                                     }, 300);
                                 }
 
-                                // Add new variant row
+// Hàm thêm biến thể mới vào form
                                 function addVariant() {
                                     const container = document.getElementById('variantContainer');
                                     const firstVariant = container.querySelector('.variant-row');
 
-                                    if (!firstVariant) return;
+                                    if (!firstVariant)
+                                        return;
 
-                                    // Clone first variant
+                                    // Clone biến thể đầu tiên
                                     const newVariantRow = firstVariant.cloneNode(true);
                                     newVariantRow.classList.add('fade-in');
 
-                                    // Reset input values
+                                    // Reset giá trị input
                                     newVariantRow.querySelectorAll('input').forEach(input => {
                                         if (input.type === 'text' || input.type === 'number') {
                                             input.value = '';
@@ -460,34 +488,32 @@
                                     variantIndex++;
                                 }
 
-                                // Remove variant row
+// Hàm xóa biến thể
                                 function removeVariant(button) {
                                     const variantRow = button.closest('.variant-row');
                                     const container = document.getElementById('variantContainer');
 
-                                    // Don't allow removing the last variant
+                                    // Không cho phép xóa biến thể cuối cùng
                                     if (container.children.length <= 1) {
                                         alert('At least one variant is required');
                                         return;
                                     }
 
-                                    // Remove the row with animation
                                     variantRow.style.animation = 'fadeOut 0.3s ease-out forwards';
                                     setTimeout(() => {
                                         variantRow.remove();
                                     }, 300);
                                 }
 
-                                // Reset form
+// Hàm reset form
                                 function resetForm() {
                                     if (confirm('Are you sure you want to reset the form? All changes will be lost.')) {
                                         location.reload();
                                     }
                                 }
 
-                                // Form validation
+// Kiểm tra và validate form trước khi gửi
                                 document.querySelector('form').addEventListener('submit', function (e) {
-                                    // Check if at least one main image is selected
                                     const mainImageChecked = document.querySelector('input[name="mainImage"]:checked');
                                     if (!mainImageChecked) {
                                         e.preventDefault();
@@ -495,7 +521,6 @@
                                         return false;
                                     }
 
-                                    // Validate all required fields
                                     const requiredFields = document.querySelectorAll('[required]');
                                     let isValid = true;
 
@@ -514,13 +539,12 @@
                                         return false;
                                     }
 
-                                    // Show loading state
                                     const submitBtn = document.querySelector('button[type="submit"]');
                                     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
                                     submitBtn.disabled = true;
                                 });
 
-                                // Auto-resize textareas
+// Tự động thay đổi kích thước textarea khi người dùng gõ
                                 document.querySelectorAll('textarea').forEach(textarea => {
                                     textarea.addEventListener('input', function () {
                                         this.style.height = 'auto';
@@ -528,7 +552,7 @@
                                     });
                                 });
 
-                                // Price and stock validation
+// Kiểm tra giá trị giá và số lượng nhập vào
                                 document.addEventListener('input', function (e) {
                                     if (e.target.type === 'number') {
                                         if (e.target.name.includes('Price') && parseFloat(e.target.value) < 0) {
@@ -540,26 +564,57 @@
                                     }
                                 });
 
-                                // Add fade-out animation CSS
+// Thêm CSS cho hiệu ứng fade-out
                                 const style = document.createElement('style');
                                 style.textContent = `
-                @keyframes fadeOut {
-                    from {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-                    to {
-                        opacity: 0;
-                        transform: translateY(-20px);
-                    }
-                }
-                
-                .is-invalid {
-                    border-color: var(--danger) !important;
-                    box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25) !important;
-                }
-            `;
+    @keyframes fadeOut {
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+    }
+
+    .is-invalid {
+        border-color: var(--danger) !important;
+        box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25) !important;
+    }
+`;
                                 document.head.appendChild(style);
+
         </script>
+        <script>
+function formatNumberInput(input) {
+    let value = input.value.replace(/,/g, '');
+    if (!isNaN(value) && value !== '') {
+        input.value = Number(value).toLocaleString('en-US');
+    } else if (value === '') {
+        input.value = '';
+    } else {
+        input.value = input.value.replace(/[^\d,]/g, '');
+    }
+}
+// Khi submit form, loại bỏ dấu phẩy trước khi gửi
+const form = document.querySelector('form');
+if (form) {
+    form.addEventListener('submit', function(e) {
+        const priceInput = document.getElementById('price');
+        if (priceInput) {
+            priceInput.value = priceInput.value.replace(/,/g, '');
+        }
+    });
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var priceInput = document.getElementById('price');
+    if (priceInput && priceInput.value) {
+        priceInput.value = Number(priceInput.value.replace(/,/g, '')).toLocaleString('en-US');
+    }
+});
+</script>
     </body>
 </html>

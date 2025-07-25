@@ -72,7 +72,7 @@
                 color: var(--white);
                 padding: 36px 0 32px 0;
                 text-align: center;
-                position: relative;
+position: relative;
                 overflow: hidden;
             }
 
@@ -156,7 +156,7 @@
             .cta-button:hover {
                 transform: translateY(-2px);
                 box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-                color: var(--primary-color);
+color: var(--primary-color);
             }
 
             /* Products Section */
@@ -259,7 +259,7 @@
                 min-height: 50px;
                 display: flex;
                 align-items: center;
-                justify-content: center;
+justify-content: center;
                 line-height: 1.4;
             }
 
@@ -368,7 +368,7 @@
                 .btn-modern {
                     width: 100%;
                     justify-content: center;
-                }
+}
 
                 .banner-section {
                     padding: 30px 0;
@@ -439,7 +439,7 @@
                                     <i class="fas ${banner.is_active ? 'fa-fire' : 'fa-clock'} me-2"></i>
                                     <c:choose>
                                         <c:when test="${banner.is_active}">Đang diễn ra - Nhanh tay kẻo lỡ!
-                                        </c:when>
+</c:when>
                                         <c:otherwise>Đã kết thúc</c:otherwise>
                                     </c:choose>
                                 </span>
@@ -469,12 +469,7 @@
                                                 <div class="product-image-container">
                                                     <img src="${product.mainImage.image_url}"
                                                          class="product-image" alt="${product.name}">
-                                                    <div class="product-overlay">
-                                                        <button class="quick-view-btn"
-                                                                data-product-id="${product.product_id}">
-                                                            <i class="fas fa-eye me-2"></i>Xem nhanh
-                                                        </button>
-                                                    </div>
+
                                                 </div>
                                                 <div class="product-body">
                                                     <h6 class="product-title">${product.name}</h6>
@@ -489,15 +484,15 @@
                                                             <i class="fas fa-shopping-cart"></i>Thêm vào giỏ
                                                             hàng
                                                         </a>
-                                                        <a href="detail-product?id=${product.product_id}"
+<a href="DetailProductControl?product_id=${product.product_id}"
                                                            class="btn-modern btn-solid-modern">
                                                             <i class="fas fa-info-circle"></i>Chi tiết
                                                         </a>
-                                                        <a href="CartControl?action=checkout&productId=${product.product_id}&quantity=1"
-                                                           class="btn-modern btn-solid-modern"
-                                                           style="background: var(--primary-color); color: #fff;">
+<!--                                                                <a href="CartControl?action=checkout&productId=${product.product_id}&quantity=1"
+                                                            class="btn-modern btn-solid-modern"
+                                                            style="background: var(--primary-color); color: #fff;">
                                                             <i class="fas fa-bolt"></i> Mua ngay
-                                                        </a>
+                                                        </a>-->
                                                     </div>
                                                 </div>
                                             </div>
@@ -540,7 +535,7 @@
         <script src="js/jquery.min.js"></script>
         <script>
             // Add smooth animations on scroll
-            const observerOptions = {
+const observerOptions = {
                 threshold: 0.1,
                 rootMargin: '0px 0px -50px 0px'
             };
@@ -609,7 +604,7 @@
                             if (response.status === "success") {
                                 Swal.fire({
                                     title: "Thành công!",
-                                    text: response.message,
+text: response.message,
                                     icon: "success",
                                     timer: 2000,
                                     showConfirmButton: false
@@ -679,7 +674,7 @@
                             var tempDiv = document.createElement('div');
                             tempDiv.innerHTML = data;
                             var mainContent = tempDiv.querySelector('.main-product');
-                            if (mainContent) {
+if (mainContent) {
                                 $('#quickViewContent').html(mainContent.outerHTML);
                             } else {
                                 $('#quickViewContent').html(data);

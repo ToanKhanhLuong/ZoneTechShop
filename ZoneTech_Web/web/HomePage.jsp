@@ -68,7 +68,8 @@
         <!-- /SECTION -->
         <jsp:include page="HomePage/NewProduct.jsp"/>
         <!-- /SECTION -->
-
+                <!--        Top 5 Best Seller-->
+        <jsp:include page="HomePage/Top5BestSeller.jsp"/>
         <!-- HOT DEAL SECTION -->
         <jsp:include page="HomePage/HotDeal.jsp"/>
         <!-- /HOT DEAL SECTION -->

@@ -93,164 +93,61 @@
                     <div class="comparison-layout">
                         <div class="spec-label-column">
                             <div class="comparison-table">
-                                <div class="comparison-row">
-                                    <div class="spec-label">
-                                        <i class="fas fa-tag spec-icon"></i>
-                                        Tên sản phẩm
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-label">
-                                        <i class="fas fa-dollar-sign spec-icon"></i>
-                                        Giá bán
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-label">
-                                        <i class="fas fa-industry spec-icon"></i>
-                                        Thương hiệu
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-label">
-                                        <i class="fas fa-info-circle spec-icon"></i>
-                                        Mô tả
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-label">
-                                        <i class="fas fa-star spec-icon"></i>
-                                        Đánh giá
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-label">
-                                        <i class="fas fa-truck spec-icon"></i>
-                                        Tình trạng
-                                    </div>
-                                </div>
+                                <div class="comparison-row"><div class="spec-label">Ảnh</div></div>
+                                <div class="comparison-row"><div class="spec-label">Tên sản phẩm</div></div>
+                                <div class="comparison-row"><div class="spec-label">Giá bán</div></div>
+                                <div class="comparison-row"><div class="spec-label">Category</div></div>
+                                <div class="comparison-row"><div class="spec-label">Brand</div></div>
+                                <div class="comparison-row"><div class="spec-label">Stock</div></div>
+                                <div class="comparison-row"><div class="spec-label">Origin</div></div>
+                                <div class="comparison-row"><div class="spec-label">Warranty</div></div>
+                                <div class="comparison-row"><div class="spec-label">Mô tả</div></div>
+                                <%-- Specs --%>
+                                <% if (compareList.size() > 0 && compareList.get(0).getVariants() != null && !compareList.get(0).getVariants().isEmpty()) { %>
+                                    <% for (entity.ProductSpec spec : compareList.get(0).getVariants().get(0).getSpecs()) { %>
+                                        <div class="comparison-row"><div class="spec-label"><%= spec.getDisplayName() %></div></div>
+                                    <% } %>
+                                <% } %>
                             </div>
                         </div>
-
-                        <!-- Product 1 Column -->
+                        <% for (int i = 0; i < compareList.size(); i++) { entity.Product prod = compareList.get(i); %>
                         <div class="product-column">
                             <div class="product-header">
                                 <div class="product-image">
-                                    <i class="fas fa-laptop"></i>
-                                </div>
-                                <div class="product-name"><%= compareList.get(0).getName() %></div>
-                                <div class="product-price">
-                                    <i class="fas fa-tag"></i>
-                                    <%= String.format("%,.0f", compareList.get(0).getPrice()) %>₫
-                                    <% if (compareList.size() > 1 && compareList.get(0).getPrice() < compareList.get(1).getPrice()) { %>
-                                        <span class="price-badge">Rẻ hơn</span>
+                                    <% if (prod.getMainImage() != null) { %>
+                                        <img src="<%= prod.getMainImage().getImage_url() %>" style="max-width:100px;max-height:100px;border-radius:8px;"/>
+                                    <% } else { %>
+                                        <i class="fas fa-laptop"></i>
                                     <% } %>
                                 </div>
+                                <div class="product-name"><%= prod.getName() %></div>
+                                <div class="product-price"><i class="fas fa-tag"></i> <%= String.format("%,.0f", prod.getPrice()) %>₫</div>
                             </div>
-
                             <div class="comparison-table">
-                                <div class="comparison-row">
-                                    <div class="spec-value">
-                                        <%= compareList.get(0).getName() %>
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-value <%= compareList.size() > 1 && compareList.get(0).getPrice() < compareList.get(1).getPrice() ? "winner" : "" %>">
-                                        <%= String.format("%,.0f", compareList.get(0).getPrice()) %>₫
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-value">
-                                        <%= compareList.get(0).getBrand() != null ? compareList.get(0).getBrand().getName() : "Không xác định" %>
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-value">
-                                        <%= compareList.get(0).getDescription() != null ? compareList.get(0).getDescription() : "Không có mô tả" %>
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-value">
-                                        <div style="color: #fbbf24;">
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="far fa-star"></i>
-                                            <span style="color: #6b7280; margin-left: 8px;">4.0/5</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-value">
-                                        <span style="color: var(--success-color);">
-                                            <i class="fas fa-check-circle"></i>
-                                            Còn hàng
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Product 2 Column -->
-                        <div class="product-column">
-                            <div class="product-header">
-                                <div class="product-image">
-                                    <i class="fas fa-laptop"></i>
-                                </div>
-                                <div class="product-name"><%= compareList.get(1).getName() %></div>
-                                <div class="product-price">
-                                    <i class="fas fa-tag"></i>
-                                    <%= String.format("%,.0f", compareList.get(1).getPrice()) %>₫
-                                    <% if (compareList.get(1).getPrice() < compareList.get(0).getPrice()) { %>
-                                        <span class="price-badge">Rẻ hơn</span>
+                                <div class="comparison-row"><div class="spec-value">
+                                    <% if (prod.getMainImage() != null) { %>
+                                        <img src="<%= prod.getMainImage().getImage_url() %>" style="max-width:100px;max-height:100px;border-radius:8px;"/>
+                                    <% } else { %>
+                                        <i class="fas fa-laptop"></i>
                                     <% } %>
-                                </div>
-                            </div>
-
-                            <div class="comparison-table">
-                                <div class="comparison-row">
-                                    <div class="spec-value">
-                                        <%= compareList.get(1).getName() %>
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-value <%= compareList.get(1).getPrice() < compareList.get(0).getPrice() ? "winner" : "" %>">
-                                        <%= String.format("%,.0f", compareList.get(1).getPrice()) %>₫
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-value">
-                                        <%= compareList.get(1).getBrand() != null ? compareList.get(1).getBrand().getName() : "Không xác định" %>
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-value">
-                                        <%= compareList.get(1).getDescription() != null ? compareList.get(1).getDescription() : "Không có mô tả" %>
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-value">
-                                        <div style="color: #fbbf24;">
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <span style="color: #6b7280; margin-left: 8px;">4.5/5</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="comparison-row">
-                                    <div class="spec-value">
-                                        <span style="color: var(--success-color);">
-                                            <i class="fas fa-check-circle"></i>
-                                            Còn hàng
-                                        </span>
-                                    </div>
-                                </div>
+                                </div></div>
+                                <div class="comparison-row"><div class="spec-value"><%= prod.getName() %></div></div>
+                                <div class="comparison-row"><div class="spec-value"><%= String.format("%,.0f", prod.getPrice()) %>₫</div></div>
+                                <div class="comparison-row"><div class="spec-value"><%= prod.getCategory() != null ? prod.getCategory().getName() : "-" %></div></div>
+                                <div class="comparison-row"><div class="spec-value"><%= prod.getBrand() != null ? prod.getBrand().getName() : "-" %></div></div>
+                                <div class="comparison-row"><div class="spec-value"><%= prod.getStock() %></div></div>
+                                <div class="comparison-row"><div class="spec-value"><%= prod.getOrigin() != null ? prod.getOrigin() : "-" %></div></div>
+                                <div class="comparison-row"><div class="spec-value"><%= prod.getWarranty_period() %> tháng</div></div>
+                                <div class="comparison-row"><div class="spec-value"><%= prod.getDescription() != null ? prod.getDescription() : "-" %></div></div>
+                                <%-- Specs --%>
+                                <% if (prod.getVariants() != null && !prod.getVariants().isEmpty()) {
+                                    for (entity.ProductSpec spec : prod.getVariants().get(0).getSpecs()) { %>
+                                        <div class="comparison-row"><div class="spec-value"><%= spec.getSpecValue() %></div></div>
+                                    <% } 
+                                } %>
                             </div>
                         </div>
+                        <% } %>
                     </div>
                 <% } %>
             </div>

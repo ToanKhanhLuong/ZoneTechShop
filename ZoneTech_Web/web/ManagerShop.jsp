@@ -652,21 +652,20 @@
     </head>
     <body>
         <!-- Toggle Button -->
-        
 
-                <!-- Sidebar Menu -->
+
+        <!-- Sidebar Menu -->
         <div class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                
+
                 <h3>
                     <div class="header-icon">
                         <i class="fas fa-microchip"></i>
                     </div>
-                    Quản lý sản phẩm
+                    Quản lý sản phẩm    
                 </h3>
             </div>
             <nav class="sidebar-nav">
-                <a href="order-packing?service=order-control"><i class="fas fa-box"></i> Đơn hàng</a>
                 <a href="add-product"><i class="fas fa-plus-circle"></i> Thêm sản phẩm mới</a>
                 <a href="manager-product"><i class="fas fa-mobile-alt"></i> Danh sách sản phẩm</a>
                 <a href="manager-category"><i class="fas fa-tags"></i> Danh mục</a>
@@ -676,11 +675,11 @@
                 <a href="ManagerImportBillServlet"><i class="fas fa-file-invoice"></i> Nhập bill</a>
                 <a href="statistics"><i class="fas fa-chart-line"></i> Thống kê</a>
                 <a href="inventory"><i class="fas fa-warehouse"></i> Hàng tồn Kho</a>
-                <a href="productList"><i class="fas fa-home"></i> Về trang chủ</a>
+                <a href="LoginCon trol?service=logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
             </nav>
-                </div>
+        </div>
 
-                <!-- Main Content -->
+        <!-- Main Content -->
         <div class="main-content" id="main-content">
             <div class="page-header fade-in">
                 <div class="d-flex justify-content-between align-items-center">
@@ -747,24 +746,24 @@
                     </div>
                 </form>
             </div>
-                    
-                    <!-- Success Message -->
-                    <c:if test="${not empty sessionScope.successMessage}">
+
+            <!-- Success Message -->
+            <c:if test="${not empty sessionScope.successMessage}">
                 <div class="alert alert-success alert-dismissible fade show fade-in" role="alert">
                     <i class="fas fa-check-circle me-2"></i>${sessionScope.successMessage}
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-                        </div>
-                        <% session.removeAttribute("successMessage"); %>
-                    </c:if>
-                    
-                    <!-- Error Message -->
-                    <c:if test="${not empty sessionScope.errorMessage}">
+                </div>
+                <% session.removeAttribute("successMessage"); %>
+            </c:if>
+
+            <!-- Error Message -->
+            <c:if test="${not empty sessionScope.errorMessage}">
                 <div class="alert alert-danger alert-dismissible fade show fade-in" role="alert">
                     <i class="fas fa-exclamation-triangle me-2"></i>${sessionScope.errorMessage}
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
-                        </div>
-                        <% session.removeAttribute("errorMessage"); %>
-                    </c:if>
+                </div>
+                <% session.removeAttribute("errorMessage"); %>
+            </c:if>
 
             <!-- Search Container -->
             <div class="search-container fade-in">
@@ -772,12 +771,12 @@
                     <i class="fas fa-search search-icon"></i>
                     <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm..." onkeyup="searchProducts()">
                 </div>
-                    </div>
-                    
+            </div>
+
             <!-- Product List -->
             <div class="products-container fade-in">
                 <div class="product-grid">
-                                <c:forEach items="${listProducts}" var="p">
+                    <c:forEach items="${listProducts}" var="p">
                         <div class="product-card">
                             <div class="product-image-container">
                                 <img src="${p.mainImage.image_url}" alt="${p.name}" class="product-image" loading="lazy">
@@ -793,7 +792,7 @@
                             <div class="product-content">
                                 <div class="product-header">
                                     <h3 class="product-name">${p.name}</h3>
-                                    <div class="product-id">SKU: ${p.product_id}</div>
+                                    <div class="product-id">ID: ${p.product_id}</div>
                                     <div class="product-price">
                                         <fmt:formatNumber value="${p.price}" type="number" groupingUsed="true"/> ₫
                                     </div>
@@ -810,7 +809,7 @@
                                     </div>
                                     <div class="detail-item">
                                         <span class="detail-label">Nhà cung cấp</span>
-                                        <span class="detail-value">${p.supplier_id}</span>
+                                        <span class="detail-value"> ID : ${p.supplier_id}</span>
                                     </div>
                                     <div class="detail-item">
                                         <span class="detail-label">Xuất xứ</span>
@@ -827,26 +826,26 @@
                                 </div>
                                 <div class="product-actions">
                                     <a href="DetailProductControl?product_id=${p.product_id}" class="btn btn-view" title="View Details">
-                                                <i class="fas fa-eye"></i>
+                                        <i class="fas fa-eye"></i>
                                         <span>Xem</span>
-                                            </a>
+                                    </a>
                                     <a href="edit-product?productId=${p.product_id}" class="btn btn-edit" title="Edit Product">
-                                                <i class="fas fa-edit"></i>
+                                        <i class="fas fa-edit"></i>
                                         <span>Sửa</span>
-                                            </a>
+                                    </a>
                                     <button class="btn btn-delete" title="Delete Product" 
-                                                    onclick="deleteProduct(${p.product_id}, '${p.name}')">
+                                            onclick="deleteProduct(${p.product_id}, '${p.name}')">
                                         <i class="fas fa-trash-alt"></i>
                                         <span>Xóa</span>
-                                            </button>
+                                    </button>
                                 </div>
-                    </div>
+                            </div>
                         </div>
                     </c:forEach>
-                    </div>
                 </div>
             </div>
-            
+        </div>
+
         <!-- Pagination Controls -->
         <div class="d-flex justify-content-center my-4">
             <nav aria-label="Page navigation">
@@ -873,18 +872,22 @@
                 </ul>
             </nav>
         </div>
-            
+
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
         <script>
+                                                // Biến kiểm tra trạng thái của sidebar
                                                 let sidebarCollapsed = false;
 
+// Hàm toggleSidebar: Mở hoặc đóng sidebar
                                                 function toggleSidebar() {
                                                     const sidebar = document.getElementById('sidebar');
                                                     const mainContent = document.getElementById('main-content');
                                                     const toggleIcon = document.getElementById('toggleIcon');
 
+                                                    // Thay đổi trạng thái collapsed của sidebar
                                                     sidebarCollapsed = !sidebarCollapsed;
 
+                                                    // Cập nhật các lớp CSS để thay đổi giao diện
                                                     if (sidebarCollapsed) {
                                                         sidebar.classList.add('collapsed');
                                                         mainContent.classList.add('expanded');
@@ -898,10 +901,11 @@
                                                     }
                                                 }
 
-            function deleteProduct(id, name) {
+// Hàm deleteProduct: Xử lý việc xóa sản phẩm với xác nhận từ người dùng
+                                                function deleteProduct(id, name) {
                                                     console.log("id: ", id);
 
-                                                    // Create custom confirmation dialog
+                                                    // Tạo dialog xác nhận xóa sản phẩm
                                                     const confirmDialog = document.createElement('div');
                                                     confirmDialog.innerHTML = `
         <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
@@ -937,42 +941,46 @@
                                                     const modalElement = document.getElementById('deleteModal');
                                                     const modal = new bootstrap.Modal(modalElement);
 
-                                                    // Gán sự kiện trực tiếp sau khi element đã được thêm vào DOM
+                                                    // Gán sự kiện khi người dùng xác nhận xóa
                                                     modalElement.querySelector('#confirmDeleteBtn').addEventListener('click', function () {
                                                         confirmDelete(id);
                                                     });
 
+                                                    // Hiển thị modal
                                                     modal.show();
 
-                                                    // Clean up modal after it's hidden
+                                                    // Dọn dẹp modal sau khi đóng
                                                     modalElement.addEventListener('hidden.bs.modal', function () {
                                                         document.body.removeChild(confirmDialog);
                                                     });
                                                 }
 
+// Hàm confirmDelete: Xác nhận việc xóa và chuyển hướng
                                                 function confirmDelete(id) {
-                    window.location.href = 'delete-product?id=' + id;
+                                                    window.location.href = 'delete-product?id=' + id;
                                                 }
 
-
+// Hàm submitForm: Gửi form với trạng thái loading
                                                 function submitForm() {
                                                     const form = document.getElementById('filterForm');
-                                                    // Add loading state
                                                     const submitButton = form.querySelector('button[type="submit"]');
+
                                                     if (submitButton) {
                                                         submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Loading...';
                                                         submitButton.disabled = true;
                                                     }
+
                                                     form.submit();
                                                 }
 
+// Hàm resetFilters: Đặt lại các bộ lọc và hiển thị lại tất cả sản phẩm
                                                 function resetFilters() {
                                                     document.getElementById('categoryFilter').value = '';
                                                     document.getElementById('brandFilter').value = '';
                                                     document.getElementById('supplierFilter').value = '';
                                                     document.getElementById('searchInput').value = '';
 
-                                                    // Show all products
+                                                    // Hiển thị tất cả sản phẩm
                                                     const productCards = document.querySelectorAll('.product-card');
                                                     productCards.forEach(card => {
                                                         card.style.display = '';
@@ -981,6 +989,7 @@
                                                     submitForm();
                                                 }
 
+// Hàm searchProducts: Tìm kiếm sản phẩm theo từ khóa
                                                 function searchProducts() {
                                                     const searchInput = document.getElementById('searchInput');
                                                     const filter = searchInput.value.trim().toUpperCase();
@@ -1009,10 +1018,11 @@
                                                         }
                                                     });
 
-                                                    // Show no results message if needed
+                                                    // Hiển thị thông báo nếu không tìm thấy kết quả
                                                     updateSearchResults(visibleCount, filter);
                                                 }
 
+// Hàm updateSearchResults: Hiển thị thông báo không có kết quả khi tìm kiếm
                                                 function updateSearchResults(count, searchTerm) {
                                                     let noResultsDiv = document.getElementById('noResults');
 
@@ -1022,12 +1032,12 @@
                                                             noResultsDiv.id = 'noResults';
                                                             noResultsDiv.className = 'text-center py-5';
                                                             noResultsDiv.innerHTML = `
-                            <div style="color: var(--text-muted);">
-                                <i class="fas fa-search fa-3x mb-3"></i>
-                                <h5>No products found</h5>
-                                <p>Try adjusting your search terms or filters</p>
-                            </div>
-                        `;
+                <div style="color: var(--text-muted);">
+                    <i class="fas fa-search fa-3x mb-3"></i>
+                    <h5>No products found</h5>
+                    <p>Try adjusting your search terms or filters</p>
+                </div>
+            `;
                                                             document.querySelector('.product-grid').appendChild(noResultsDiv);
                                                         }
                                                         noResultsDiv.style.display = 'block';
@@ -1036,23 +1046,23 @@
                                                     }
                                                 }
 
-                                                // Add smooth scrolling and loading animations
+// Hàm thêm hiệu ứng hoạt hình khi tải trang
                                                 document.addEventListener('DOMContentLoaded', function () {
-                                                    // Add loading animation to product images
                                                     const images = document.querySelectorAll('.product-image');
+
+                                                    // Thêm hiệu ứng khi ảnh sản phẩm được tải
                                                     images.forEach(img => {
                                                         img.addEventListener('load', function () {
                                                             this.style.opacity = '1';
                                                         });
 
-                                                        // Add error handling for broken images
                                                         img.addEventListener('error', function () {
                                                             this.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjFGNUY5Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDOTQuNDc3MiA3MCA5MCA3NC40NzcyIDkwIDgwVjEyMEM5MCAxMjUuNTIzIDk0LjQ3NzIgMTMwIDEwMCAxMzBIMTIwQzEyNS41MjMgMTMwIDEzMCAxMjUuNTIzIDEzMCAxMjBWODBDMTMwIDc0LjQ3NzIgMTI1LjUyMyA3MCAxMjAgNzBIMTAwWiIgZmlsbD0iIzk0QTNCOCIvPgo8Y2lyY2xlIGN4PSIxMDUiIGN5PSI4NSIgcj0iNSIgZmlsbD0iI0Y4RkFGQyIvPgo8cGF0aCBkPSJNOTUgMTA1TDEwNSA5NUwxMTUgMTA1TDEyNSA5NVYxMjBIOTVWMTA1WiIgZmlsbD0iI0Y4RkFGQyIvPgo8L3N2Zz4K';
                                                             this.style.opacity = '0.7';
                                                         });
                                                     });
 
-                                                    // Add intersection observer for scroll animations
+                                                    // Quan sát sự xuất hiện của các phần tử sản phẩm khi cuộn trang
                                                     const observerOptions = {
                                                         threshold: 0.1,
                                                         rootMargin: '0px 0px -50px 0px'
@@ -1066,12 +1076,11 @@
                                                         });
                                                     }, observerOptions);
 
-                                                    // Observe product cards
                                                     document.querySelectorAll('.product-card').forEach(card => {
                                                         observer.observe(card);
                                                     });
 
-                                                    // Auto-hide alerts after 5 seconds
+                                                    // Ẩn các thông báo alert tự động sau 5 giây
                                                     const alerts = document.querySelectorAll('.alert');
                                                     alerts.forEach(alert => {
                                                         setTimeout(() => {
@@ -1081,15 +1090,15 @@
                                                     });
                                                 });
 
-                                                // Add keyboard navigation
+// Thêm các phím tắt điều hướng bàn phím
                                                 document.addEventListener('keydown', function (e) {
-                                                    // Ctrl/Cmd + K to focus search
+                                                    // Ctrl/Cmd + K để tìm kiếm
                                                     if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
                                                         e.preventDefault();
                                                         document.getElementById('searchInput').focus();
                                                     }
 
-                                                    // Escape to clear search
+                                                    // Escape để xóa tìm kiếm
                                                     if (e.key === 'Escape') {
                                                         const searchInput = document.getElementById('searchInput');
                                                         if (searchInput === document.activeElement) {
@@ -1100,16 +1109,7 @@
                                                     }
                                                 });
 
-                                                // Add real-time search with debouncing
-                                                let searchTimeout;
-                                                document.getElementById('searchInput').addEventListener('input', function () {
-                                                    clearTimeout(searchTimeout);
-                                                    searchTimeout = setTimeout(() => {
-                                                        searchProducts();
-                                                    }, 300);
-                                                });
-
-                                                // Add hover effects for better UX
+// Thêm hiệu ứng hover cho các sản phẩm
                                                 document.querySelectorAll('.product-card').forEach(card => {
                                                     card.addEventListener('mouseenter', function () {
                                                         this.style.transform = 'translateY(-8px)';
@@ -1119,6 +1119,7 @@
                                                         this.style.transform = 'translateY(0)';
                                                     });
                                                 });
+
         </script>
     </body>
 </html>

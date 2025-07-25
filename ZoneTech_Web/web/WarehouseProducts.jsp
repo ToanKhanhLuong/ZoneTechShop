@@ -142,6 +142,7 @@
                     <th>Giá</th>
                     <th>Số lượng</th>
                     <th>Xuất xứ</th>
+                    <th>Ngày nhập kho</th>
                 </tr>
             </thead>
             <tbody>
@@ -155,6 +156,14 @@
                                 <td><fmt:formatNumber value="${pw.product.price}" type="number" groupingUsed="true"/> ₫</td>
                                 <td><b>${pw.quantity}</b></td>
                                 <td>${pw.product.origin}</td>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${not empty pw.importDate}">
+                                            <fmt:formatDate value="${pw.importDate}" pattern="dd/MM/yyyy"/>
+                                        </c:when>
+                                        <c:otherwise>-</c:otherwise>
+                                    </c:choose>
+                                </td>
                             </tr>
                         </c:forEach>
                     </c:when>

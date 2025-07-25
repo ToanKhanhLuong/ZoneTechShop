@@ -68,36 +68,12 @@ public class ajaxServlet extends HttpServlet {
         }
 
         // Lấy discountId từ form
-        String discountIdStr = req.getParameter("discountId");
-        int discountId = 0;
-        double discountAmount = 0;
-        if (discountIdStr != null && !discountIdStr.isEmpty()) {
-            try {
-                discountId = Integer.parseInt(discountIdStr);
-                // Lấy thông tin discount để tính giảm giá
-                dao.DiscountDAO discountDAO = new dao.DiscountDAO();
-                entity.Discount discount = discountDAO.getDiscountById(discountId);
-                if (discount != null && discount.isIs_active()) {
-                    // Kiểm tra thời hạn
-                    java.sql.Timestamp now = new java.sql.Timestamp(System.currentTimeMillis());
-                    if (now.after(discount.getStart_date()) && now.before(discount.getEnd_date())) {
-                        // Tính số tiền được giảm
-                        if ("percentage".equals(discount.getDiscount_type())) {
-                            discountAmount = amountDouble * (discount.getDiscount_value() / 100.0);
-                        } else if ("fixed_amount".equals(discount.getDiscount_type())) {
-                            discountAmount = discount.getDiscount_value();
-                        }
-                    }
-                }
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid discount ID format: " + e.getMessage());
-            } catch (Exception e) {
-                System.out.println("Error applying discount: " + e.getMessage());
-            }
-        }
+        String discountId = req.getParameter("discountId");
+        
+        
 
         // Tính tổng thanh toán sau khi áp dụng giảm giá và phí ship
-        double totalPayment = amountDouble - discountAmount + shipFee;
+        double totalPayment = amountDouble  + shipFee;
         // Đảm bảo tổng tiền không âm
         totalPayment = Math.max(0, totalPayment);
 
@@ -139,7 +115,7 @@ public class ajaxServlet extends HttpServlet {
         Order order = new Order();
         order.setUserId(userId);
         order.setTotalPrice(totalPayment);
-        order.setDiscountId(discountId);
+        order.setDiscountId(Integer.parseInt(discountId));
         order.setAddress(req.getParameter("address"));
         order.setWard(wardName);
         order.setDistrict(districtName);

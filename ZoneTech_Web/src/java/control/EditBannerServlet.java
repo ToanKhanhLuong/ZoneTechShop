@@ -14,11 +14,12 @@ import java.io.File;
 import java.io.IOException;
 import java.sql.Timestamp;
 
-@WebServlet(name = "EditBannerServlet", urlPatterns = { "/edit-banner" })
+@WebServlet(name = "EditBannerServlet", urlPatterns = {"/edit-banner"})
 @MultipartConfig(fileSizeThreshold = 1024 * 1024 * 2, // 2MB
         maxFileSize = 1024 * 1024 * 10, // 10MB
         maxRequestSize = 1024 * 1024 * 50) // 50MB
 public class EditBannerServlet extends HttpServlet {
+
     private static final String UPLOAD_DIR = "img/banner";
 
     @Override
@@ -50,10 +51,12 @@ public class EditBannerServlet extends HttpServlet {
         String appPath = request.getServletContext().getRealPath("");
         String uploadPath = appPath + File.separator + UPLOAD_DIR;
         File uploadDir = new File(uploadPath);
-        if (!uploadDir.exists())
+        if (!uploadDir.exists()) {
             uploadDir.mkdirs();
+        }
 
         String name = request.getParameter("name");
+        String description = request.getParameter("description");
         String target_url = request.getParameter("target_url");
         String position = request.getParameter("position");
         boolean is_active = "on".equals(request.getParameter("is_active"));
@@ -80,6 +83,7 @@ public class EditBannerServlet extends HttpServlet {
         Banner banner = new Banner();
         banner.setBanner_id(id);
         banner.setName(name);
+        banner.setDescription(description);
         banner.setImage_url(image_url);
         banner.setTarget_url(target_url);
         banner.setPosition(position);

@@ -142,9 +142,15 @@ public class AddProductServlet extends HttpServlet {
             if (!uploadDir.exists()) uploadDir.mkdir();
 
             Collection<Part> fileParts = request.getParts();
-            int mainImageIndex = Integer.parseInt(getParameter(request, "mainImage"));
+            String mainImageParam = getParameter(request, "mainImage");
+            int mainImageIndex = 0;
+            try {
+                mainImageIndex = Integer.parseInt(mainImageParam);
+            } catch (Exception ex) {
+                mainImageIndex = 0; // Nếu không chọn, mặc định là ảnh đầu tiên
+            }
             int currentImageIndex = 0;
-
+            boolean mainImageSet = false;
             for (Part part : fileParts) {
                 if (part.getName().equals("images[]") && part.getSize() > 0) {
                     String fileName = Paths.get(part.getSubmittedFileName()).getFileName().toString();
@@ -152,15 +158,24 @@ public class AddProductServlet extends HttpServlet {
                     String filePath = uploadPath + File.separator + uniqueFileName;
                     part.write(filePath);
 
+                    boolean isMain = false;
+                    if (!mainImageSet && currentImageIndex == mainImageIndex) {
+                        isMain = true;
+                        mainImageSet = true;
+                    }
                     ProductImage image = new ProductImage(
                         0, // new image, no ID yet
                         0, // product_id will be set after product is created
                         "uploads/" + uniqueFileName,
-                        currentImageIndex == mainImageIndex
+                        isMain
                     );
                     images.add(image);
                     currentImageIndex++;
                 }
+            }
+            // Nếu không có ảnh nào được set là chính, set ảnh đầu tiên là chính
+            if (!images.isEmpty() && images.stream().noneMatch(ProductImage::isIs_main)) {
+                images.get(0).setIs_main(true);
             }
 
             // Lưu vào database

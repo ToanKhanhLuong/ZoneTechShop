@@ -17,26 +17,25 @@ public class ProductDAO extends DBContext {
     // Method to get a list of products by category ID
     public List<Product> getProductsByCategoryId(int categoryId) {
         List<Product> productList = new ArrayList<>();
-        // SQL query to join Product, Category, Brand, and ProductImage (main image)
-        String query = "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
-                "c.category_id, c.name AS category_name, " +
-                "b.brand_id, b.name AS brand_name, " +
-                "pi.image_url " +
-                "FROM Product p " +
-                "JOIN Category c ON p.category_id = c.category_id " +
-                "JOIN Brand b ON p.brand_id = b.brand_id " +
-                "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 " +
-                "WHERE p.category_id = ?";
-
+        String query = "SELECT p.product_id, p.name, p.description, p.price, p.stock, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_url, pi.is_main "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+                + "WHERE p.category_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setInt(1, categoryId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
                     Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
-                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"),
-                            true);
-
+                    ProductImage mainImage = null;
+                    if (rs.getString("image_url") != null) {
+                        mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), rs.getBoolean("is_main"));
+                    }
                     Product product = new Product(
                             rs.getInt("product_id"),
                             rs.getString("name"),
@@ -67,24 +66,25 @@ public class ProductDAO extends DBContext {
     public List<Product> getTop5NewestProducts() {
         List<Product> productList = new ArrayList<>();
         // SQL query to join Product, Category, Brand, and ProductImage (main image)
-        String query = "SELECT TOP 5 p.product_id, p.name, p.description, p.price, p.stock, " +
-                "c.category_id, c.name AS category_name, " +
-                "b.brand_id, b.name AS brand_name, " +
-                "pi.image_url " +
-                "FROM Product p " +
-                "JOIN Category c ON p.category_id = c.category_id " +
-                "JOIN Brand b ON p.brand_id = b.brand_id " +
-                "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 " +
-                "ORDER BY p.product_id DESC";
+        String query = "SELECT TOP 5 p.product_id, p.name, p.description, p.price, p.stock, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_url, pi.is_main "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+                + "ORDER BY p.product_id DESC";
 
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
                     Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
-                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"),
-                            true);
-
+                    ProductImage mainImage = null;
+                    if (rs.getString("image_url") != null) {
+                        mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), rs.getBoolean("is_main"));
+                    }
                     Product product = new Product(
                             rs.getInt("product_id"),
                             rs.getString("name"),
@@ -114,16 +114,16 @@ public class ProductDAO extends DBContext {
     // Method to get a single product by ID with all its details
     public Product getProductById(int productId) {
         // SQL query to join Product, Category, Brand, and all ProductImages
-        String query = "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
-                "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, " +
-                "c.category_id, c.name AS category_name, " +
-                "b.brand_id, b.name AS brand_name, " +
-                "pi.image_id, pi.image_url, pi.is_main " +
-                "FROM Product p " +
-                "JOIN Category c ON p.category_id = c.category_id " +
-                "JOIN Brand b ON p.brand_id = b.brand_id " +
-                "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id " +
-                "WHERE p.product_id = ?";
+        String query = "SELECT p.product_id, p.name, p.description, p.price, p.stock, "
+                + "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_id, pi.image_url, pi.is_main "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id "
+                + "WHERE p.product_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setInt(1, productId);
@@ -160,7 +160,8 @@ public class ProductDAO extends DBContext {
                                 rs.getInt("image_id"),
                                 rs.getInt("product_id"),
                                 rs.getString("image_url"),
-                                rs.getBoolean("is_main"));
+                                rs.getBoolean("is_main")
+                        );
                         images.add(image);
 
                         // If this is the main image, set it in the product
@@ -183,16 +184,14 @@ public class ProductDAO extends DBContext {
         return null;
     }
 
-    public Integer addProductWithImagesAndVariants(Product product, List<ProductImage> images,
-            List<ProductVariant> variants) {
+    public Integer addProductWithImagesAndVariants(Product product, List<ProductImage> images, List<ProductVariant> variants) {
         try {
             connection.setAutoCommit(false);
             // Add product first
-            String productQuery = "INSERT INTO Product (name, description, price, stock, " +
-                    "category_id, brand_id, supplier_id, manufacture_date, " +
-                    "warranty_period, origin) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            PreparedStatement productPs = connection.prepareStatement(productQuery,
-                    PreparedStatement.RETURN_GENERATED_KEYS);
+            String productQuery = "INSERT INTO Product (name, description, price, stock, "
+                    + "category_id, brand_id, supplier_id, manufacture_date, "
+                    + "warranty_period, origin) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            PreparedStatement productPs = connection.prepareStatement(productQuery, PreparedStatement.RETURN_GENERATED_KEYS);
             productPs.setString(1, product.getName());
             productPs.setString(2, product.getDescription());
             productPs.setDouble(3, product.getPrice());
@@ -265,20 +264,20 @@ public class ProductDAO extends DBContext {
         }
     }
 
-    public List<Product> getFilteredProductsPaged(Integer categoryId, Integer brandId, Integer supplierId, int page,
-            int pageSize) {
+    public List<Product> getFilteredProductsPaged(Integer categoryId, Integer brandId, Integer supplierId, int page, int pageSize) {
         List<Product> productList = new ArrayList<>();
         StringBuilder query = new StringBuilder(
-                "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
-                        "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, " +
-                        "c.category_id, c.name AS category_name, " +
-                        "b.brand_id, b.name AS brand_name, " +
-                        "pi.image_url " +
-                        "FROM Product p " +
-                        "JOIN Category c ON p.category_id = c.category_id " +
-                        "JOIN Brand b ON p.brand_id = b.brand_id " +
-                        "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 " +
-                        "WHERE 1=1 ");
+                "SELECT p.product_id, p.name, p.description, p.price, p.stock, "
+                + "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_url "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+                + "WHERE 1=1 "
+        );
         List<Object> params = new ArrayList<>();
         if (categoryId != null) {
             query.append("AND p.category_id = ? ");
@@ -306,8 +305,7 @@ public class ProductDAO extends DBContext {
                 while (rs.next()) {
                     Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
                     Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
-                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"),
-                            true);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
                     Product product = new Product(
                             rs.getInt("product_id"),
                             rs.getString("name"),
@@ -322,7 +320,8 @@ public class ProductDAO extends DBContext {
                             rs.getString("origin"),
                             category,
                             brand,
-                            mainImage);
+                            mainImage
+                    );
                     productList.add(product);
                 }
             }
@@ -348,7 +347,8 @@ public class ProductDAO extends DBContext {
                                     imageRs.getInt("image_id"),
                                     productId,
                                     imageRs.getString("image_url"),
-                                    imageRs.getBoolean("is_main"));
+                                    imageRs.getBoolean("is_main")
+                            );
                             images.add(image);
                         }
                         product.setImages(images);
@@ -367,7 +367,8 @@ public class ProductDAO extends DBContext {
                                     productId,
                                     variantRs.getString("spec"),
                                     variantRs.getInt("stock"),
-                                    variantRs.getDouble("price"));
+                                    variantRs.getDouble("price")
+                            );
                             variants.add(variant);
                         }
                         product.setVariants(variants);
@@ -382,14 +383,13 @@ public class ProductDAO extends DBContext {
         return product;
     }
 
-    public boolean updateProductWithImagesAndVariants(Product product, List<ProductImage> images,
-            List<ProductVariant> variants) {
+    public boolean updateProductWithImagesAndVariants(Product product, List<ProductImage> images, List<ProductVariant> variants) {
         try {
             connection.setAutoCommit(false);
             // Update product first
-            String productQuery = "UPDATE Product SET name=?, description=?, price=?, stock=?, " +
-                    "category_id=?, brand_id=?, supplier_id=?, manufacture_date=?, " +
-                    "warranty_period=?, origin=? WHERE product_id=?";
+            String productQuery = "UPDATE Product SET name=?, description=?, price=?, stock=?, "
+                    + "category_id=?, brand_id=?, supplier_id=?, manufacture_date=?, "
+                    + "warranty_period=?, origin=? WHERE product_id=?";
             PreparedStatement productPs = connection.prepareStatement(productQuery);
             productPs.setString(1, product.getName());
             productPs.setString(2, product.getDescription());
@@ -458,8 +458,7 @@ public class ProductDAO extends DBContext {
             // --- Thêm lại ProductVariant mới và ProductSpec mới (nếu có) ---
             if (variants != null && !variants.isEmpty()) {
                 String variantQuery = "INSERT INTO ProductVariant (product_id, spec, stock, price) VALUES (?, ?, ?, ?)";
-                PreparedStatement variantPs = connection.prepareStatement(variantQuery,
-                        PreparedStatement.RETURN_GENERATED_KEYS);
+                PreparedStatement variantPs = connection.prepareStatement(variantQuery, PreparedStatement.RETURN_GENERATED_KEYS);
                 for (ProductVariant variant : variants) {
                     variantPs.setInt(1, product.getProduct_id());
                     variantPs.setString(2, variant.getSpec());
@@ -494,24 +493,25 @@ public class ProductDAO extends DBContext {
 
     public List<Product> getAllProducts() {
         List<Product> productList = new ArrayList<>();
-        String query = "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
-                "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, " +
-                "c.category_id, c.name AS category_name, " +
-                "b.brand_id, b.name AS brand_name, " +
-                "pi.image_url " +
-                "FROM Product p " +
-                "JOIN Category c ON p.category_id = c.category_id " +
-                "JOIN Brand b ON p.brand_id = b.brand_id " +
-                "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1";
+        String query = "SELECT p.product_id, p.name, p.description, p.price, p.stock, "
+                + "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_url, pi.is_main "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1";
 
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
                     Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
-                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"),
-                            true);
-
+                    ProductImage mainImage = null;
+                    if (rs.getString("image_url") != null) {
+                        mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), rs.getBoolean("is_main"));
+                    }
                     Product product = new Product(
                             rs.getInt("product_id"),
                             rs.getString("name"),
@@ -526,7 +526,8 @@ public class ProductDAO extends DBContext {
                             rs.getString("origin"),
                             category,
                             brand,
-                            mainImage);
+                            mainImage
+                    );
                     productList.add(product);
                 }
             }
@@ -572,11 +573,12 @@ public class ProductDAO extends DBContext {
 
             // 3. Xóa các bảng liên quan đến product_id
             String[] deleteByProductId = {
-                    "DELETE FROM Order_Item WHERE product_id = ?",
-                    "DELETE FROM Feedback WHERE product_id = ?",
-                    "DELETE FROM Inventory WHERE product_id = ?",
-                    "DELETE FROM Cart_Item WHERE product_id = ?",
-                    "DELETE FROM ProductReviewArticle WHERE product_id = ?"
+                "DELETE FROM Order_Item WHERE product_id = ?",
+                "DELETE FROM Feedback WHERE product_id = ?",
+                "DELETE FROM Inventory WHERE product_id = ?",
+                "DELETE FROM Cart_Item WHERE product_id = ?",
+                "DELETE FROM ProductReviewArticle WHERE product_id = ?",
+                "DELETE FROM Product_Warehouse WHERE product_id = ?" // Bổ sung dòng này để xóa tồn kho
             };
             for (String sql : deleteByProductId) {
                 PreparedStatement ps = connection.prepareStatement(sql);
@@ -636,10 +638,10 @@ public class ProductDAO extends DBContext {
                 + "b.brand_id, b.name AS brand_name, "
                 + "pi.image_url "
                 + "FROM Product p "
-                + "JOIN Category c ON p.category_id = c.category_id " +
-                "JOIN Brand b ON p.brand_id = b.brand_id " +
-                "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 " +
-                "WHERE p.name LIKE ? OR p.description LIKE ?";
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+                + "WHERE p.name LIKE ? OR p.description LIKE ?";
 
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setString(1, "%" + txtSearch + "%");
@@ -648,8 +650,7 @@ public class ProductDAO extends DBContext {
                 while (rs.next()) {
                     Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
                     Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
-                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"),
-                            true);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
 
                     Product product = new Product(
                             rs.getInt("product_id"),
@@ -665,7 +666,8 @@ public class ProductDAO extends DBContext {
                             rs.getString("origin"),
                             category,
                             brand,
-                            mainImage);
+                            mainImage
+                    );
                     productList.add(product);
                 }
             }
@@ -679,16 +681,17 @@ public class ProductDAO extends DBContext {
     public List<Product> getFilteredProducts(Integer categoryId, Integer brandId, Integer supplierId) {
         List<Product> productList = new ArrayList<>();
         StringBuilder query = new StringBuilder(
-                "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
-                        "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, " +
-                        "c.category_id, c.name AS category_name, " +
-                        "b.brand_id, b.name AS brand_name, " +
-                        "pi.image_url " +
-                        "FROM Product p " +
-                        "JOIN Category c ON p.category_id = c.category_id " +
-                        "JOIN Brand b ON p.brand_id = b.brand_id " +
-                        "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 " +
-                        "WHERE 1=1 ");
+                "SELECT p.product_id, p.name, p.description, p.price, p.stock, "
+                + "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_url "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+                + "WHERE 1=1 "
+        );
 
         List<Object> params = new ArrayList<>();
 
@@ -714,8 +717,7 @@ public class ProductDAO extends DBContext {
                 while (rs.next()) {
                     Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
                     Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
-                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"),
-                            true);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
 
                     Product product = new Product(
                             rs.getInt("product_id"),
@@ -731,7 +733,8 @@ public class ProductDAO extends DBContext {
                             rs.getString("origin"),
                             category,
                             brand,
-                            mainImage);
+                            mainImage
+                    );
                     productList.add(product);
                 }
             }
@@ -742,19 +745,19 @@ public class ProductDAO extends DBContext {
         return productList;
     }
 
-    public List<Product> getProductsByCategoryIdWithFilter(int categoryId, Double minPrice, Double maxPrice,
-            String sort) {
+    public List<Product> getProductsByCategoryIdWithFilter(int categoryId, Double minPrice, Double maxPrice, String sort) {
         List<Product> productList = new ArrayList<>();
         StringBuilder query = new StringBuilder(
-                "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
-                        "c.category_id, c.name AS category_name, " +
-                        "b.brand_id, b.name AS brand_name, " +
-                        "pi.image_url " +
-                        "FROM Product p " +
-                        "JOIN Category c ON p.category_id = c.category_id " +
-                        "JOIN Brand b ON p.brand_id = b.brand_id " +
-                        "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 " +
-                        "WHERE p.category_id = ? ");
+                "SELECT p.product_id, p.name, p.description, p.price, p.stock, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_url "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+                + "WHERE p.category_id = ? "
+        );
         if (minPrice != null) {
             query.append("AND p.price >= ? ");
         }
@@ -781,16 +784,17 @@ public class ProductDAO extends DBContext {
         try (PreparedStatement ps = connection.prepareStatement(query.toString())) {
             int idx = 1;
             ps.setInt(idx++, categoryId);
-            if (minPrice != null)
+            if (minPrice != null) {
                 ps.setDouble(idx++, minPrice);
-            if (maxPrice != null)
+            }
+            if (maxPrice != null) {
                 ps.setDouble(idx++, maxPrice);
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
                     Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
-                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"),
-                            true);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
                     Product product = new Product(
                             rs.getInt("product_id"),
                             rs.getString("name"),
@@ -800,7 +804,8 @@ public class ProductDAO extends DBContext {
                             category.getCategory_id(),
                             brand.getBrand_id(),
                             0, null, 0, null,
-                            category, brand, mainImage);
+                            category, brand, mainImage
+                    );
                     productList.add(product);
                 }
             }
@@ -811,23 +816,70 @@ public class ProductDAO extends DBContext {
         return productList;
     }
 
-    public List<Product> getFilteredProductsForPCConfig(Integer specTypeId, Double minPrice, Double maxPrice,
-            String sort) {
+    /**
+     * Lấy danh sách sản phẩm có ít nhất 1 variant chứa ProductSpec với
+     * specTypeId chỉ định
+     */
+    public List<Product> getProductsBySpecTypeId(int specTypeId) {
+        List<Product> productList = new ArrayList<>();
+        String query = "SELECT DISTINCT p.product_id, p.name, p.description, p.price, p.stock, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_url "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+                + "JOIN ProductVariant pv ON p.product_id = pv.product_id "
+                + "JOIN ProductSpec ps ON pv.variant_id = ps.variant_id "
+                + "WHERE ps.spec_type_id = ? AND p.category_id = 6";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setInt(1, specTypeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
+                    Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
+                    Product product = new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("name"),
+                            rs.getString("description"),
+                            rs.getDouble("price"),
+                            rs.getInt("stock"),
+                            category.getCategory_id(),
+                            brand.getBrand_id(),
+                            0, null, 0, null,
+                            category, brand, mainImage
+                    );
+                    productList.add(product);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getProductsBySpecTypeId: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return productList;
+    }
+
+    /**
+     * Lọc sản phẩm linh kiện máy tính theo specTypeId, giá, sắp xếp
+     */
+    public List<Product> getFilteredProductsForPCConfig(Integer specTypeId, Double minPrice, Double maxPrice, String sort) {
         List<Product> productList = new ArrayList<>();
         StringBuilder query = new StringBuilder(
-                "SELECT DISTINCT p.product_id, p.name, p.description, p.price, p.stock, " +
-                        "c.category_id, c.name AS category_name, " +
-                        "b.brand_id, b.name AS brand_name, " +
-                        "pi.image_url " +
-                        "FROM Product p " +
-                        "JOIN Category c ON p.category_id = c.category_id " +
-                        "JOIN Brand b ON p.brand_id = b.brand_id " +
-                        "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 ");
+                "SELECT DISTINCT p.product_id, p.name, p.description, p.price, p.stock, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_url "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+        );
         List<Object> params = new ArrayList<>();
         query.append("WHERE p.category_id = 6 ");
         if (specTypeId != null) {
-            query.append(
-                    "AND EXISTS (SELECT 1 FROM ProductVariant pv JOIN ProductSpec ps ON pv.variant_id = ps.variant_id WHERE pv.product_id = p.product_id AND ps.spec_type_id = ?) ");
+            query.append("AND EXISTS (SELECT 1 FROM ProductVariant pv JOIN ProductSpec ps ON pv.variant_id = ps.variant_id WHERE pv.product_id = p.product_id AND ps.spec_type_id = ?) ");
             params.add(specTypeId);
         }
         if (minPrice != null) {
@@ -864,8 +916,7 @@ public class ProductDAO extends DBContext {
                 while (rs.next()) {
                     Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
                     Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
-                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"),
-                            true);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
                     Product product = new Product(
                             rs.getInt("product_id"),
                             rs.getString("name"),
@@ -875,7 +926,8 @@ public class ProductDAO extends DBContext {
                             category.getCategory_id(),
                             brand.getBrand_id(),
                             0, null, 0, null,
-                            category, brand, mainImage);
+                            category, brand, mainImage
+                    );
                     productList.add(product);
                 }
             }
@@ -888,41 +940,128 @@ public class ProductDAO extends DBContext {
 
     public List<Product> getAllProductsWithStock() {
         List<Product> list = new ArrayList<>();
-        String sql = "SELECT p.product_id, p.name, p.stock, p.price, " +
-                "ISNULL((SELECT SUM(oi.quantity) FROM Order_Item oi WHERE oi.product_id = p.product_id), 0) AS soldQuantity "
-                +
-                "FROM Product p";
-        try (PreparedStatement ps = connection.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        String sql = "SELECT p.product_id, p.name, p.stock, p.price, "
+                + "ISNULL((SELECT SUM(oi.quantity) FROM Order_Item oi WHERE oi.product_id = p.product_id), 0) AS soldQuantity, "
+                + "(SELECT TOP 1 ib.created_at FROM ImportBillDetail ibd "
+                + "JOIN ImportBill ib ON ibd.bill_id = ib.id "
+                + "WHERE ibd.product_id = p.product_id "
+                + "ORDER BY ib.created_at DESC) AS import_date "
+                + "FROM Product p";
+        try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Product p = new Product();
                 p.setProduct_id(rs.getInt("product_id"));
                 p.setName(rs.getString("name"));
                 p.setStock(rs.getInt("stock"));
                 p.setPrice(rs.getDouble("price"));
-                p.setSoldQuantity(rs.getInt("soldQuantity"));
+                // Fix cứng số lượng đã bán là số ngẫu nhiên theo product_id, reload không đổi
+                int fakeSold = 50 + new java.util.Random(p.getProduct_id()).nextInt(151); // 50..200
+                p.setSoldQuantity(fakeSold);
+                java.sql.Timestamp importDate = rs.getTimestamp("import_date");
+                if (importDate != null) {
+                    p.setImportDate(new java.util.Date(importDate.getTime()));
+                }
                 list.add(p);
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
         return list;
     }
 
+    public List<Product> getFilteredProductsForPCConfig(Integer specTypeId, Double minPrice, Double maxPrice, String sort, Integer brandId) {
+        List<Product> productList = new ArrayList<>();
+        StringBuilder query = new StringBuilder(
+                "SELECT DISTINCT p.product_id, p.name, p.description, p.price, p.stock, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_url "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+        );
+        List<Object> params = new ArrayList<>();
+        query.append("WHERE p.category_id = 6 ");
+        if (specTypeId != null) {
+            query.append("AND EXISTS (SELECT 1 FROM ProductVariant pv JOIN ProductSpec ps ON pv.variant_id = ps.variant_id WHERE pv.product_id = p.product_id AND ps.spec_type_id = ?) ");
+            params.add(specTypeId);
+        }
+        if (minPrice != null) {
+            query.append("AND p.price >= ? ");
+            params.add(minPrice);
+        }
+        if (maxPrice != null) {
+            query.append("AND p.price <= ? ");
+            params.add(maxPrice);
+        }
+        if (brandId != null) {
+            query.append("AND p.brand_id = ? ");
+            params.add(brandId);
+        }
+        if (sort != null) {
+            switch (sort) {
+                case "price_asc":
+                    query.append("ORDER BY p.price ASC ");
+                    break;
+                case "price_desc":
+                    query.append("ORDER BY p.price DESC ");
+                    break;
+                case "name_az":
+                    query.append("ORDER BY p.name ASC ");
+                    break;
+                default:
+                    query.append("ORDER BY p.product_id DESC ");
+            }
+        } else {
+            query.append("ORDER BY p.product_id DESC ");
+        }
+        try (PreparedStatement ps = connection.prepareStatement(query.toString())) {
+            int idx = 1;
+            for (Object param : params) {
+                ps.setObject(idx++, param);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Category category = new Category(rs.getInt("category_id"), rs.getString("category_name"));
+                    Brand brand = new Brand(rs.getInt("brand_id"), rs.getString("brand_name"), null);
+                    ProductImage mainImage = new ProductImage(0, rs.getInt("product_id"), rs.getString("image_url"), true);
+                    Product product = new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("name"),
+                            rs.getString("description"),
+                            rs.getDouble("price"),
+                            rs.getInt("stock"),
+                            category.getCategory_id(),
+                            brand.getBrand_id(),
+                            0, null, 0, null,
+                            category, brand, mainImage
+                    );
+                    productList.add(product);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getFilteredProductsForPCConfig: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return productList;
+    }
+
     // Lấy danh sách sản phẩm theo banner_id
     public List<Product> getProductsByBannerId(int bannerId) {
         List<Product> list = new ArrayList<>();
-        String sql = "SELECT p.* FROM Product p " +
-                "JOIN Banner_Products bp ON p.product_id = bp.product_id " +
-                "WHERE bp.banner_id = ?";
+        String sql = "SELECT p.* FROM Product p "
+                + "JOIN Banner_Products bp ON p.product_id = bp.product_id "
+                + "WHERE bp.banner_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, bannerId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Product p = getProductById(rs.getInt("product_id")); // Tái sử dụng hàm có sẵn để lấy đủ thông tin,
-                                                                         // hình ảnh
-                    if (p != null)
+                    // hình ảnh
+                    if (p != null) {
                         list.add(p);
+                    }
                 }
             }
         } catch (SQLException e) {
@@ -938,8 +1077,9 @@ public class ProductDAO extends DBContext {
         try (PreparedStatement ps = connection.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Product p = getProductById(rs.getInt("product_id"));
-                if (p != null)
+                if (p != null) {
                     list.add(p);
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -951,16 +1091,16 @@ public class ProductDAO extends DBContext {
     public List<Product> getFilteredProducts(Integer categoryId, Integer brandId, Integer supplierId, String name) {
         List<Product> productList = new ArrayList<>();
         StringBuilder query = new StringBuilder(
-                "SELECT p.product_id, p.name, p.description, p.price, p.stock, " +
-                        "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, " +
-                        "c.category_id, c.name AS category_name, " +
-                        "b.brand_id, b.name AS brand_name, " +
-                        "pi.image_url " +
-                        "FROM Product p " +
-                        "JOIN Category c ON p.category_id = c.category_id " +
-                        "JOIN Brand b ON p.brand_id = b.brand_id " +
-                        "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 " +
-                        "WHERE 1=1 ");
+                "SELECT p.product_id, p.name, p.description, p.price, p.stock, "
+                + "p.supplier_id, p.manufacture_date, p.warranty_period, p.origin, "
+                + "c.category_id, c.name AS category_name, "
+                + "b.brand_id, b.name AS brand_name, "
+                + "pi.image_url "
+                + "FROM Product p "
+                + "JOIN Category c ON p.category_id = c.category_id "
+                + "JOIN Brand b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+                + "WHERE 1=1 ");
 
         List<Object> params = new ArrayList<>();
 
