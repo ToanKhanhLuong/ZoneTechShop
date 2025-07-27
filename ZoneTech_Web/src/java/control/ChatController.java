@@ -22,7 +22,7 @@ public class ChatController extends HttpServlet {
         HttpSession session = req.getSession();
         entity.account user = (entity.account) session.getAttribute("acc");
         if (user == null) {
-            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.sendRedirect("Login.jsp");
             return;
         }
         int userId = user.getUser_id();
@@ -37,7 +37,7 @@ public class ChatController extends HttpServlet {
         HttpSession session = req.getSession();
         entity.account user = (entity.account) session.getAttribute("acc");
         if (user == null) {
-            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.sendRedirect("Login.jsp");
             return;
         }
         int userId = user.getUser_id();

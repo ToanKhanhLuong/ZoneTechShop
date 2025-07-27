@@ -15,9 +15,11 @@
         <!-- Google Fonts -->
         <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,700" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+        <link rel="icon" href="img/logoWebsite.jpg" type="img/x-icon">
         <!-- Bootstrap -->
         <link rel="stylesheet" href="css/bootstrap.min.css"/>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+
         <!-- Other Styles -->
         <link rel="stylesheet" href="css/slick.css"/>
         <link rel="stylesheet" href="css/slick-theme.css"/>
@@ -28,208 +30,162 @@
         <!-- SweetAlert2 -->
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+
+    </head>
+    <body>
+        <!-- HEADER -->
+        <jsp:include page="HomePage/Header.jsp"/>
+        <!-- /HEADER -->
+
+
+        <!-- Back to Home -->
+        <div class="d-flex flex-row align-items-center text-danger" style="margin-left: 50px; margin-top: 30px">
+            <i class="fa fa-long-arrow-left mr-2" for="back"></i>
+            <h6 class="mb-0"><a href="productList" class="text-danger" id="back">Back to Home</a></h6>
+        </div>
+
+
+        <!--        Detail Card-->
+        <!-- content -->
+        <section class="py-5" style="background: #f5f6fa;">
+            <div class="container">
+                <div class="product-detail-card">
+                    <div class="row gx-5">
+                        <aside class="col-lg-6">
+                            <div class="border rounded-4 mb-3 d-flex justify-content-center">
+                                <a data-fslightbox="mygalley" class="rounded-4" target="_blank" data-type="image" href="${product.mainImage.image_url}">
+                                    <img style="max-width: 100%; height: auto; margin: auto;" class="rounded-4 fit main-product-img" src="${product.mainImage.image_url}" />
+                                </a>
+                            </div>
+                            <div class="d-flex justify-content-center mb-3">
+                                <c:forEach var="image" items="${product.images}">
+<a data-fslightbox="mygalley" class="border mx-1 rounded-2" target="_blank" data-type="image" href="${image.image_url}" class="item-thumb">
+                                        <img width="60" height="60" class="rounded-2" src="${image.image_url}" />
+                                    </a>
+                                </c:forEach>
+                            </div>
+                        </aside>
+                        <main class="col-lg-6">
+                            <div class="ps-lg-3">
+                                <h4 class="title text-dark" style="font-size:2.8rem; font-weight:800; line-height:1.2; margin-bottom:10px;">
+                                    <c:out value='${product.name}'/>
+                                </h4>
+                                <div class="product-meta mb-3" style="font-size:1.15rem; color:#444; font-weight:500;">
+                                    Mã SP: <span style="color:#1976d2; font-weight:600;"><c:out value='${product.product_id}'/></span>
+                                    <span style="color:#888;">|</span>
+                                    Đánh giá:
+                                    <span class="star-rating" style="color:#bbb;">
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                    </span>
+                                    <span style="color:#1976d2; font-weight:600;">0</span>
+                                    <span style="color:#888;">|</span>
+                                    Bình luận: <span style="color:#1976d2; font-weight:600;">0</span>
+                                    <span style="color:#888;">|</span>
+                                </div>
+                                <div class="d-flex flex-row my-3">
+                                    <span class="text-success ms-2">In stock</span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <span class="h5 current-price">
+                                        <fmt:formatNumber value="${product.price}" type="number" pattern="#,#00"/>
+                                        VNĐ
+                                    </span>
+                                </div>
+
+                                <p>
+                                    <c:out value='${product.description}'/>
+                                </p>
+
+                                <div class="row">
+                                    <dt class="col-3">Category:</dt>
+                                    <dd class="col-9"><c:out value='${product.category.name}'/></dd>
+
+                                    <dt class="col-3">Brand</dt>
+<dd class="col-9"><c:out value='${product.brand.name}'/></dd>
+
+                                    <dt class="col-3">Stock</dt>
+                                    <dd class="col-9"><c:out value='${product.stock}'/></dd>
+
+                                    <dt class="col-3">Origin</dt>
+                                    <dd class="col-9"><c:out value='${product.origin}'/></dd>
+
+                                    <dt class="col-3">Warranty</dt>
+                                    <dd class="col-9"><c:out value='${product.warranty_period}'/> tháng</dd>
+
+                                </div>
+
+                                <!-- Thông số kỹ thuật sản phẩm (accordion) -->
+                                <div class="featured-category-card mt-4">
+                                    <div class="accordion" id="specAccordion">
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header" id="headingSpec">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSpec" aria-expanded="false" aria-controls="collapseSpec">
+                                                    Thông số kỹ thuật
+                                                </button>
+                                            </h2>
+                                            <div id="collapseSpec" class="accordion-collapse collapse" aria-labelledby="headingSpec" data-bs-parent="#specAccordion">
+                                                <div class="accordion-body">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered align-middle">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th><strong>Tên thông số</strong></th>
+                                                                    <th><strong>Cấu hình</strong></th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <c:forEach var="spec" items="${productVariant.specs}">
+                                                                    <tr>
+                                                                        <td><strong>${spec.displayName}</strong></td>
+                                                                        <td><strong>${spec.specValue} ${spec.unit}</strong></td>
+                                                                    </tr>
+                                                                </c:forEach>
+</tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Thông số kỹ thuật (accordion) -->
+
+                                <hr />
+
+                                <div class="row mb-4">
+                                    <div class="col-md-4 col-6 mb-3 d-flex flex-column align-items-center justify-content-center">
+                                        <label class="mb-2 d-block text-center w-100">Quantity</label>
+                                        <div class="input-group mb-3 justify-content-center" style="width: 220px; margin: 0 auto;">
+                                            <button class="btn btn-white border border-secondary px-3" type="button" id="button-addon1" data-mdb-ripple-color="dark" style="font-size: 1.3rem; font-weight: bold;">
+                                                -
+                                            </button>
+                                            <input type="text" class="form-control text-center border border-secondary" placeholder="1" aria-label="Example text with button addon" aria-describedby="button-addon1" style="max-width: 80px; min-width: 60px; margin: 0 4px; font-size: 1.15rem;" />
+                                            <button class="btn btn-white border border-secondary px-3" type="button" id="button-addon2" data-mdb-ripple-color="dark" style="font-size: 1.3rem; font-weight: bold;">
+                                                +
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-buy-now">MUA NGAY</button>
+                                <div class="add-to-cart">
+                                    <button class="add-to-cart-btn" data-product-id="<c:out value='${product.product_id}'/>"><i class="fa fa-shopping-cart"></i>Thêm vào giỏ</button>
+                                    <button class="add-to-wishlist" data-variant-id="<c:out value='${product.product_id}'/>"><i class="fa fa-heart-o"></i><span class="tooltipp">Yêu thích</span></button>
+
+                                </div>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!--Detail content -->
+
         <style>
-            .product-detail-card {
-                background: #fff;
-                border-radius: 16px;
-                box-shadow: 0 4px 24px rgba(0,0,0,0.10);
-                padding: 32px 24px;
-                margin: 0 auto 32px auto;
-                max-width: 1100px;
-            }
-            .product-detail-card .main-product-img {
-                width: 100%;
-                max-width: 400px;
-                border-radius: 10px;
-                object-fit: contain;
-                background: #f7f7f7;
-            }
-            .product-detail-card .title {
-                font-size: 2.4rem;
-                font-weight: 700;
-                margin-bottom: 12px;
-            }
-            .product-detail-card .h5, .product-detail-card .current-price {
-                color: #D10024;
-                font-size: 2.1rem;
-                font-weight: 700;
-            }
-            .product-detail-card .old-price {
-                text-decoration: line-through;
-                color: #888;
-                font-size: 1.2rem;
-                margin-left: 10px;
-            }
-            .product-detail-card .d-flex.flex-row.my-3, .product-detail-card .row, .product-detail-card p, .product-detail-card dt, .product-detail-card dd, .product-detail-card label, .product-detail-card input, .product-detail-card .text-muted, .product-detail-card .text-success {
-                font-size: 1.18rem;
-            }
-            .product-detail-card .btn-buy-now {
-                background: #D10024;
-                border: none;
-                font-weight: 700;
-                font-size: 1.35rem;
-                padding: 18px 0;
-                border-radius: 8px;
-                width: 100%;
-                margin-bottom: 18px;
-                box-shadow: 0 2px 8px rgba(209,0,36,0.08);
-                letter-spacing: 1px;
-            }
-            .product-detail-card .btn-buy-now:hover {
-                background: #b8001c;
-            }
-            .product-detail-card .action-row {
-                display: flex;
-                gap: 18px;
-                justify-content: center;
-            }
-            .product-detail-card .btn-primary, .product-detail-card .btn-light {
-                font-size: 1.1rem;
-                font-weight: 600;
-                padding: 12px 32px;
-                border-radius: 6px;
-                width: auto;
-            }
-            .product-detail-card .btn-primary {
-                background: #005bea;
-                border: none;
-            }
-            .product-detail-card .btn-primary:hover {
-                background: #004bb5;
-            }
-            .product-detail-card .btn-light {
-                border-radius: 6px;
-            }
-            @media (max-width: 900px) {
-                .product-detail-card {
-                    padding: 16px 4px;
-                }
-                .product-detail-card .btn-buy-now {
-                    font-size: 1.1rem;
-                    padding: 14px 0;
-                }
-                .product-detail-card .action-row {
-                    flex-direction: column;
-                    gap: 10px;
-                }
-            }
-            .featured-category-card {
-                background: #fff;
-                border-radius: 12px;
-                box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-                padding: 24px 28px;
-                margin: 0 auto 32px auto;
-                max-width: 900px;
-            }
-            .featured-category-card h4 {
-                font-size: 1.5rem;
-                margin-bottom: 18px;
-            }
-            .featured-news-list {
-                list-style: disc inside;
-                padding-left: 10px;
-                margin-bottom: 0;
-            }
-            .featured-news-list li {
-                margin-bottom: 10px;
-                font-size: 1.13rem;
-            }
-            .featured-news-list a {
-                color: #005bea;
-                text-decoration: none;
-                transition: color 0.2s;
-            }
-            .featured-news-list a:hover {
-                color: #D10024;
-                text-decoration: underline;
-            }
-            .review-rating-card {
-                background: #fff;
-                border-radius: 12px;
-                box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-                padding: 28px 32px 18px 32px;
-                margin: 0 auto 32px auto;
-                max-width: 900px;
-            }
-            .review-rating-card h4 {
-                font-size: 1.5rem;
-                margin-bottom: 18px;
-            }
-            .review-rating-card .btn.active, .review-rating-card .btn:active {
-                background: #D10024;
-                color: #fff;
-                border-color: #D10024;
-            }
-            .review-rating-card .progress {
-                background: #eee;
-                height: 8px;
-            }
-            .review-rating-card .progress-bar {
-                background: #ff9800;
-            }
-            .review-rating-card textarea.form-control {
-                resize: vertical;
-                min-height: 60px;
-            }
-            @media (max-width: 900px) {
-                .review-rating-card {
-                    padding: 16px 6px 10px 6px;
-                }
-            }
-            .rating-filter-buttons {
-                border: 1px solid #a0a0a0;
-                border-radius: 6px;
-                overflow: hidden;
-                display: flex;
-                width: 100%;
-            }
-            .rating-filter-btn {
-                flex-grow: 1;
-                flex-basis: 0;
-                border: none;
-                border-right: 1px solid #a0a0a0;
-                border-radius: 0;
-                padding: 12px 10px;
-                font-size: 1rem;
-                color: #555;
-                background: #f8f8f8;
-                transition: background 0.2s, color 0.2s, border-color 0.2s;
-                text-align: center;
-                white-space: nowrap;
-                cursor: pointer;
-            }
-            .rating-filter-btn:last-child {
-                border-right: none;
-            }
-            .rating-filter-btn.active,
-            .rating-filter-btn:hover {
-                background: #D10024;
-                color: #fff;
-                border-color: #D10024;
-                z-index: 1;
-            }
-            .rating-filter-btn .fa-star {
-                margin-left: 5px;
-            }
-            @media (max-width: 768px) {
-                .rating-filter-buttons {
-                    flex-wrap: wrap;
-                }
-                .rating-filter-btn {
-                    flex-basis: 50%;
-                    border-right: 1px solid #a0a0a0;
-                    border-bottom: 1px solid #a0a0a0;
-                }
-                .rating-filter-btn:nth-child(2n) {
-                    border-right: none;
-                }
-                .rating-filter-btn:nth-last-child(-n+2) {
-                    border-bottom: none;
-                }
-                .rating-filter-btn:last-child:nth-child(odd) {
-                    border-right: none;
-                }
-            }
             /* New Star Rating CSS */
             .rating {
                 display: flex;
@@ -237,7 +193,7 @@
                 justify-content: center;
                 align-items: center;
                 gap: 5px;
-            }
+}
             .rating input {
                 display: none;
             }
@@ -322,7 +278,7 @@
             .feedback-avatar {
                 width: 56px;
                 height: 56px;
-                border-radius: 50%;
+border-radius: 50%;
                 background: linear-gradient(135deg, #e3e6f0 0%, #f8f9fc 100%);
                 display: flex;
                 align-items: center;
@@ -403,7 +359,7 @@
             }
             #editFeedbackOffcanvas .offcanvas-title {
                 font-size: 1.35rem;
-                font-weight: 800;
+font-weight: 800;
                 color: #1976d2;
                 letter-spacing: 0.5px;
             }
@@ -476,7 +432,7 @@
                 transition: background 0.2s;
             }
             #editFeedbackOffcanvas button.btn-secondary:hover {
-                background: #dbeafe;
+background: #dbeafe;
                 color: #1976d2;
             }
             #editFeedbackOffcanvas #editPreview {
@@ -487,162 +443,13 @@
                 border: 1.5px solid #e3e6f0;
                 box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
             }
-        </style>
-    </head>
-    <body>
-        <!-- HEADER -->
-        <jsp:include page="HomePage/Header.jsp"/>
-        <!-- /HEADER -->
-
-        <!-- Back to Home -->
-        <div class="d-flex flex-row align-items-center text-danger" style="margin-left: 50px; margin-top: 30px">
-            <i class="fa fa-long-arrow-left mr-2" for="back"></i>
-            <h6 class="mb-0"><a href="HomePage.jsp" class="text-danger" id="back">Back to Home</a></h6>
-        </div>
-        <!-- Detail Card -->
-        <!-- content -->
-        <section class="py-5" style="background: #f5f6fa;">
-            <div class="container">
-                <div class="product-detail-card">
-                    <div class="row gx-5">
-                        <aside class="col-lg-6">
-                            <div class="border rounded-4 mb-3 d-flex justify-content-center">
-                                <a data-fslightbox="mygalley" class="rounded-4" target="_blank" data-type="image" href="${product.mainImage.image_url}">
-                                    <img style="max-width: 100%; height: auto; margin: auto;" class="rounded-4 fit main-product-img" src="${product.mainImage.image_url}" />
-                                </a>
-                            </div>
-                            <div class="d-flex justify-content-center mb-3">
-                                <c:forEach var="image" items="${product.images}">
-                                    <a data-fslightbox="mygalley" class="border mx-1 rounded-2" target="_blank" data-type="image" href="${image.image_url}" class="item-thumb">
-                                        <img width="60" height="60" class="rounded-2" src="${image.image_url}" />
-                                    </a>
-                                </c:forEach>
-                            </div>
-                        </aside>
-                        <main class="col-lg-6">
-                            <div class="ps-lg-3">
-                                <h4 class="title text-dark" style="font-size:2.8rem; font-weight:800; line-height:1.2; margin-bottom:10px;">
-                                    <c:out value='${product.name}'/>
-                                </h4>
-                                <div class="product-meta mb-3" style="font-size:1.15rem; color:#444; font-weight:500;">
-                                    Mã SP: <span style="color:#1976d2; font-weight:600;"><c:out value='${product.product_id}'/></span>
-                                    <span style="color:#888;">|</span>
-                                    Đánh giá:
-                                    <span class="star-rating" style="color:#bbb;">
-                                        <i class="fa fa-star"></i>
-                                        <i class="fa fa-star"></i>
-                                        <i class="fa fa-star"></i>
-                                        <i class="fa fa-star"></i>
-                                        <i class="fa fa-star"></i>
-                                    </span>
-                                    <span style="color:#1976d2; font-weight:600;">0</span>
-                                    <span style="color:#888;">|</span>
-                                    Bình luận: <span style="color:#1976d2; font-weight:600;">0</span>
-                                    <span style="color:#888;">|</span>
-                                </div>
-                                <div class="d-flex flex-row my-3">
-                                    <div class="text-warning mb-1 me-2" style="font-size:1.3rem;">
-                                        <i class="fa fa-star"></i>
-                                        <i class="fa fa-star"></i>
-                                        <i class="fa fa-star"></i>
-                                        <i class="fa fa-star"></i>
-                                        <i class="fas fa-star-half-alt"></i>
-                                        <span class="ms-1">
-                                            4.5
-                                        </span>
-                                    </div>
-                                    <span class="text-muted"><i class="fas fa-shopping-basket fa-sm mx-1"></i>154 orders</span>
-                                    <span class="text-success ms-2">In stock</span>
-                                </div>
-
-                                <div class="mb-3">
-                                    <span class="h5 current-price">${product.price}</span>
-                                </div>
-
-                                <p>
-                                    <c:out value='${product.description}'/>
-                                </p>
-
-                                <div class="row">
-                                    <dt class="col-3">Category:</dt>
-                                    <dd class="col-9"><c:out value='${product.category.name}'/></dd>
-                                    <dt class="col-3">Brand</dt>
-                                    <dd class="col-9"><c:out value='${product.brand.name}'/></dd>
-                                    <dt class="col-3">Stock</dt>
-                                    <dd class="col-9"><c:out value='${product.stock}'/></dd>
-                                    <dt class="col-3">Origin</dt>
-                                    <dd class="col-9"><c:out value='${product.origin}'/></dd>
-                                    <dt class="col-3">Warranty</dt>
-                                    <dd class="col-9"><c:out value='${product.warranty_period}'/> tháng</dd>
-                                </div>
-                                    <div class="featured-category-card mt-4">
-                                    <div class="accordion" id="specAccordion">
-                                        <div class="accordion-item">
-                                            <h2 class="accordion-header" id="headingSpec">
-                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSpec" aria-expanded="false" aria-controls="collapseSpec">
-                                                    Thông số kỹ thuật
-                                                </button>
-                                            </h2>
-                                            <div id="collapseSpec" class="accordion-collapse collapse" aria-labelledby="headingSpec" data-bs-parent="#specAccordion">
-                                                <div class="accordion-body">
-                                                    <div class="table-responsive">
-                                                        <table class="table table-bordered align-middle">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th><strong>Tên thông số</strong></th>
-                                                                    <th><strong>Cấu hình</strong></th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                <c:forEach var="spec" items="${productVariant.specs}">
-                                                                    <tr>
-                                                                        <td><strong>${spec.displayName}</strong></td>
-                                                                        <td><strong>${spec.specValue} ${spec.unit}</strong></td>
-                                                                    </tr>
-                                                                </c:forEach>
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <hr />
-
-                                <div class="row mb-4">
-                                    <div class="col-md-4 col-6 mb-3">
-                                        <label class="mb-2 d-block">Quantity</label>
-                                        <div class="input-group mb-3" style="width: 170px;">
-                                            <button class="btn btn-white border border-secondary px-3" type="button" id="button-addon1" data-mdb-ripple-color="dark">
-                                                <i class="fas fa-minus"></i>
-                                            </button>
-                                            <input type="text" class="form-control text-center border border-secondary" placeholder="1" aria-label="Example text with button addon" aria-describedby="button-addon1" />
-                                            <button class="btn btn-white border border-secondary px-3" type="button" id="button-addon2" data-mdb-ripple-color="dark">
-                                                <i class="fas fa-plus"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <button class="btn btn-buy-now">MUA NGAY</button>
-                                <div class="add-to-cart">
-                                    <button class="add-to-cart-btn" data-product-id="<c:out value='${product.product_id}'/>"><i class="fa fa-shopping-cart"></i>Thêm vào giỏ</button>
-                                    <button class="add-to-wishlist" data-variant-id="<c:out value='${product.product_id}'/>"><i class="fa fa-heart-o"></i><span class="tooltipp">Yêu thích</span></button>
-                                </div>
-                            </div>
-                        </main>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <style>
             .detail-section {
                 font-family: 'Poppins', 'Montserrat', Arial, sans-serif;
                 color: #495057;
             }
             .detail-section .nav-pills .nav-link {
                 background: #f4f6f9;
-                color: #495057;
+color: #495057;
                 font-weight: 600;
                 border-radius: 12px 12px 0 0;
                 margin-right: 4px;
@@ -706,7 +513,7 @@
             }
             .review-rating-card .btn-primary {
                 background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                border: none;
+border: none;
             }
             .review-rating-card .btn-secondary {
                 background: #6c757d;
@@ -723,7 +530,7 @@
                 border: none;
                 font-weight: 600;
                 border-radius: 16px;
-                transition: all 0.2s;
+transition: all 0.2s;
             }
             .review-rating-card .rating-filter-btn:hover {
                 background: #e0e7ff;
@@ -788,7 +595,7 @@
             }
             .add-to-cart-btn {
                 background: linear-gradient(135deg, #D10024 0%, #ff416c 100%);
-                color: #fff;
+color: #fff;
             }
             .add-to-cart-btn:hover {
                 background: linear-gradient(135deg, #b8001c 0%, #ff416c 100%);
@@ -806,61 +613,59 @@
                 margin-right: 8px;
             }
         </style>
-
-        <!-- content -->
-
-        <section class="bg-light border-top py-4">
-            <div class="container">
+        <section class="bg-light border-top py-4 detail-section">
+<div class="container">
                 <div class="row gx-4">
                     <div class="col-lg-8 mb-4">
                         <div class="border rounded-2 px-3 py-2 bg-white">
-                            <!-- Pills navs -->
-                            <ul class="nav nav-pills nav-justified mb-3" id="ex1" role="tablist">
-                                <li class="nav-item d-flex" role="presentation">
-                                    <a class="nav-link d-flex align-items-center justify-content-center w-100 active" id="ex1-tab-1" data-mdb-toggle="pill" href="#ex1-pills-1" role="tab" aria-controls="ex1-pills-1" aria-selected="true">Specification</a>
-                                </li>
-                                <li class="nav-item d-flex" role="presentation">
-                                    <a class="nav-link d-flex align-items-center justify-content-center w-100" id="ex1-tab-2" data-mdb-toggle="pill" href="#ex1-pills-2" role="tab" aria-controls="ex1-pills-2" aria-selected="false">Warranty info</a>
-                                </li>
-                                <li class="nav-item d-flex" role="presentation">
-                                    <a class="nav-link d-flex align-items-center justify-content-center w-100" id="ex1-tab-3" data-mdb-toggle="pill" href="#ex1-pills-3" role="tab" aria-controls="ex1-pills-3" aria-selected="false">Shipping info</a>
-                                </li>
-                                <li class="nav-item d-flex" role="presentation">
-                                    <a class="nav-link d-flex align-items-center justify-content-center w-100" id="ex1-tab-4" data-mdb-toggle="pill" href="#ex1-pills-4" role="tab" aria-controls="ex1-pills-4" aria-selected="false">Seller profile</a>
-                                </li>
-                            </ul>
-                            <!-- Pills navs -->
-
-                            <!-- Pills content -->
-                            <div class="tab-content" id="ex1-content">
-                                <div class="tab-pane fade show active" id="ex1-pills-1" role="tabpanel" aria-labelledby="ex1-tab-1">
-                                    <div class="mb-2">
-                                        <strong>Mô tả:</strong> <c:out value='${product.description}'/>
+                            <!-- Pills content đơn giản hóa, không dùng tab, chỉ chia 2 card -->
+                            <div class="row mt-4">
+                                <div class="col-md-7">
+                                    <div class="card mb-3 shadow-sm">
+                                        <div class="card-header bg-primary text-white" style="font-weight:600; font-size:1.15rem;">
+                                            Thông tin sản phẩm
                                     </div>
-                                    <div class="mb-2">
-                                        <strong>Ngày sản xuất:</strong> <fmt:formatDate value='${product.manufacture_date}' pattern="yyyy-MM-dd"/>
+                                        <div class="card-body" style="font-size:1.08rem;">
+                                            <div class="mb-2"><strong style="color:#667eea;">Mô tả:</strong> ${product.description}</div>
+                                            <div class="mb-2"><strong style="color:#667eea;">Ngày sản xuất:</strong> <fmt:formatDate value='${product.manufacture_date}' pattern="yyyy-MM-dd"/></div>
+                                            <div class="mb-2"><strong style="color:#667eea;">Xuất xứ:</strong> ${product.origin}</div>
                                     </div>
-                                    <div class="mb-2">
-                                        <strong>Xuất xứ:</strong> <c:out value='${product.origin}'/>
                                     </div>
                                 </div>
-                                <div class="tab-pane fade mb-2" id="ex1-pills-2" role="tabpanel" aria-labelledby="ex1-tab-2">
-                                    <div class="mb-2">
-                                        <strong>Thời gian bảo hành:</strong> <c:out value='${product.warranty_period}'/>
+                                <div class="col-md-5">
+                                    <div class="card mb-3 shadow-sm">
+                                        <div class="card-header bg-secondary text-white" style="font-weight:600; font-size:1.15rem;">
+                                            Bảo hành
                                     </div>
+                                        <div class="card-body" style="font-size:1.08rem;">
+                                            <div class="mb-2"><strong style="color:#667eea;">Thời gian bảo hành:</strong> ${product.warranty_period} tháng</div>
                                 </div>
-                                <div class="tab-pane fade mb-2" id="ex1-pills-3" role="tabpanel" aria-labelledby="ex1-tab-3">
-                                    <p>Shipping information will be displayed here</p>
                                 </div>
-                                <div class="tab-pane fade mb-2" id="ex1-pills-4" role="tabpanel" aria-labelledby="ex1-tab-4">
-                                    <p>Seller profile information will be displayed here</p>
                                 </div>
                             </div>
-                            <!-- Pills content -->
+                            <!-- End Pills content đơn giản hóa -->
                         </div>
+                        <!-- Block hiển thị bài viết đánh giá sản phẩm -->
+<div class="product-review-article-block mt-4">
+                            <h4 class="mb-3">📚 Bài viết đánh giá</h4>
+                            <c:forEach var="review" items="${reviews}">
+                                <div class="review-card mb-4 p-3 border rounded-3 bg-white shadow-sm">
+                                    <h5 class="mb-2" style="color:#1976d2; font-weight:700;">${review.title}</h5>
+                                    <p class="text-muted mb-2">Ngày: <fmt:formatDate value="${review.created_at}" pattern="dd-MM-yyyy"/></p>
+<c:if test="${not empty review.image_url}">
+                                        <div class="text-center">
+                                            <img src="${review.image_url}" alt="${review.title}" style="width: 100%; max-width: 500px; margin-bottom: 10px; border-radius:8px; display: inline-block;" />
+                                        </div>
+                                    </c:if>
+                                    <p><strong>${review.summary}</strong></p>
+                                    <div>${review.content}</div>
+                                </div>
+                            </c:forEach>
+                        </div>
+                        <!-- End block bài viết đánh giá -->
                         <!-- Card Chuyên mục nổi bật chuyển xuống đây -->
                         <div class="featured-category-card mt-4">
-                            <h4 class="mb-3" style="font-weight:700; color:#D10024;">Chuyên mục nổi bật</h4>
+                            <h4 class="mb-3">Chuyên mục nổi bật</h4>
                             <ul class="featured-news-list">
                                 <li><a href="#">Top 5 laptop gaming đáng mua nhất 2025</a></li>
                                 <li><a href="#">Hướng dẫn chọn chuột gaming phù hợp cho mọi game thủ</a></li>
@@ -881,7 +686,7 @@
                             <h4 class="mb-3">Nhận xét và Đánh giá</h4>
                             <div class="row g-3 align-items-center">
                                 <div class="col-md-3 text-center">
-                                    <div class="rating-score-main" style="font-size:2.5rem; color:#ff9800; font-weight:700;">
+<div class="rating-score-main" style="font-size:2.5rem; color:#ff9800; font-weight:700;">
                                         <fmt:formatNumber value="${totalCount > 0 ? (totalRating/totalCount) : 0}" pattern="#.#"/>/5
                                     </div>
                                     <div class="mb-2" style="font-size:2.5rem; color:#D10024;"><i class="fa fa-star"></i></div>
@@ -916,7 +721,7 @@
                                                 <c:set var="starCount" value="${starCount + 1}" />
                                             </c:if>
                                         </c:forEach>
-                                        <c:set var="percent" value="${totalCount > 0 ? (starCount * 100 / totalCount) : 0}" />
+<c:set var="percent" value="${totalCount > 0 ? (starCount * 100 / totalCount) : 0}" />
                                         <div class="d-flex align-items-center mb-2">
                                             <div style="width:32px; color:#888; font-size:1.1rem;">${i} <i class="fa fa-star"></i></div>
                                             <div class="progress flex-grow-1 mx-2" style="height:10px; background:#eee; border-radius:6px;">
@@ -945,7 +750,7 @@
                                                             <input type="radio" name="rating" value="4" id="rating4"><label for="rating4">☆</label>
                                                             <input type="radio" name="rating" value="3" id="rating3"><label for="rating3">☆</label>
                                                             <input type="radio" name="rating" value="2" id="rating2"><label for="rating2">☆</label>
-                                                            <input type="radio" name="rating" value="1" id="rating1"><label for="rating1">☆</label>
+<input type="radio" name="rating" value="1" id="rating1"><label for="rating1">☆</label>
                                                         </div>
                                                     </div>
                                                     <div class="mb-3">
@@ -977,7 +782,7 @@
                         </div>
                         <!-- Feedback Section -->
                         <section class="bg-light border-top py-4">
-                            <div class="container">
+<div class="container">
                                 <h5 style="font-size:1.3rem; font-weight:700; margin-bottom:18px;">Lọc đánh giá theo</h5>
                                 <div class="feedback-filter-bar">
                                     <button class="filter-btn active">Tất cả</button>
@@ -991,8 +796,7 @@
                                 <div class="mb-4">
                                     <c:forEach var="feedbackProduct" items="${feedbackList2}">
                                         <c:if test="${not fn:containsIgnoreCase(feedbackProduct.status, 'ẩn')}">
-                                           <div class="feedback-card" data-rating="${feedbackProduct.rating}" data-has-image="${not empty feedbackProduct.image_url}">
-
+                                            <div class="feedback-card" data-rating="${feedbackProduct.rating}" data-has-image="${not empty feedbackProduct.image_url}">
                                                 <div class="feedback-avatar">
                                                     <c:out value="${fn:substring(feedbackProduct.user_name, 0, 1)}"/>
                                                 </div>
@@ -1010,7 +814,7 @@
                                                             <c:forEach var="i" begin="1" end="${feedbackProduct.rating}">
                                                                 <i class="fa fa-star"></i>
                                                             </c:forEach>
-                                                        </span>
+</span>
                                                         <span style="color:#1976d2; font-size:1rem; font-weight:600;">${feedbackProduct.rating >= 4 ? 'Tuyệt vời' : feedbackProduct.rating == 3 ? 'Bình thường' : 'Không hài lòng'}</span>
                                                         <span class="feedback-label"><i class="fa fa-check-circle"></i>ZoneTech</span>
                                                     </div>
@@ -1032,12 +836,38 @@
                                         </div>
                                     </c:if>
                                 </div>
+                                <div style="font-weight: bold"> Danh sách feedback của người dùng đã mua:</div>
+                                <!-- Hiển thị danh sách feedback -->
+                        <c:if test="${not empty feedbackList}">
+                            <div class="product-feedback-list mt-4">
+                                <c:forEach var="fb" items="${feedbackList}">
+                                    <div class="card mb-3">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <img src="img/default-avatar.png" alt="avatar" style="width:40px; height:40px; border-radius:50%; object-fit:cover; margin-right:12px;">
+                                                <div>
+                                                    <div class="star-list" style="color:#ff9800; font-size:1.2rem;">
+                                                        <c:forEach begin="1" end="5" var="i">
+                                                            <i class="fa fa-star" style="${i <= fb.rating ? '' : 'color:#ccc;'}"></i>
+                                                            </c:forEach>
+                                                    </div>
+                                                    </div>
+                                            </div>
+                                            <div class="mb-2" style="font-size:1.1rem;">${fb.comment}</div>
+                                            <c:if test="${not empty fb.imageUrl}">
+                                                <img src="${pageContext.request.contextPath}/${fb.imageUrl}" alt="feedback image" style="max-width:120px; border-radius:8px; margin-top:8px;"/>
+                                                    </c:if>
+                                                </div>
+                                            </div>
+                                    </c:forEach>
+                                        </div>
+                                    </c:if>
                             </div>
                         </section>
                     </div>
                     <div class="col-lg-4">
                         <div class="px-0 border rounded-2 shadow-0">
-                            <div class="card">
+                            <div class="card related-products">
                                 <div class="card-body">
                                     <h5 class="card-title">Sản phẩm tương tự</h5>
                                     <c:forEach var="relatedProduct" items="${relatedProducts}">
@@ -1046,100 +876,49 @@
                                                 <img src="${relatedProduct.mainImage.image_url}" style="width: 96px; height: 96px; object-fit: cover; border-radius: 4px;" class="img-md img-thumbnail" />
                                             </a>
                                             <div class="info flex-grow-1">
-                                                <a href="DetailProductControl?product_id=${relatedProduct.product_id}" class="nav-link mb-1" style="font-size: 1.1rem; font-weight: 600; color: #333; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                                    <c:out value='${relatedProduct.name}'/>
+<a href="DetailProductControl?product_id=${relatedProduct.product_id}" class="nav-link mb-1" style="font-size: 1.1rem; font-weight: 600; color: #333; line-height: 1.3; word-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+<c:out value='${relatedProduct.name}'/>
                                                 </a>
-                                                <strong class="text-dark" style="font-size: 1.2rem; color: #D10024;">
-                                                    <fmt:formatNumber value="${relatedProduct.price}" type="number" pattern="#,###"/> VNĐ
-                                                </strong>
+                                                <strong class="text-dark" style="font-size: 1.2rem; color: #D10024;"><fmt:formatNumber value="${relatedProduct.price}" type="number" pattern="#,#00"/> đ</strong>
                                             </div>
                                         </div>
                                     </c:forEach>
                                 </div>
                             </div>
                         </div>
+                        <%-- Tin tức mới nhất --%>
+                        <div class="px-0 border rounded-2 shadow-0 mt-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="card-title mb-0">Tin tức mới nhất</h5>
+                                        <a href="news-list" class="btn btn-fpt-custom">
+                                            <span style="color:#0187FD; font-weight:bold; letter-spacing:2px;">Views More</span>
+                                            <i class="fa fa-arrow-right" style="margin-left:6px;"></i>
+                                        </a>
+                                    </div>
+                                    <ul class="list-unstyled">
+                                        <c:forEach var="newsItem" items="${latestNews}">
+                                            <li class="mb-3">
+                                                <a href="newsdetail?newsId=${newsItem.newsID}">
+                                                    <img src="${newsItem.image}" alt="${newsItem.title}" style="width: 100%; height: auto; border-radius: 8px; margin-bottom: 10px;">
+                                                </a>
+                                                <h6 class="mb-1"><a href="newsdetail?newsId=${newsItem.newsID}" class="text-dark">${newsItem.title}</a></h6>
+                                                <p class="text-muted mb-0" style="font-size: 0.9rem;">Ngày đăng: ${newsItem.createdAt}</p>
+                                            </li>
+                                        </c:forEach>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>
         </section>
         <!-- FOOTER -->
         <jsp:include page="HomePage/Footer.jsp"/>
-
-        <!-- jQuery Plugins -->
-        <script src="js/jquery.min.js"></script>
-        <script src="js/bootstrap.min.js"></script>
-        <script src="js/slick.min.js"></script>
-        <script src="js/nouislider.min.js"></script>
-        <script src="js/jquery.zoom.min.js"></script>
-        <script src="js/main.js"></script>
-
-        <script>
-                                                                function previewImage(input) {
-                                                                    const preview = document.getElementById('preview');
-                                                                    const icon = input.previousElementSibling.querySelector('.fa-camera');
-                                                                    if (input.files && input.files[0]) {
-                                                                        const reader = new FileReader();
-                                                                        reader.onload = function (e) {
-                                                                            preview.src = e.target.result;
-                                                                            preview.style.display = 'block';
-                                                                            icon.style.display = 'none';
-                                                                        }
-                                                                        reader.readAsDataURL(input.files[0]);
-                                                                    } else {
-                                                                        preview.src = '';
-                                                                        preview.style.display = 'none';
-                                                                        icon.style.display = 'block';
-                                                                    }
-                                                                }
-                                                                $(document).ready(function () {
-                                                                    $('#toggleFeedbackFormBtn').click(function () {
-                                                                        var form = $('#feedbackFormContainer');
-                                                                        if (form.is(':visible')) {
-                                                                            form.hide();
-                                                                        } else {
-                                                                            form.show();
-                                                                        }
-                                                                    });
-                                                                    $('#feedbackForm').submit(function (e) {
-                                                                        e.preventDefault();
-                                                                        var rating = $('input[name="rating"]:checked').val();
-                                                                        var comment = $('#comment').val();
-                                                                        if (!rating) {
-                                                                            alert('Vui lòng chọn đánh giá');
-                                                                            return;
-                                                                        }
-                                                                        if (!comment || comment.length < 10) {
-                                                                            alert('Vui lòng nhập nhận xét (ít nhất 10 ký tự)');
-                                                                            return;
-                                                                        }
-                                                                        var $submitBtn = $('#submitBtn');
-                                                                        var $spinner = $submitBtn.find('.spinner-border');
-                                                                        $submitBtn.prop('disabled', true);
-                                                                        $spinner.removeClass('d-none');
-                                                                        var formData = new FormData(this);
-                                                                        $.ajax({
-                                                                            url: $(this).attr('action'),
-                                                                            type: 'POST',
-                                                                            data: formData,
-                                                                            processData: false,
-                                                                            contentType: false,
-                                                                            success: function (response) {
-                                                                                $('#feedbackFormContainer').hide();
-                                                                                alert('Cảm ơn bạn đã đánh giá sản phẩm!');
-                                                                                location.reload();
-                                                                            },
-                                                                            error: function () {
-                                                                                alert('Có lỗi xảy ra khi gửi đánh giá. Vui lòng thử lại sau.');
-                                                                            },
-                                                                            complete: function () {
-                                                                                $submitBtn.prop('disabled', false);
-                                                                                $spinner.addClass('d-none');
-                                                                            }
-                                                                        });
-                                                                    });
-                                                                });
-        </script>
-        <!-- Offcanvas sửa feedback (ẩn, hiện dạng slide-in bên phải) -->
+<!-- Offcanvas sửa feedback (ẩn, hiện dạng slide-in bên phải) -->
         <div class="offcanvas offcanvas-end" tabindex="-1" id="editFeedbackOffcanvas" aria-labelledby="editFeedbackOffcanvasLabel">
             <div class="offcanvas-header">
                 <h5 class="offcanvas-title" id="editFeedbackOffcanvasLabel">Sửa đánh giá của bạn</h5>
@@ -1172,6 +951,157 @@
                 </form>
             </div>
         </div>
+
+        <!-- jQuery Plugins -->
+        <script src="js/jquery.min.js"></script>
+        <script src="js/bootstrap.min.js"></script>
+        <script src="js/slick.min.js"></script>
+        <script src="js/nouislider.min.js"></script>
+        <script src="js/jquery.zoom.min.js"></script>
+<script src="js/main.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script>
+function previewImage(input) {
+                const preview = document.getElementById('preview');
+                const icon = input.previousElementSibling.querySelector('.fa-camera');
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block';
+                        icon.style.display = 'none';
+                    }
+                    reader.readAsDataURL(input.files[0]);
+                } else {
+                    preview.src = '';
+                    preview.style.display = 'none';
+                    icon.style.display = 'block';
+                }
+            }
+            
+            $(document).ready(function () {
+                $('#toggleFeedbackFormBtn').click(function () {
+                    var form = $('#feedbackFormContainer');
+                    if (form.is(':visible')) {
+                        form.hide();
+                    } else {
+                        form.show();
+                    }
+                });
+                
+                $('#feedbackForm').submit(function (e) {
+                    e.preventDefault();
+                    var rating = $('input[name="rating"]:checked').val();
+                    var comment = $('#comment').val();
+                    if (!rating) {
+                        alert('Vui lòng chọn đánh giá');
+                        return;
+                    }
+                    if (!comment || comment.length < 10) {
+                        alert('Vui lòng nhập nhận xét (ít nhất 10 ký tự)');
+                        return;
+                    }
+                    var $submitBtn = $('#submitBtn');
+                    var $spinner = $submitBtn.find('.spinner-border');
+                    $submitBtn.prop('disabled', true);
+                    $spinner.removeClass('d-none');
+                    var formData = new FormData(this);
+                    var productId = $(this).find('input[name="product_id"]').val();
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (response) {
+                            $('#feedbackFormContainer').hide();
+                            alert('Cảm ơn bạn đã đánh giá sản phẩm!');
+                            window.location.href = 'DetailProductControl?product_id=' + productId;
+                        },
+                        error: function () {
+                            alert('Có lỗi xảy ra khi gửi đánh giá. Vui lòng thử lại sau.');
+                        },
+                        complete: function () {
+                            $submitBtn.prop('disabled', false);
+$spinner.addClass('d-none');
+                        }
+                    });
+                });
+                
+                // Feedback filter logic
+                $('.feedback-filter-bar .filter-btn').click(function () {
+                    $('.feedback-filter-bar .filter-btn').removeClass('active');
+                    $(this).addClass('active');
+                    var filter = $(this).text().trim();
+                    $('.feedback-card').show();
+                    if (filter === 'Có hình ảnh') {
+                        $('.feedback-card').filter(function () {
+                            return $(this).attr('data-has-image') !== 'true';
+                        }).hide();
+                    } else if (['5 sao', '4 sao', '3 sao', '2 sao', '1 sao'].includes(filter)) {
+                        var star = parseInt(filter);
+                        $('.feedback-card').filter(function () {
+                            return parseInt($(this).attr('data-rating')) !== star;
+                        }).hide();
+                    } // 'Tất cả' sẽ show hết
+                });
+                
+                // Sửa feedback: Hiện popup offcanvas, điền dữ liệu
+                $(document).on('click', '.feedback-edit-btn', function () {
+                    var card = $(this).closest('.feedback-card');
+                    var id = $(this).data('feedback-id');
+                    var rating = card.find('.feedback-rating i').length;
+                    var comment = card.find('.feedback-comment').text().trim();
+                    var img = card.find('.feedback-image').attr('src') || '';
+                    $('#editFeedbackId').val(id);
+                    $('#editComment').val(comment);
+                    if (img) {
+                        $('#editPreview').attr('src', img).show();
+                    } else {
+                        $('#editPreview').hide();
+                    }
+                    $('#editFeedbackForm input[name=rating][value=' + rating + ']').prop('checked', true);
+                    var offcanvas = new bootstrap.Offcanvas(document.getElementById('editFeedbackOffcanvas'));
+                    offcanvas.show();
+                });
+                
+                // Xem trước ảnh khi chọn file mới
+                $('#editImage').on('change', function () {
+                    if (this.files && this.files[0]) {
+                        var reader = new FileReader();
+                        reader.onload = function (e) {
+                            $('#editPreview').attr('src', e.target.result).show();
+                        }
+                        reader.readAsDataURL(this.files[0]);
+                    }
+                });
+                
+                // Gửi AJAX cập nhật feedback
+                $('#editFeedbackForm').submit(function (e) {
+                    e.preventDefault();
+                    var formData = new FormData(this);
+formData.append('serviceProduct', 'editFeedback');
+                    $.ajax({
+                        url: 'FeedbackProduct',
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (res) {
+                            var offcanvas = bootstrap.Offcanvas.getInstance(document.getElementById('editFeedbackOffcanvas'));
+                            offcanvas.hide();
+                            alert('Cập nhật thành công!');
+                            location.reload();
+                        },
+                        error: function () {
+                            alert('Có lỗi xảy ra khi cập nhật.');
+                        }
+                    });
+                });
+            });
+        </script>
+
         <script>
             //JS lắng nghe click từ Add to Cart
             $(document).ready(function () {
@@ -1181,8 +1111,7 @@
                 $qtyInput.val(1);
                 $("#button-addon1").on('click', function () {
                     var val = parseInt($qtyInput.val()) || 1;
-                    if (val > 1)
-                        $qtyInput.val(val - 1);
+                    if (val > 1) $qtyInput.val(val - 1);
                 });
                 $("#button-addon2").on('click', function () {
                     var val = parseInt($qtyInput.val()) || 1;
@@ -1193,15 +1122,13 @@
                             title: "Hết hàng!",
                             text: "Số lượng bạn chọn đã đạt tối đa tồn kho.",
                             icon: "warning"
-                        });
+});
                     }
                 });
                 $qtyInput.on('input', function () {
                     var val = parseInt($qtyInput.val()) || 1;
-                    if (val < 1)
-                        $qtyInput.val(1);
-                    if (val > maxStock)
-                        $qtyInput.val(maxStock);
+                    if (val < 1) $qtyInput.val(1);
+                    if (val > maxStock) $qtyInput.val(maxStock);
                 });
 
                 // Sửa sự kiện thêm vào giỏ để lấy đúng số lượng
@@ -1220,7 +1147,7 @@
                     if (maxStock === 0) {
                         Swal.fire({
                             title: "Hết hàng!",
-                            text: "Sản phẩm này đã hết hàng.",
+text: "Sản phẩm này đã hết hàng.",
                             icon: "error"
                         });
                         return;
@@ -1257,7 +1184,7 @@
                         error: function (xhr, status, error) {
                             console.error("Error adding product to cart: ", error);
                             if (xhr.status === 401 || xhr.status === 403) {
-                                var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.';
+var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.';
                                 Swal.fire({
                                     title: "Cần đăng nhập!",
                                     text: errorMessage,
@@ -1278,7 +1205,7 @@
                                 });
                             }
                         }
-                    });
+});
                 });
                 $('.add-to-wishlist').on('click', function (e) {
                     e.preventDefault();
@@ -1317,7 +1244,7 @@
                                 });
                             } else {
                                 Swal.fire({
-                                    title: "Lỗi!",
+title: "Lỗi!",
                                     text: response.message || 'Có lỗi xảy ra khi thêm sản phẩm vào wishlist.',
                                     icon: "error"
                                 });
@@ -1337,7 +1264,7 @@
                                     cancelButtonText: "Hủy"
                                 }).then((result) => {
                                     if (result.isConfirmed) {
-                                        window.location.href = "Login.jsp";
+window.location.href = "Login.jsp";
                                     }
                                 });
                             } else {
@@ -1388,7 +1315,7 @@
             font-size: 1.2rem;
             margin-left: 10px;
         }
-        .product-detail-card .d-flex.flex-row.my-3, .product-detail-card .row, .product-detail-card p, .product-detail-card dt, .product-detail-card dd, .product-detail-card label, .product-detail-card input, .product-detail-card .text-muted, .product-detail-card .text-success {
+.product-detail-card .d-flex.flex-row.my-3, .product-detail-card .row, .product-detail-card p, .product-detail-card dt, .product-detail-card dd, .product-detail-card label, .product-detail-card input, .product-detail-card .text-muted, .product-detail-card .text-success {
             font-size: 1.18rem;
         }
         .product-detail-card .btn-buy-now {
@@ -1427,7 +1354,7 @@
         }
         .product-detail-card .btn-light {
             border-radius: 6px;
-        }
+}
         @media (max-width: 900px) {
             .product-detail-card {
                 padding: 16px 4px;
@@ -1479,7 +1406,7 @@
             margin: 0 auto 32px auto;
             max-width: 900px;
         }
-        .review-rating-card h4 {
+.review-rating-card h4 {
             font-size: 1.5rem;
             margin-bottom: 18px;
         }
@@ -1529,7 +1456,7 @@
         }
 
         .rating-filter-btn:last-child {
-            border-right: none;
+border-right: none;
         }
 
         .rating-filter-btn.active,
@@ -1585,7 +1512,7 @@
         .related-products strong {
             white-space: nowrap; /* Prevent price from wrapping */
             overflow: hidden;
-            text-overflow: ellipsis;
+text-overflow: ellipsis;
             display: block;
         }
 
@@ -1611,83 +1538,4 @@
         }
     </style>
 
-    <script>
-        // Sửa feedback: Hiện popup offcanvas, điền dữ liệu
-        $(document).on('click', '.feedback-edit-btn', function () {
-            var card = $(this).closest('.feedback-card');
-            var id = $(this).data('feedback-id');
-            var rating = card.find('.feedback-rating i').length;
-            var comment = card.find('.feedback-comment').text().trim();
-            var img = card.find('.feedback-image').attr('src') || '';
-            $('#editFeedbackId').val(id);
-            $('#editComment').val(comment);
-            if (img) {
-                $('#editPreview').attr('src', img).show();
-            } else {
-                $('#editPreview').hide();
-            }
-            $('#editFeedbackForm input[name=rating][value=' + rating + ']').prop('checked', true);
-            var offcanvas = new bootstrap.Offcanvas(document.getElementById('editFeedbackOffcanvas'));
-            offcanvas.show();
-        });
-        // Xem trước ảnh khi chọn file mới
-        $('#editImage').on('change', function () {
-            if (this.files && this.files[0]) {
-                var reader = new FileReader();
-                reader.onload = function (e) {
-                    $('#editPreview').attr('src', e.target.result).show();
-                }
-                reader.readAsDataURL(this.files[0]);
-            }
-        });
-        // Gửi AJAX cập nhật feedback
-        $('#editFeedbackForm').submit(function (e) {
-            e.preventDefault();
-            var formData = new FormData(this);
-            formData.append('serviceProduct', 'editFeedback');
-            $.ajax({
-                url: 'FeedbackProduct',
-                type: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                success: function (res) {
-                    var offcanvas = bootstrap.Offcanvas.getInstance(document.getElementById('editFeedbackOffcanvas'));
-                    offcanvas.hide();
-                    alert('Cập nhật thành công!');
-                    location.reload();
-                },
-                error: function () {
-                    alert('Có lỗi xảy ra khi cập nhật.');
-                }
-            });
-        });
-    </script>
-    <!-- DEBUG: In ra feedbackList để kiểm tra -->
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-// Feedback filter logic
-$(document).ready(function () {
-    $('.feedback-filter-bar .filter-btn').click(function () {
-        $('.feedback-filter-bar .filter-btn').removeClass('active');
-        $(this).addClass('active');
-        var filter = $(this).text().trim();
-        $('.feedback-card').show();
-        if (filter === 'Có hình ảnh') {
-            $('.feedback-card').filter(function () {
-                return $(this).attr('data-has-image') !== 'true';
-            }).hide();
-        } else if (['5 sao', '4 sao', '3 sao', '2 sao', '1 sao'].includes(filter)) {
-            var star = parseInt(filter);
-            $('.feedback-card').filter(function () {
-                return parseInt($(this).attr('data-rating')) !== star;
-            }).hide();
-        } // 'Tất cả' sẽ show hết
-    });
-});
-</script>
-
-</body>
 </html>

@@ -90,7 +90,7 @@
                                                         <form action="CartControl" method="post">
                                                             <input type="hidden" name="action" value="update"/>
                                                             <input type="hidden" name="cartItemId" value="<c:out value="${item.cart_item_id}"/>"/>
-                                                            <input type="number" name="quantity" class="form-control" value="<c:out value="${item.quantity}"/>" min="1" onchange="this.form.submit()" style="width: 80px; font-size: 1.15rem;" />
+                                                            <input type="number" name="quantity" class="form-control" value="<c:out value="${item.quantity}"/>" min="1" onchange="this.form.submit()" style="width: 80px; font-size: 1.15rem;" data-product-stock="${item.product.stock}" data-variant-stock="${item.productVariant != null ? item.productVariant.stock : item.product.stock}" />
                                                         </form>
                                                     </td>
                                                     <td>
@@ -199,5 +199,57 @@
         <script src="js/jquery.zoom.min.js"></script>
         <script src="js/main.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+        // Lưu thông tin tồn kho cho từng item vào JS object
+        var cartStockInfo = {};
+        $(document).ready(function() {
+            $("input[name='quantity']").each(function() {
+                var $form = $(this).closest('form');
+                var cartItemId = $form.find("input[name='cartItemId']").val();
+                var productStock = parseInt($(this).data('product-stock'));
+                var variantStock = $(this).data('variant-stock');
+                variantStock = (variantStock === undefined || variantStock === null || variantStock === "" || isNaN(parseInt(variantStock))) ? null : parseInt(variantStock);
+                // Nếu có variantStock thì kiểm tra theo variant, không thì chỉ kiểm tra theo product
+                var maxStock = (variantStock !== null) ? variantStock : productStock;
+                cartStockInfo[cartItemId] = {
+                    productStock: productStock,
+                    variantStock: variantStock,
+                    maxStock: maxStock
+                };
+                $(this).attr('max', maxStock);
+            });
+            $("input[name='quantity']").on('input', function(e) {
+                var $form = $(this).closest('form');
+                var cartItemId = $form.find("input[name='cartItemId']").val();
+                var newQty = parseInt($(this).val()) || 1;
+                var stockInfo = cartStockInfo[cartItemId];
+                var maxStock = stockInfo.maxStock;
+                if (newQty > maxStock) {
+                    $(this).val(maxStock);
+                    Swal.fire({
+                        title: 'Vượt quá tồn kho!',
+                        text: 'Số lượng bạn chọn vượt quá số lượng còn lại trong kho. Vui lòng chọn số lượng nhỏ hơn hoặc bằng ' + maxStock + '.',
+                        icon: 'warning',
+                        confirmButtonText: 'OK'
+                    });
+                    e.preventDefault();
+                    return false;
+                }
+            });
+            $("input[name='quantity']").on('change', function(e) {
+                var $form = $(this).closest('form');
+                var cartItemId = $form.find("input[name='cartItemId']").val();
+                var newQty = parseInt($(this).val()) || 1;
+                var stockInfo = cartStockInfo[cartItemId];
+                var maxStock = stockInfo.maxStock;
+                if (newQty > maxStock) {
+                    $(this).val(maxStock);
+                    e.preventDefault();
+                    return false;
+                }
+                $form.submit();
+            });
+        });
+        </script>
     </body>
 </html>

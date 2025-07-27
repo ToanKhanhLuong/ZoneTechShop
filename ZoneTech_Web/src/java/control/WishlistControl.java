@@ -48,11 +48,8 @@ public class WishlistControl extends HttpServlet {
             
             // Handle unauthenticated user
             if (user == null) {
-                System.out.println("Debug - User is null, sending unauthorized response");
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.setContentType("application/json");
-                response.setCharacterEncoding("UTF-8");
-                response.getWriter().write("{\"status\": \"error\", \"message\": \"Please log in to access your wishlist.\"}");
+                System.out.println("Debug - User is null, redirecting to login");
+                response.sendRedirect("Login.jsp");
                 return;
             }
             

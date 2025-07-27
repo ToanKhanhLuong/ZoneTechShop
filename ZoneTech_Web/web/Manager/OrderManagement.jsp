@@ -293,6 +293,7 @@
                     <li><a href="#warehouse"><i class="fas fa-warehouse"></i> Kho hàng</a></li>
                     <li><a href="#promotion"><i class="fas fa-gift"></i> Khuyến mãi</a></li>
                     <li><a href="#staff"><i class="fas fa-users"></i> Nhân viên & Thống kê</a></li>
+                    <li><a href="LoginControl?service=logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a></li>
                 </ul>
             </div>
             <!-- Main Content -->

@@ -68,8 +68,7 @@
         <!-- /SECTION -->
         <jsp:include page="HomePage/NewProduct.jsp"/>
         <!-- /SECTION -->
-                <!--        Top 5 Best Seller-->
-        <jsp:include page="HomePage/Top5BestSeller.jsp"/>
+         
         <!-- HOT DEAL SECTION -->
         <jsp:include page="HomePage/HotDeal.jsp"/>
         <!-- /HOT DEAL SECTION -->
@@ -160,28 +159,8 @@
                     },
                     error: function (xhr, status, error) {
                     console.error("Error adding product to cart: ", error);
-                    if (xhr.status === 401 || xhr.status === 403) {
-                    var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.';
-                    Swal.fire({
-                    title: "Cần đăng nhập!",
-                            text: errorMessage,
-                            icon: "warning",
-                            confirmButtonText: "Đăng nhập",
-                            showCancelButton: true,
-                            cancelButtonText: "Hủy"
-                    }).then((result) => {
-                    if (result.isConfirmed) {
                     window.location.href = "Login.jsp";
-                    }
-                    });
-                    } else {
-                    Swal.fire({
-                    title: "Lỗi!",
-                            text: 'Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.',
-                            icon: "error"
-                    });
-                    }
-                    }
+                    },
             });
             });
             $('.add-to-wishlist').on('click', function (e) {
@@ -228,28 +207,8 @@
                     },
                     error: function (xhr, status, error) {
                     console.error("Error adding product to wishlist: ", error);
-                    if (xhr.status === 401 || xhr.status === 403) {
-                    var errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Vui lòng đăng nhập để thêm sản phẩm vào wishlist.';
-                    Swal.fire({
-                    title: "Cần đăng nhập!",
-                            text: errorMessage,
-                            icon: "warning",
-                            confirmButtonText: "Đăng nhập",
-                            showCancelButton: true,
-                            cancelButtonText: "Hủy"
-                    }).then((result) => {
-                    if (result.isConfirmed) {
                     window.location.href = "Login.jsp";
-                    }
-                    });
-                    } else {
-                    Swal.fire({
-                    title: "Lỗi!",
-                            text: 'Có lỗi xảy ra khi thêm sản phẩm vào wishlist.',
-                            icon: "error"
-                    });
-                    }
-                    }
+                    },
             });
             });
             });
@@ -408,12 +367,7 @@
             }
         </style>
 
-        <!-- Chat Icon Floating Button -->
-        <div id="chat-fab" style="position: fixed; bottom: 100px; right: 32px; z-index: 2000;">
-            <button id="open-chat-btn" style="background: #007bff; color: white; border: none; border-radius: 50%; width: 60px; height: 60px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); font-size: 28px; cursor: pointer;">
-                <i class="fa fa-comments"></i>
-            </button>
-        </div>
+  
         <!-- Toggle button -->
         <button id="chatbot-toggle" style="position: fixed; bottom: 32px; right: 32px; z-index: 2000;">💬</button>
 
@@ -432,25 +386,7 @@
             </form>
         </div>
 
-        <!-- Chat Popup -->
-        <div id="chat-popup" style="display:none; position: fixed; bottom: 100px; right: 40px; width: 350px; max-width: 95vw; background: #fff; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); z-index: 2100; overflow: hidden;">
-            <div style="background: #007bff; color: white; padding: 12px 16px; font-weight: 600; display: flex; align-items: center; justify-content: space-between;">
-                <span><i class="fa fa-user-circle"></i> Chat với Sale</span>
-                <button id="close-chat-btn" style="background: none; border: none; color: white; font-size: 20px; cursor: pointer;">&times;</button>
-            </div>
-            <div id="chat-content" style="padding: 16px; max-height: 300px; overflow-y: auto; background: #f8f9fa;">
-                <!-- Nội dung chat mẫu -->
-                <div style="margin-bottom: 12px;">
-                    <div style="background: #e9ecef; border-radius: 8px; padding: 8px 12px; display: inline-block;">Xin chào! Tôi có thể giúp gì cho bạn?</div>
-                </div>
-                <div style="text-align: right; margin-bottom: 12px;">
-                    <div style="background: #007bff; color: white; border-radius: 8px; padding: 8px 12px; display: inline-block;">Tôi muốn hỏi về sản phẩm laptop gaming.</div>
-                </div>
-                <div style="margin-bottom: 12px;">
-                    <div style="background: #e9ecef; border-radius: 8px; padding: 8px 12px; display: inline-block;">Dạ, anh/chị quan tâm mẫu nào ạ? Em tư vấn chi tiết cho mình nhé!</div>
-                </div>
-            </div>
-        </div>
+       
         <script>
             const chatbotToggle = document.getElementById("chatbot-toggle");
             const chatbotContainer = document.getElementById("chatbot-container");

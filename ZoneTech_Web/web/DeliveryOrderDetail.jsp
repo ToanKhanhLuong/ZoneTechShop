@@ -237,9 +237,9 @@
                         </c:forEach>
                     </ul>
                     <div class="total-amount">
-                        <div>Phí vận chuyển: <fmt:formatNumber value="${deliveryOrder.shipcod}" type="number" groupingUsed="true"/> VNĐ</div>
+                        <div>Phí vận chuyển: <fmt:formatNumber value="36500" type="number" groupingUsed="true"/> VNĐ</div>
                         <div>Tổng tiền hàng: <fmt:formatNumber value="${totalAmount}" type="number" groupingUsed="true"/> VNĐ</div>
-                        <div style="font-weight: bold; color: #D10024; font-size: 20px;">Tổng cộng: <fmt:formatNumber value="${totalAmount + (deliveryOrder.shipcod != null ? deliveryOrder.shipcod : 0)}" type="number" groupingUsed="true"/> VNĐ</div>
+                        <div style="font-weight: bold; color: #D10024; font-size: 20px;">Tổng cộng: <fmt:formatNumber value="${totalAmount + 36500}" type="number" groupingUsed="true"/> VNĐ</div>
                     </div>
                 </div>
 

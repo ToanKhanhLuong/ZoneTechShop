@@ -258,11 +258,7 @@
             </header>
             <!-- /HEADER -->
 
-            <!-- Nút quay lại trang chủ ở góc dưới bên trái -->
-            <a href="${pageContext.request.contextPath}/home" title="Quay lại trang chủ" id="back-to-home-btn"
-                style="position: fixed; bottom: 24px; left: 24px; z-index: 9999; background: #D10024; color: #fff; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-size: 26px; text-decoration: none; transition: background 0.2s;">
-                <i class="fas fa-home"></i>
-            </a>
+            
 
             <style>
                 .header-ctn {

@@ -50,6 +50,23 @@ public class FeedbackDAO extends DBContext {
         return false;
     }
 
+    public boolean updateProductFeedback(int userId, int productId, String comment, int rating, String imageUrl) {
+        String query = "UPDATE Feedback SET comment = ?, rating = ?, image_url = ? WHERE user_id = ? AND product_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setString(1, comment);
+            ps.setInt(2, rating);
+            ps.setString(3, imageUrl);
+            ps.setInt(4, userId);
+            ps.setInt(5, productId);
+            int result = ps.executeUpdate();
+            return result > 0;
+        } catch (SQLException e) {
+            System.out.println("Error in updateProductFeedback: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
+    }
+
     public java.util.List<entity.Feedback> getAllFeedback() {
         java.util.List<entity.Feedback> feedbackList = new java.util.ArrayList<>();
         String query = "SELECT id, design_rating, overall_rating, comment, contact_info, visit_purpose, goal_achieved, visit_frequency, submitted_at FROM FeedbackWeb ORDER BY submitted_at DESC";

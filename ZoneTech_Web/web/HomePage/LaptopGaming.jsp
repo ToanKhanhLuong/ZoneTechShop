@@ -13,44 +13,7 @@
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         <title>JSP Page</title>
     </head>
-    <style>
-            .brand-filter {
-                margin: 10px auto; /* Căn giữa theo chiều ngang */
-                padding: 5px;
-                background-color: #e9ecef;
-                border-radius: 3px;
-                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-                max-width: 300px; /* Giới hạn chiều rộng tối đa */
-            }
-            .brand-filter h4 {
-                margin-bottom: 5px;
-                color: #495057;
-                font-size: 14px;
-            }
-            #brand-select {
-                width: 100%;
-                padding: 5px;
-                border: 1px solid #ced4da;
-                border-radius: 3px;
-                background-color: white;
-                font-size: 14px;
-            }
-            #brand-select:focus {
-                outline: none;
-                border-color: #80bdff;
-            }
-        </style>
-
     <body>
-        <div class="brand-filter">
-            <h4>Lọc theo thương hiệu:</h4>
-            <select id="brand-select" onchange="filterByBrand(this.value)">
-                <option value="">Tất cả thương hiệu</option>
-                <c:forEach var="brand" items="${brands}">
-                    <option value="${brand.brand_id}">${brand.name}</option>
-                </c:forEach>
-            </select>
-        </div>
 
         <div class="section">
             <!-- container -->
@@ -129,11 +92,5 @@
             </div>
             <!-- /container -->
         </div>
-        <script>
-            function filterByBrand(brandId) {
-                window.location.href = 'home-filter?brand_id=' + brandId;
-            }
-        </script>
-
     </body>
 </html>

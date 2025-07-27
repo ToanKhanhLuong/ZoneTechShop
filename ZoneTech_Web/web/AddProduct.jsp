@@ -32,7 +32,6 @@
                 <a href="manager-supplier"><i class="fas fa-truck"></i> Nhà cung cấp</a>
                 <a href="warehouse-management"><i class="fas fa-warehouse"></i> Quản lý kho</a>
                 <a href="ManagerImportBillServlet"><i class="fas fa-file-invoice"></i> Nhập bill</a>
-                <a href="statistics"><i class="fas fa-chart-line"></i> Thống kê</a>
                 <a href="inventory"><i class="fas fa-warehouse"></i> Hàng tồn Kho</a>
                 <a href="LoginControl?service=logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
             </nav>href="LoginControl?service=logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>

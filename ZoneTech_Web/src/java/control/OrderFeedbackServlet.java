@@ -124,14 +124,31 @@ public class OrderFeedbackServlet extends HttpServlet {
                 }
                 if (ratingStr != null && !ratingStr.isEmpty()) {
                     int rating = Integer.parseInt(ratingStr);
-                    feedbackDAO.insertProductFeedback(user.getUser_id(), productId, comment, rating, imageUrl);
+                    
+                    // Kiểm tra xem feedback đã tồn tại chưa
+                    Feedback existingFeedback = feedbackDAO.getFeedbackByUserAndProduct(user.getUser_id(), productId);
+                    boolean success;
+                    
+                    if (existingFeedback != null) {
+                        // Nếu đã có feedback thì update
+                        success = feedbackDAO.updateProductFeedback(user.getUser_id(), productId, comment, rating, imageUrl);
+                    } else {
+                        // Nếu chưa có thì insert mới
+                        success = feedbackDAO.insertProductFeedback(user.getUser_id(), productId, comment, rating, imageUrl);
+                    }
+                    
+                    if (!success) {
+                        throw new Exception("Failed to save feedback for product ID: " + productId);
+                    }
                 }
             }
-            request.setAttribute("msg", "Đã gửi đánh giá thành công!");
+            // Lưu thông báo thành công vào session
+            session.setAttribute("msg", "Đã cập nhật đánh giá thành công!");
             response.sendRedirect("orderView");
         } catch (Exception e) {
             e.printStackTrace();
-            request.setAttribute("msg", "Có lỗi xảy ra khi gửi đánh giá!");
+            // Lưu thông báo lỗi vào session
+            session.setAttribute("msg", "Có lỗi xảy ra: " + e.getMessage());
             response.sendRedirect("orderView");
         }
     }

@@ -83,17 +83,18 @@
                             </div>
                         </div>
                         <div class="add-to-cart">
-                            <button class="add-to-cart-btn" data-product-id="<c:out value='${prod.product_id}'/>" data-stock="<c:out value='${prod.stock}'/>">
-                                <i class="fa fa-shopping-cart"></i> 
-                                <c:choose>
-                                    <c:when test="${prod.stock > 0}">
-                                        add to cart
-                                    </c:when>
-                                    <c:otherwise>
-                                        <span style="color: #ff0000;">Hết hàng</span>
-                                    </c:otherwise>
-                                </c:choose>
-                            </button>
+                            <c:choose>
+                                <c:when test="${prod.stock > 0}">
+                                    <button class="add-to-cart-btn" data-product-id="<c:out value='${prod.product_id}'/>" data-stock="<c:out value='${prod.stock}'/>">
+                                        <i class="fa fa-shopping-cart"></i> add to cart
+                                    </button>
+                                </c:when>
+                                <c:otherwise>
+                                    <button class="add-to-cart-btn" disabled style="background-color: #ccc; cursor: not-allowed;">
+                                        <i class="fa fa-ban"></i> Hết hàng
+                                    </button>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
                     </div>
                 </div>
@@ -124,7 +125,7 @@
                     if (stock <= 0) {
                         Swal.fire({
                             title: "Hết hàng!",
-                            text: "Sản phẩm này hiện đã hết hàng",
+                            text: "Không thể thêm sản phẩm vì đã hết hàng",
                             icon: "warning",
                             confirmButtonText: "OK"
                         });
