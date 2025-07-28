@@ -62,9 +62,10 @@ public class VnpayReturn extends HttpServlet {
             }
             String signValue = Config.hashAllFields(fields);
             if (signValue.equals(vnp_SecureHash)) {
+                //Mã đơn hàng
                 String txnId = request.getParameter("vnp_TxnRef");
                 
-
+                //Lấy payment = transactionId
                 PaymentDAO paymentDAO = new PaymentDAO();
                 Payment payment = paymentDAO.getByTransactionId(txnId).orElse(null);
 

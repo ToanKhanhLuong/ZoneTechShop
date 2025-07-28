@@ -79,7 +79,7 @@ public class requestPassword extends HttpServlet {
         //email co ton tai trong db
         User user = daoUser.getUserByEmail(email);
         if(user == null) {
-            request.setAttribute("mess", "email khong ton tai");
+            request.setAttribute("mess", "Email không tồn tại trong hệ thống");
             request.getRequestDispatcher("requestPassword.jsp").forward(request, response);
             return;
         }
@@ -103,7 +103,9 @@ public class requestPassword extends HttpServlet {
             request.getRequestDispatcher("requestPassword.jsp").forward(request, response);
             return;
         }
-        
+        System.out.println("Email: " + email);
+        System.out.println("Email: " + linkReset);
+        System.out.println("Email: " + user.getUserName());
         //Gửi được
         boolean isSend = service.sendEmail(email, linkReset, user.getUserName());
         if(!isSend) {

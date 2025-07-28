@@ -115,6 +115,9 @@ public class CartControl extends HttpServlet {
                         double total = calculateCartTotal(cartItems);
                         request.setAttribute("cartTotal", total);
                         System.out.println("Debug - Cart total: " + total);
+                        // Thêm vào session để Header.jsp dùng được ở mọi trang
+                        session.setAttribute("cartItems", cartItems);
+                        session.setAttribute("cartTotal", total);
                         
                         // Lấy wishlist items của user
                         dao.WishlistDAO wishlistDAO = new dao.WishlistDAO();

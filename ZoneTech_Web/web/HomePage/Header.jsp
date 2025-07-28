@@ -1,6 +1,7 @@
 <%-- Document : Header Created on : May 29, 2025, 4:41:46 PM Author : admin --%>
     <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
         <%@page contentType="text/html" pageEncoding="UTF-8" %>
+        <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
             <head>
 
@@ -196,43 +197,49 @@
                                         <a class="dropdown-toggle" data-toggle="dropdown" aria-expanded="true">
                                             <i class="fa fa-shopping-cart"></i>
                                             <span>Giỏ hàng</span>
-                                            <div class="qty">3</div>
+                                            <div class="qty">
+                                                <c:out value="${sessionScope.cartItems != null ? sessionScope.cartItems.size() : 0}"/>
+                                            </div>
                                         </a>
                                         <div class="cart-dropdown">
                                             <div class="cart-list">
-                                                <div class="product-widget">
-                                                    <div class="product-img">
-                                                        <img src="/img/product01.png" alt="">
+                                                <c:forEach var="item" items="${sessionScope.cartItems}">
+                                                    <div class="product-widget">
+                                                        <div class="product-img">
+                                                            <img src="<c:out value='${item.product.mainImage.image_url}'/>" alt="">
+                                                        </div>
+                                                        <div class="product-body">
+                                                            <h3 class="product-name">
+                                                                <a href="DetailProductControl?product_id=${item.product.product_id}">
+                                                                    <c:out value="${item.product.name}"/>
+                                                                </a>
+                                                            </h3>
+                                                            <h4 class="product-price">
+                                                                <span class="qty"><c:out value="${item.quantity}"/>x</span>
+                                                                <c:choose>
+                                                                    <c:when test="${item.productVariant != null}">
+                                                                        <fmt:formatNumber value="${item.productVariant.price}" type="number" pattern="#.###"/>đ
+                                                                    </c:when>
+                                                                    <c:otherwise>
+                                                                        <fmt:formatNumber value="${item.product.price}" type="number" pattern="#.###"/>đ
+                                                                    </c:otherwise>
+                                                                </c:choose>
+                                                            </h4>
+                                                        </div>
                                                     </div>
-                                                    <div class="product-body">
-                                                        <h3 class="product-name"><a href="#">product name goes here</a>
-                                                        </h3>
-                                                        <h4 class="product-price"><span class="qty">1x</span>$980.00
-                                                        </h4>
-                                                    </div>
-                                                    <button class="delete"><i class="fa fa-close"></i></button>
-                                                </div>
-
-                                                <div class="product-widget">
-                                                    <div class="product-img">
-                                                        <img src="/img/product02.png" alt="">
-                                                    </div>
-                                                    <div class="product-body">
-                                                        <h3 class="product-name"><a href="#">product name goes here</a>
-                                                        </h3>
-                                                        <h4 class="product-price"><span class="qty">3x</span>$980.00
-                                                        </h4>
-                                                    </div>
-                                                    <button class="delete"><i class="fa fa-close"></i></button>
-                                                </div>
+                                                </c:forEach>
                                             </div>
                                             <div class="cart-summary">
-                                                <small>3 Item(s) selected</small>
-                                                <h5>SUBTOTAL: $2940.00</h5>
+                                                <small>
+                                                    <c:out value="${sessionScope.cartItems != null ? sessionScope.cartItems.size() : 0}"/> sản phẩm
+                                                </small>
+                                                <h5>
+                                                    TỔNG: 
+                                                    <fmt:formatNumber value="${sessionScope.cartTotal}" type="number" pattern="#.###"/>đ
+                                                </h5>
                                             </div>
                                             <div class="cart-btns">
-                                                <a href="CartControl?action=view">View Cart</a>
-                                                <a href="#">Checkout <i class="fa fa-arrow-circle-right"></i></a>
+                                                <a href="CartControl?action=view">Xem giỏ hàng</a>
                                             </div>
                                         </div>
                                     </div>
