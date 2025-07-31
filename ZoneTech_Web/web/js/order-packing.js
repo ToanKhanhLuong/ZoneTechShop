@@ -127,6 +127,36 @@ function packOrder(orderId) {
     });
 }
 
+function alertManager(orderId) {
+    console.log(`Cảnh báo manager sản phẩm trong #${orderId} đã hết`, orderId); // kiểm tra giá trị truyền vào
+    Swal.fire({
+        title: 'Xác nhận báo cáo Manager',
+        text: `Bạn có chắc chắn muốn cảnh báo đơn hàng #${orderId} là Đã hết?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Đồng ý',
+        cancelButtonText: 'Hủy'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Gửi AJAX cập nhật trạng thái
+            fetch(`order-packing?service=packOrder&orderId=${orderId}`, {
+                method: 'POST'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire('Thành công!', 'Đã báo cáo lên Manager.', 'success').then(() => location.reload());
+                } else {
+                    Swal.fire('Lỗi!', data.message || 'Có lỗi xảy ra.', 'error');
+                }
+            })
+            .catch(() => {
+                Swal.fire('Lỗi!', 'Không thể kết nối server.', 'error');
+            });
+        }
+    });
+}
+
 function shipOrder(orderId) {
     if (confirm(`Bạn có chắc chắn muốn gửi đơn hàng ${orderId} cho shipper?`)) {
         console.log(`Shipping order: ${orderId}`);

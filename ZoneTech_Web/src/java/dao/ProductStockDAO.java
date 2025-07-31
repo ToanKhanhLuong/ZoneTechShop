@@ -98,6 +98,44 @@ public class ProductStockDAO extends DBContext {
         }
     }
     
+    // Hàm kiểm tra stock hiện tại của sản phẩm
+    public int getCurrentStock(int productId, Integer variantId) {
+        String sql;
+        int id;
+        
+        if (variantId != null && variantId > 0) {
+            // Kiểm tra stock của variant
+            sql = "SELECT stock FROM ProductVariant WHERE variant_id = ?";
+            id = variantId;
+        } else {
+            // Kiểm tra stock của product
+            sql = "SELECT stock FROM Product WHERE product_id = ?";
+            id = productId;
+        }
+        
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("stock");
+                }
+            }
+            
+        } catch (SQLException e) {
+            System.out.println("Error getting current stock: " + e.getMessage());
+        }
+        
+        return 0; // Trả về 0 nếu không tìm thấy
+    }
+    
+    // Hàm kiểm tra sản phẩm có đủ stock không
+    public boolean isProductAvailable(int productId, Integer variantId, int requestedQuantity) {
+        int currentStock = getCurrentStock(productId, variantId);
+        return currentStock >= requestedQuantity;
+    }
+    
     public static void main(String[] args) {
         ProductStockDAO dao = new ProductStockDAO();
         

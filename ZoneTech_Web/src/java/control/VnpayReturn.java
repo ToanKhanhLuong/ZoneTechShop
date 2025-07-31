@@ -90,9 +90,7 @@ public class VnpayReturn extends HttpServlet {
                             invoiceDAO.updateInvoiceStatus(invoice.getInvoiceId(), "Paid");
                         }
                         
-                        // Trừ stock trong kho
-                        dao.ProductStockDAO stockDAO = new dao.ProductStockDAO();
-                        stockDAO.reduceStockForOrder(payment.getOrderId());
+                        
                     } else {
                         // Thất bại - Chỉ cập nhật trạng thái, không xóa giỏ hàng
                         payment.setPaymentStatus("Failed");

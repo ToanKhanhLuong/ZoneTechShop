@@ -91,3 +91,31 @@ table.shoping-cart-table tr td:last-child {
   background: #ffffff;
   padding: 10px 15px;
 }
+
+/* Style cho sản phẩm hết hàng */
+.out-of-stock {
+  opacity: 0.6;
+  background-color: #f8f9fa;
+}
+
+.out-of-stock .cart-product-imitation img {
+  filter: grayscale(100%);
+}
+
+.out-of-stock .desc h3 a {
+  color: #6c757d !important;
+}
+
+.out-of-stock .form-control {
+  background-color: #e9ecef;
+  border-color: #ced4da;
+}
+
+.badge-danger {
+  background-color: #dc3545;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}

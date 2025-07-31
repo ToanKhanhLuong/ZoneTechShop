@@ -56,10 +56,10 @@
                                                 </c:if>
                                                 <c:set var="subtotal" value="${itemPrice * item.quantity}" />
                                                 <c:set var="totalCartPrice" value="${totalCartPrice + subtotal}" />
-                                                <tr>
+                                                <tr class="${item.outOfStock ? 'out-of-stock' : ''}">
                                                     <td width="90">
                                                         <div class="cart-product-imitation">
-                                                            <img src="<c:out value="${item.product.mainImage.image_url}"/>" alt="<c:out value="${item.product.name}"/>" style="width: 100%; height: auto; object-fit: cover;"/>
+                                                            <img src="<c:out value="${item.product.mainImage.image_url}"/>" alt="<c:out value="${item.product.name}"/>" style="width: 100%; height: auto; object-fit: cover; ${item.outOfStock ? 'opacity: 0.5;' : ''}"/>
                                                         </div>
                                                     </td>
                                                     <td class="desc">
@@ -67,6 +67,9 @@
                                                             <a href="DetailProductControl?product_id=<c:out value="${item.product.product_id}"/>" class="text-navy">
                                                                 <c:out value="${item.product.name}"/>
                                                             </a>
+                                                            <c:if test="${item.outOfStock}">
+                                                                <span class="badge badge-danger" style="margin-left: 10px;">Hết hàng</span>
+                                                            </c:if>
                                                         </h3>
                                                         <ul class="text-muted small">
                                                             <c:forEach var="spec" items="${item.productVariant.specs}">
@@ -90,7 +93,7 @@
                                                         <form action="CartControl" method="post">
                                                             <input type="hidden" name="action" value="update"/>
                                                             <input type="hidden" name="cartItemId" value="<c:out value="${item.cart_item_id}"/>"/>
-                                                            <input type="number" name="quantity" class="form-control" value="<c:out value="${item.quantity}"/>" min="1" onchange="this.form.submit()" style="width: 80px; font-size: 1.15rem;" data-product-stock="${item.product.stock}" data-variant-stock="${item.productVariant != null ? item.productVariant.stock : item.product.stock}" />
+                                                            <input type="number" name="quantity" class="form-control" value="<c:out value="${item.quantity}"/>" min="1" onchange="this.form.submit()" style="width: 80px; font-size: 1.15rem; ${item.outOfStock ? 'opacity: 0.5; pointer-events: none;' : ''}" data-product-stock="${item.product.stock}" data-variant-stock="${item.productVariant != null ? item.productVariant.stock : item.product.stock}" />
                                                         </form>
                                                     </td>
                                                     <td>
@@ -198,7 +201,57 @@
         <script src="js/nouislider.min.js"></script>
         <script src="js/jquery.zoom.min.js"></script>
         <script src="js/main.js"></script>
+        
+        <!-- SweetAlert2 -->
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        
+        <script>
+            // Hiển thị thông báo sản phẩm hết hàng nếu có
+            <c:if test="${not empty outOfStockProducts}">
+                var outOfStockProducts = [];
+                <c:forEach var="productName" items="${outOfStockProducts}">
+                    outOfStockProducts.push("${productName}");
+                </c:forEach>
+                
+                var productList = outOfStockProducts.map(function(product) {
+                    return '<li style="margin: 5px 0; color: #dc3545; font-weight: bold;">' + product + '</li>';
+                }).join('');
+                
+                Swal.fire({
+                    title: 'Một số sản phẩm hết hàng!',
+                    html: '<div style="text-align: left;">' +
+                           '<p>Sản phẩm bạn chọn:</p>' +
+                           '<ul style="text-align: left; margin: 10px 0;">' + productList + '</ul>' +
+                           '<p style="margin-top: 15px;">đã hết hàng và sẽ được loại bỏ khỏi đơn hàng.</p>' +
+                           '<p style="color: #28a745; font-weight: bold;">Bạn vẫn có thể thanh toán các sản phẩm còn hàng!</p>' +
+                           '</div>',
+                    icon: 'warning',
+                    confirmButtonText: 'Tiếp tục thanh toán',
+                    confirmButtonColor: '#28a745',
+                    showCancelButton: true,
+                    cancelButtonText: 'Quay lại giỏ hàng',
+                    cancelButtonColor: '#6c757d'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Tiếp tục thanh toán với sản phẩm còn hàng
+                        window.location.href = 'CartControl?action=checkout';
+                    } else if (result.dismiss === Swal.DismissReason.cancel) {
+                        // Quay lại giỏ hàng
+                        window.location.href = 'CartControl?action=view';
+                    }
+                });
+            </c:if>
+            
+            // Hiển thị thông báo lỗi thông thường nếu có
+            <c:if test="${not empty error}">
+                Swal.fire({
+                    title: 'Lỗi!',
+                    text: '${error}',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            </c:if>
+        </script>
         <script>
         // Lưu thông tin tồn kho cho từng item vào JS object
         var cartStockInfo = {};

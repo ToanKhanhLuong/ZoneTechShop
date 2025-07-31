@@ -13,6 +13,7 @@ public class CartItem {
     // Additional fields for displaying in JSP
     private Product product;
     private ProductVariant productVariant;
+    private boolean outOfStock; // Thêm field để đánh dấu sản phẩm hết hàng
 
     public CartItem() {
     }
@@ -82,6 +83,14 @@ public class CartItem {
         this.productVariant = productVariant;
     }
 
+    public boolean isOutOfStock() {
+        return outOfStock;
+    }
+
+    public void setOutOfStock(boolean outOfStock) {
+        this.outOfStock = outOfStock;
+    }
+
     @Override
     public String toString() {
         return "CartItem{" +
@@ -92,6 +101,7 @@ public class CartItem {
                ", quantity=" + quantity +
                ", product=" + (product != null ? product.getName() : "null") +
                ", productVariant=" + (productVariant != null ? productVariant.getSpec() : "null") +
+               ", outOfStock=" + outOfStock +
                '}' ;
     }
 } 

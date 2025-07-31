@@ -584,13 +584,32 @@ textarea.input {
   color: #2B2D42;
 }
 
-.cart-dropdown .cart-btns {
-  margin: 0px -17px -17px;
+.cart-btns {
+    width: 100%;
+    padding: 0 0;
+}
+
+.cart-btns a {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: #222;
+    color: #fff;
+    padding: 12px 0;
+    border-radius: 4px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.cart-btns a:hover {
+    background: #D10024;
+    color: #fff;
 }
 
 .cart-dropdown .cart-btns>a {
   display: inline-block;
-  width: calc(50% - 0px);
+  width: 100%;
   padding: 12px;
   background-color: #D10024;
   color: #FFF;

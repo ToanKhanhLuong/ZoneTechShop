@@ -86,10 +86,7 @@
                                                                 class="fa fa-exchange"></i><span
                                                                 class="tooltipp">add to
                                                                 compare</span></button>
-                                                        <button class="quick-view"><i
-                                                                class="fa fa-eye"></i><span
-                                                                class="tooltipp">quick
-                                                                view</span></button>
+                                                        
                                                     </div>
                                                 </div>
                                                 <div class="add-to-cart">

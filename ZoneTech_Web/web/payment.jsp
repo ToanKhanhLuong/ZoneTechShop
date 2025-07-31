@@ -228,27 +228,75 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <c:forEach var="item" items="${cartItems}">
-                                <tr>
-                                    <td><img class="img-thumb" src="${item.product.mainImage.image_url}" alt="${item.product.name}"/></td>
-                                    <td>${item.product.product_id}</td>
-                                    <td class="product-name">${item.product.name}</td>
-                                    <td>
-                                        <form action="CartControl?action=updateCheckout" method="post" class="quantity-group">
-                                            <input type="hidden" name="cartItemId" value="${item.cart_item_id}"/>
-                                            <input type="hidden" name="currentQuantity" value="${item.quantity}"/>
-                                            <button type="submit" name="updateType" value="decrease" class="btn btn-sm btn-quantity" <c:if test="${item.quantity == 1}">disabled</c:if>><i class="fas fa-minus"></i></button>
-                                            <span>${item.quantity}</span>
-                                            <button type="submit" name="updateType" value="increase" class="btn btn-sm btn-quantity"><i class="fas fa-plus"></i></button>
-                                        </form>
-                                    </td>
-                                    <td><fmt:formatNumber value="${item.productVariant != null ? item.productVariant.price : item.product.price}" type="number" minFractionDigits="0"/> đ</td>
-                                    <td><fmt:formatNumber value="${(item.productVariant != null ? item.productVariant.price : item.product.price) * item.quantity}" type="number" minFractionDigits="0"/> đ</td>
-                                    <td>
-                                        <a href="DetailProductControl?product_id=${item.product.product_id}" class="btn btn-info btn-sm">Xem sản phẩm</a>
-                                    </td>
-                                </tr>
-                            </c:forEach>
+                            <c:choose>
+                                <c:when test="${hasOutOfStockItems}">
+                                    <!-- Hiển thị thông báo sản phẩm hết hàng -->
+                                    <c:if test="${not empty outOfStockProducts}">
+                                        <tr style="background-color: #fff3cd; border-left: 4px solid #ffc107;">
+                                            <td colspan="7" style="padding: 15px;">
+                                                <div style="display: flex; align-items: center;">
+                                                    <i class="fas fa-exclamation-triangle" style="color: #856404; margin-right: 10px;"></i>
+                                                    <div>
+                                                        <strong style="color: #856404;">Sản phẩm hết hàng đã được loại bỏ:</strong>
+                                                        <ul style="margin: 5px 0 0 20px; color: #856404;">
+                                                            <c:forEach var="productName" items="${outOfStockProducts}">
+                                                                <li>${productName}</li>
+                                                            </c:forEach>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </c:if>
+                                    
+                                    <!-- Hiển thị sản phẩm còn hàng -->
+                                    <c:forEach var="item" items="${availableItems}">
+                                        <tr>
+                                            <td><img class="img-thumb" src="${item.product.mainImage.image_url}" alt="${item.product.name}"/></td>
+                                            <td>${item.product.product_id}</td>
+                                            <td class="product-name">${item.product.name}</td>
+                                            <td>
+                                                <form action="CartControl?action=updateCheckout" method="post" class="quantity-group">
+                                                    <input type="hidden" name="cartItemId" value="${item.cart_item_id}"/>
+                                                    <input type="hidden" name="currentQuantity" value="${item.quantity}"/>
+                                                    <button type="submit" name="updateType" value="decrease" class="btn btn-sm btn-quantity" <c:if test="${item.quantity == 1}">disabled</c:if>><i class="fas fa-minus"></i></button>
+                                                    <span>${item.quantity}</span>
+                                                    <button type="submit" name="updateType" value="increase" class="btn btn-sm btn-quantity"><i class="fas fa-plus"></i></button>
+                                                </form>
+                                            </td>
+                                            <td><fmt:formatNumber value="${item.productVariant != null ? item.productVariant.price : item.product.price}" type="number" minFractionDigits="0"/> đ</td>
+                                            <td><fmt:formatNumber value="${(item.productVariant != null ? item.productVariant.price : item.product.price) * item.quantity}" type="number" minFractionDigits="0"/> đ</td>
+                                            <td>
+                                                <a href="DetailProductControl?product_id=${item.product.product_id}" class="btn btn-info btn-sm">Xem sản phẩm</a>
+                                            </td>
+                                        </tr>
+                                    </c:forEach>
+                                </c:when>
+                                <c:otherwise>
+                                    <!-- Hiển thị tất cả sản phẩm nếu không có sản phẩm hết hàng -->
+                                    <c:forEach var="item" items="${cartItems}">
+                                        <tr>
+                                            <td><img class="img-thumb" src="${item.product.mainImage.image_url}" alt="${item.product.name}"/></td>
+                                            <td>${item.product.product_id}</td>
+                                            <td class="product-name">${item.product.name}</td>
+                                            <td>
+                                                <form action="CartControl?action=updateCheckout" method="post" class="quantity-group">
+                                                    <input type="hidden" name="cartItemId" value="${item.cart_item_id}"/>
+                                                    <input type="hidden" name="currentQuantity" value="${item.quantity}"/>
+                                                    <button type="submit" name="updateType" value="decrease" class="btn btn-sm btn-quantity" <c:if test="${item.quantity == 1}">disabled</c:if>><i class="fas fa-minus"></i></button>
+                                                    <span>${item.quantity}</span>
+                                                    <button type="submit" name="updateType" value="increase" class="btn btn-sm btn-quantity"><i class="fas fa-plus"></i></button>
+                                                </form>
+                                            </td>
+                                            <td><fmt:formatNumber value="${item.productVariant != null ? item.productVariant.price : item.product.price}" type="number" minFractionDigits="0"/> đ</td>
+                                            <td><fmt:formatNumber value="${(item.productVariant != null ? item.productVariant.price : item.product.price) * item.quantity}" type="number" minFractionDigits="0"/> đ</td>
+                                            <td>
+                                                <a href="DetailProductControl?product_id=${item.product.product_id}" class="btn btn-info btn-sm">Xem sản phẩm</a>
+                                            </td>
+                                        </tr>
+                                    </c:forEach>
+                                </c:otherwise>
+                            </c:choose>
                         </tbody>
                         <tfoot>
                             <tr class="total-row">

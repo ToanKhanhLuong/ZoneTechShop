@@ -236,9 +236,7 @@ public class ajaxServlet extends HttpServlet {
                             cartDAO.clearCart(cart.getCart_id());
                         }
                         
-                        // Trừ stock trong kho
-                        dao.ProductStockDAO stockDAO = new dao.ProductStockDAO();
-                        stockDAO.reduceStockForOrder(payment.getOrderId());
+                        
                         
             resp.sendRedirect("paymentResult.jsp?offline=1");
         }

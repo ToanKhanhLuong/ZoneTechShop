@@ -198,12 +198,12 @@
                                             <i class="fa fa-shopping-cart"></i>
                                             <span>Giỏ hàng</span>
                                             <div class="qty">
-                                                <c:out value="${sessionScope.cartItems != null ? sessionScope.cartItems.size() : 0}"/>
+                                                <c:out value="${cartItems != null ? cartItems.size() : 0}"/>
                                             </div>
                                         </a>
                                         <div class="cart-dropdown">
                                             <div class="cart-list">
-                                                <c:forEach var="item" items="${sessionScope.cartItems}">
+                                                <c:forEach var="item" items="${cartItems}">
                                                     <div class="product-widget">
                                                         <div class="product-img">
                                                             <img src="<c:out value='${item.product.mainImage.image_url}'/>" alt="">
@@ -231,11 +231,11 @@
                                             </div>
                                             <div class="cart-summary">
                                                 <small>
-                                                    <c:out value="${sessionScope.cartItems != null ? sessionScope.cartItems.size() : 0}"/> sản phẩm
+                                                    <c:out value="${cartItems != null ? cartItems.size() : 0}"/> sản phẩm
                                                 </small>
                                                 <h5>
                                                     TỔNG: 
-                                                    <fmt:formatNumber value="${sessionScope.cartTotal}" type="number" pattern="#.###"/>đ
+                                                    <fmt:formatNumber value="${cartTotal}" type="number" pattern="#.###"/>đ
                                                 </h5>
                                             </div>
                                             <div class="cart-btns">

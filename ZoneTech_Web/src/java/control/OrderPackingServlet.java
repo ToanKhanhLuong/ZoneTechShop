@@ -53,6 +53,12 @@ public class OrderPackingServlet extends HttpServlet {
                 System.out.println("Test orderId: " + orderId);
                 OrderDao orderDao = new OrderDao();
                 boolean ok = orderDao.updateOrderStatus(orderId, "Packed");
+                
+                // Trừ stock trong kho
+                dao.ProductStockDAO stockDAO = new dao.ProductStockDAO();
+                stockDAO.reduceStockForOrder(orderId);
+                
+                //Gửi AJAX 
                 response.setContentType("application/json;charset=UTF-8");
                 response.getWriter().write("{\"success\": " + ok + ", \"message\": \"" + (ok ? "" : "Không thể cập nhật trạng thái!") + "\"}");
                 return;
@@ -76,7 +82,7 @@ public class OrderPackingServlet extends HttpServlet {
                 OrderDao orderDao = new OrderDao();
                 OrderItemDao orderItemDao = new OrderItemDao();
                 ProductDAO productDAO = new ProductDAO();
-                List<OrderWithUserInfo> confirmedOrders = orderDao.getOrdersWithUserInfoByStatus("Confirmed");
+                List<OrderWithUserInfo> confirmedOrders = orderDao.getOrdersWithUserInfoByStatus("Pending");
                 List<OrderWithUserInfo> packedOrders = orderDao.getOrdersWithUserInfoByStatus("Packed");
                 List<OrderWithUserInfo> shippingOrders = orderDao.getOrdersWithUserInfoByStatus("Shipping");
                 request.setAttribute("confirmedOrders", confirmedOrders);

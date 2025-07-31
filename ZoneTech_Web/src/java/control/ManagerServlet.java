@@ -36,6 +36,7 @@ public class ManagerServlet extends HttpServlet {
         } else if ("orderdetail".equals(service)) {
             // API trả về JSON chi tiết đơn hàng
             int orderId = Integer.parseInt(request.getParameter("orderId"));
+            System.out.println("test manager order: " + orderId);
             OrderDao orderDao = new OrderDao();
             OrderWithUserInfo order = orderDao.getAllOrdersWithUserInfo().stream().filter(o -> o.getOrderId() == orderId).findFirst().orElse(null);
             OrderItemDao orderItemDao = new OrderItemDao();
@@ -48,24 +49,29 @@ public class ManagerServlet extends HttpServlet {
                 Product p = productDAO.getProductById(item.getProductId());
                 if (p == null) {
                     System.out.println("Product null for productId: " + item.getProductId());
+                    // Không thêm gì vào mảng nếu product null
                     continue;
                 }
                 List<ProductImage> imgs = imageDAO.getImagesByProductId(item.getProductId());
                 String imgUrl = imgs != null && !imgs.isEmpty() ? imgs.get(0).getImage_url() : null;
-                products.add(new java.util.LinkedHashMap<String, Object>() {{
-                    put("name", p.getName());
-                    put("image", imgUrl);
-                    put("quantity", item.getQuantity());
-                    put("price", item.getPrice());
-                }});
+                
+                // Chỉ thêm vào mảng nếu product hợp lệ
+                java.util.Map<String, Object> productInfo = new java.util.LinkedHashMap<>();
+                productInfo.put("name", p.getName());
+                productInfo.put("image", imgUrl);
+                productInfo.put("quantity", item.getQuantity());
+                productInfo.put("price", item.getPrice());
+                products.add(productInfo);
+                
+                System.out.println("Added product: " + p.getName() + " with quantity: " + item.getQuantity());
             }
-            // Lọc lại mảng để loại bỏ null nếu có
-            products.removeIf(java.util.Objects::isNull);
+            // Không cần removeIf nữa vì chỉ thêm sản phẩm hợp lệ
+            System.out.println("Final products list size: " + products.size());
             java.util.Map<String, Object> result = new java.util.LinkedHashMap<>();
-            result.put("orderId", orderId);
-            result.put("userName", order != null ? order.getUserName() : "");
-            result.put("status", order != null ? order.getStatus() : "");
-            result.put("totalPrice", order != null ? order.getTotalPrice() : 0);
+            result.put("orderId", (order != null && order.getOrderId() != 0) ? order.getOrderId() : null);
+            result.put("userName", (order != null && order.getUserName() != null) ? order.getUserName() : "");
+            result.put("status", (order != null && order.getStatus() != null) ? order.getStatus() : "");
+            result.put("totalPrice", (order != null && order.getTotalPrice() != 0) ? order.getTotalPrice() : 0);
             result.put("products", products);
             response.setContentType("application/json;charset=UTF-8");
             response.getWriter().print(new Gson().toJson(result));
@@ -143,14 +149,8 @@ public class ManagerServlet extends HttpServlet {
                 out.print("{\"success\":false,\"message\":\"Thiếu tham số!\"}");
                 return;
             }
-            int orderId = Integer.parseInt(orderIdStr);
-            OrderDao dao = new OrderDao();
-            boolean ok = dao.updateOrderStatus(orderId, status);
-            if (ok) {
-                out.print("{\"success\":true}");
-            } else {
-                out.print("{\"success\":false,\"message\":\"Cập nhật thất bại!\"}");
-            }
+            // Không còn cho phép cập nhật trạng thái đơn hàng từ Manager
+            out.print("{\"success\":false,\"message\":\"Chức năng cập nhật trạng thái đơn hàng đã bị vô hiệu hóa!\"}");
         } catch (Exception e) {
             response.getWriter().print("{\"success\":false,\"message\":\"Lỗi hệ thống!\"}");
         }

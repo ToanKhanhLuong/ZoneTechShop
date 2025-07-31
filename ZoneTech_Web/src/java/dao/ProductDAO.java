@@ -74,6 +74,7 @@ public class ProductDAO extends DBContext {
                 + "JOIN Category c ON p.category_id = c.category_id "
                 + "JOIN Brand b ON p.brand_id = b.brand_id "
                 + "LEFT JOIN ProductImage pi ON p.product_id = pi.product_id AND pi.is_main = 1 "
+                + "WHERE p.stock > 0 " // <-- thêm điều kiện này để chỉ lấy sản phẩm còn hàng
                 + "ORDER BY p.product_id DESC";
 
         try (PreparedStatement ps = connection.prepareStatement(query)) {

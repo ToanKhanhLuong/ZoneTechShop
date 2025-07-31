@@ -6,6 +6,7 @@ import dao.ProductDAO;
 import dao.ProductSpecDAO;
 import dao.OrderItemDao;
 import dao.DiscountDAO; // Thêm import DiscountDAO
+import dao.ProductStockDAO; // Thêm import ProductStockDAO
 import entity.Cart;
 import entity.CartItem;
 import entity.account;
@@ -95,6 +96,33 @@ public class CartControl extends HttpServlet {
                             }
                         }
                         
+                        // Kiểm tra stock cho từng sản phẩm trong giỏ hàng
+                        ProductStockDAO stockDAO = new ProductStockDAO();
+                        for (CartItem item : cartItems) {
+                            int productId = item.getProduct_id();
+                            Integer variantId = null;
+                            
+                            // Lấy variantId nếu có
+                            if (item.getProductVariant() != null) {
+                                variantId = item.getProductVariant().getVariantId();
+                            }
+                            
+                            // Kiểm tra stock hiện tại
+                            int currentStock = stockDAO.getCurrentStock(productId, variantId);
+                            int requestedQuantity = item.getQuantity();
+                            
+                            // Đánh dấu sản phẩm hết hàng
+                            boolean isOutOfStock = currentStock < requestedQuantity;
+                            item.setOutOfStock(isOutOfStock); // Cần thêm field này vào CartItem entity
+                            
+                            // Debug thông tin stock
+                            System.out.println("Debug - Stock check for Product ID: " + productId + 
+                                             ", Variant ID: " + variantId + 
+                                             ", Current Stock: " + currentStock + 
+                                             ", Requested: " + requestedQuantity + 
+                                             ", Out of Stock: " + isOutOfStock);
+                        }
+                        
                         if (cartItems != null) {
                             for (CartItem item : cartItems) {
                                 System.out.println("Debug - Item details:");
@@ -115,9 +143,6 @@ public class CartControl extends HttpServlet {
                         double total = calculateCartTotal(cartItems);
                         request.setAttribute("cartTotal", total);
                         System.out.println("Debug - Cart total: " + total);
-                        // Thêm vào session để Header.jsp dùng được ở mọi trang
-                        session.setAttribute("cartItems", cartItems);
-                        session.setAttribute("cartTotal", total);
                         
                         // Lấy wishlist items của user
                         dao.WishlistDAO wishlistDAO = new dao.WishlistDAO();
@@ -325,7 +350,63 @@ public class CartControl extends HttpServlet {
                                 item.getProductVariant().setSpecs(specs);
                             }
                         }
-                        double total = calculateCartTotal(cartItems);
+                        
+                        // Kiểm tra stock cho từng sản phẩm trong giỏ hàng
+                        ProductStockDAO stockDAO = new ProductStockDAO();
+                        boolean hasOutOfStockItems = false;
+                        List<String> outOfStockProductNames = new ArrayList<>();
+                        List<CartItem> availableItems = new ArrayList<>(); // Danh sách sản phẩm còn hàng
+                        
+                        for (CartItem item : cartItems) {
+                            int productId = item.getProduct_id();
+                            Integer variantId = null;
+                            
+                            // Lấy variantId nếu có
+                            if (item.getProductVariant() != null) {
+                                variantId = item.getProductVariant().getVariantId();
+                            }
+                            
+                            // Kiểm tra stock hiện tại
+                            int currentStock = stockDAO.getCurrentStock(productId, variantId);
+                            int requestedQuantity = item.getQuantity();
+                            
+                            // Đánh dấu sản phẩm hết hàng
+                            boolean isOutOfStock = currentStock < requestedQuantity;
+                            item.setOutOfStock(isOutOfStock);
+                            
+                            if (isOutOfStock) {
+                                hasOutOfStockItems = true;
+                                // Lấy tên sản phẩm
+                                String productName = item.getProduct().getName();
+                                if (item.getProductVariant() != null) {
+                                    productName += " (" + item.getProductVariant().getSpec() + ")";
+                                }
+                                outOfStockProductNames.add(productName);
+                            } else {
+                                // Sản phẩm còn hàng, thêm vào danh sách thanh toán
+                                availableItems.add(item);
+                            }
+                            
+                            // Debug thông tin stock
+                            System.out.println("Debug - Stock check for Product ID: " + productId + 
+                                             ", Variant ID: " + variantId + 
+                                             ", Current Stock: " + currentStock + 
+                                             ", Requested: " + requestedQuantity + 
+                                             ", Out of Stock: " + isOutOfStock);
+                        }
+                        
+                        // Nếu có sản phẩm hết hàng, hiển thị thông báo nhưng vẫn cho phép thanh toán sản phẩm còn hàng
+                        if (hasOutOfStockItems) {
+                            request.setAttribute("cartItems", cartItems);
+                            request.setAttribute("outOfStockProducts", outOfStockProductNames);
+                            request.setAttribute("availableItems", availableItems); // Danh sách sản phẩm có thể thanh toán
+                            request.setAttribute("hasOutOfStockItems", true);
+                            // KHÔNG return, tiếp tục xử lý thanh toán với sản phẩm còn hàng
+                        }
+                        
+                        // Tính tổng chỉ với sản phẩm còn hàng
+                        List<CartItem> itemsToCheckout = hasOutOfStockItems ? availableItems : cartItems;
+                        double total = calculateCartTotal(itemsToCheckout);
                         System.out.println("Debug - Initial cart total: " + total);
                         
                         // Lấy phí ship từ request
@@ -407,6 +488,15 @@ public class CartControl extends HttpServlet {
                         request.setAttribute("discountAmount", discountAmount); // Thêm số tiền được giảm
                         request.setAttribute("selectedDiscountId", discountIdStr);
                         request.setAttribute("appliedDiscount", appliedDiscount);
+                        
+                        // Thêm thông tin về sản phẩm hết hàng và còn hàng
+                        if (hasOutOfStockItems) {
+                            request.setAttribute("availableItems", availableItems);
+                            request.setAttribute("outOfStockProducts", outOfStockProductNames);
+                            request.setAttribute("hasOutOfStockItems", true);
+                            System.out.println("Debug - Available items for checkout: " + availableItems.size());
+                            System.out.println("Debug - Out of stock items: " + outOfStockProductNames.size());
+                        }
                         
                         // Lấy danh sách mã giảm giá đang hoạt động
                         DiscountDAO discountDAO = new DiscountDAO();
