@@ -46,17 +46,22 @@
                             </div>
                             <div class="ibox-content">
                                 <div class="table-responsive">
-                                    <table class="table shoping-cart-table">
-                                        <tbody>
-                                            <c:set var="totalCartPrice" value="0" />
-                                            <c:forEach var="item" items="${cartItems}">
-                                                <c:set var="itemPrice" value="${item.product.price}" />
-                                                <c:if test="${item.productVariant != null}">
-                                                    <c:set var="itemPrice" value="${item.productVariant.price}" />
-                                                </c:if>
-                                                <c:set var="subtotal" value="${itemPrice * item.quantity}" />
-                                                <c:set var="totalCartPrice" value="${totalCartPrice + subtotal}" />
-                                                <tr class="${item.outOfStock ? 'out-of-stock' : ''}">
+                                    <form id="checkoutForm" action="CartControl" method="get" novalidate>
+                                        <input type="hidden" name="action" value="checkout"/>
+                                        <table class="table shoping-cart-table">
+                                            <tbody>
+                                                <c:set var="totalCartPrice" value="0" />
+                                                <c:forEach var="item" items="${cartItems}">
+                                                    <c:set var="itemPrice" value="${item.product.price}" />
+                                                    <c:if test="${item.productVariant != null}">
+                                                        <c:set var="itemPrice" value="${item.productVariant.price}" />
+                                                    </c:if>
+                                                    <c:set var="subtotal" value="${itemPrice * item.quantity}" />
+                                                    <c:set var="totalCartPrice" value="${totalCartPrice + subtotal}" />
+                                                    <tr class="${item.outOfStock ? 'out-of-stock' : ''}">
+                                                        <td>
+                                                            <input type="checkbox" id="selectedItems_${item.cart_item_id}" name="selectedItems" value="${item.cart_item_id}" <c:if test="${item.outOfStock}">disabled</c:if> />
+                                                        </td>
                                                     <td width="90">
                                                         <div class="cart-product-imitation">
                                                             <img src="<c:out value="${item.product.mainImage.image_url}"/>" alt="<c:out value="${item.product.name}"/>" style="width: 100%; height: auto; object-fit: cover; ${item.outOfStock ? 'opacity: 0.5;' : ''}"/>
@@ -79,22 +84,22 @@
                                                             </c:forEach>
                                                         </ul>
                                                         <div class="m-t-sm">
-                                                            <form action="CartControl" method="post" style="display: inline;">
-                                                                <input type="hidden" name="action" value="delete"/>
-                                                                <input type="hidden" name="cart_item_id" value="<c:out value="${item.cart_item_id}"/>"/>
-                                                                <button type="submit" class="text-muted btn btn-link" style="padding: 0; border: none; background: none;"><i class="fa fa-trash"></i> Xóa</button>
-                                                            </form>
+                                                            <button type="button" class="text-muted btn btn-link" style="padding: 0; border: none; background: none;" onclick="deleteCartItem(${item.cart_item_id})"><i class="fa fa-trash"></i> Xóa</button>
                                                         </div>
                                                     </td>
                                                     <td>
                                                         <fmt:formatNumber value="${itemPrice}" type="number" pattern="#,###"/>đ
                                                     </td>
-                                                    <td width="65">
-                                                        <form action="CartControl" method="post">
-                                                            <input type="hidden" name="action" value="update"/>
-                                                            <input type="hidden" name="cartItemId" value="<c:out value="${item.cart_item_id}"/>"/>
-                                                            <input type="number" name="quantity" class="form-control" value="<c:out value="${item.quantity}"/>" min="1" onchange="this.form.submit()" style="width: 80px; font-size: 1.15rem; ${item.outOfStock ? 'opacity: 0.5; pointer-events: none;' : ''}" data-product-stock="${item.product.stock}" data-variant-stock="${item.productVariant != null ? item.productVariant.stock : item.product.stock}" />
-                                                        </form>
+                                                    <td width="120">
+                                                        <div class="quantity-controls" style="display: flex; align-items: center; gap: 5px;">
+                                                            <button type="button" class="btn btn-sm btn-outline-secondary quantity-btn quantity-decrease" data-cart-item-id="${item.cart_item_id}" style="width: 35px; height: 35px; padding: 0; font-size: 16px; ${item.outOfStock ? 'opacity: 0.5; pointer-events: none;' : ''}">
+                                                                <i class="fa fa-minus"></i>
+                                                            </button>
+                                                            <input type="number" name="quantity" class="form-control quantity-input" value="<c:out value="${item.quantity}"/>" min="1" onchange="updateCartItem(${item.cart_item_id}, this.value)" style="width: 60px; font-size: 1.15rem; text-align: center; ${item.outOfStock ? 'opacity: 0.5; pointer-events: none;' : ''}" data-product-stock="${item.product.stock}" data-cart-item-id="${item.cart_item_id}" />
+                                                            <button type="button" class="btn btn-sm btn-outline-secondary quantity-btn quantity-increase" data-cart-item-id="${item.cart_item_id}" style="width: 35px; height: 35px; padding: 0; font-size: 16px; ${item.outOfStock ? 'opacity: 0.5; pointer-events: none;' : ''}">
+                                                                <i class="fa fa-plus"></i>
+                                                            </button>
+                                                        </div>
                                                     </td>
                                                     <td>
                                                         <h4>
@@ -105,14 +110,18 @@
                                             </c:forEach>
                                         </tbody>
                                     </table>
+                                    <button type="submit" class="btn btn-primary pull-right"><i class="fa fa-shopping-cart"></i> Thanh toán</button>
+                                </form>
                                 </div>
                             </div>
                             <div class="ibox-content">
-                                <form action="CartControl" method="get" style="display:inline;">
-                                    <input type="hidden" name="action" value="checkout"/>
-                                    <button type="submit" class="btn btn-primary pull-right"><i class="fa fa-shopping-cart"></i> Thanh toán</button>
-                                </form>
                                 <a href="productList" class="btn btn-white"><i class="fa fa-arrow-left"></i> Tiếp tục mua sắm</a>
+                                <div class="mt-3">
+                                    <small class="text-muted">
+                                        <i class="fa fa-info-circle"></i> 
+                                        <strong>Mẹo:</strong> Sử dụng Ctrl+Enter để thanh toán nhanh, ESC để bỏ chọn tất cả
+                                    </small>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -253,55 +262,336 @@
             </c:if>
         </script>
         <script>
-        // Lưu thông tin tồn kho cho từng item vào JS object
-        var cartStockInfo = {};
+        // ========================================
+        // LOGIC TĂNG GIẢM VÀ VALIDATE SỐ LƯỢNG
+        // ========================================
         $(document).ready(function() {
-            $("input[name='quantity']").each(function() {
-                var $form = $(this).closest('form');
-                var cartItemId = $form.find("input[name='cartItemId']").val();
-                var productStock = parseInt($(this).data('product-stock'));
-                var variantStock = $(this).data('variant-stock');
-                variantStock = (variantStock === undefined || variantStock === null || variantStock === "" || isNaN(parseInt(variantStock))) ? null : parseInt(variantStock);
-                // Nếu có variantStock thì kiểm tra theo variant, không thì chỉ kiểm tra theo product
-                var maxStock = (variantStock !== null) ? variantStock : productStock;
-                cartStockInfo[cartItemId] = {
-                    productStock: productStock,
-                    variantStock: variantStock,
-                    maxStock: maxStock
-                };
-                $(this).attr('max', maxStock);
+            
+            // Lưu giá trị ban đầu của mỗi input để có thể khôi phục khi cần
+            $(".quantity-input").each(function() {
+                var originalValue = $(this).val();
+                $(this).attr('data-original-value', originalValue);
             });
-            $("input[name='quantity']").on('input', function(e) {
-                var $form = $(this).closest('form');
-                var cartItemId = $form.find("input[name='cartItemId']").val();
-                var newQty = parseInt($(this).val()) || 1;
-                var stockInfo = cartStockInfo[cartItemId];
-                var maxStock = stockInfo.maxStock;
-                if (newQty > maxStock) {
-                    $(this).val(maxStock);
+            
+            // ========================================
+            // 1. EVENT LISTENERS CHO NÚT TĂNG/GIẢM
+            // ========================================
+            
+            // Bắt sự kiện click nút giảm (-)
+            $(document).on('click', '.quantity-decrease', function() {
+                var cartItemId = $(this).data('cart-item-id'); // Lấy ID sản phẩm từ data attribute
+                changeQuantity(cartItemId, -1); // Gọi hàm thay đổi số lượng với change = -1
+            });
+            
+            // Bắt sự kiện click nút tăng (+)
+            $(document).on('click', '.quantity-increase', function() {
+                var cartItemId = $(this).data('cart-item-id'); // Lấy ID sản phẩm từ data attribute
+                changeQuantity(cartItemId, 1); // Gọi hàm thay đổi số lượng với change = 1
+            });
+            
+            // ========================================
+            // 2. VALIDATION KHI NHẬP TRỰC TIẾP VÀO INPUT
+            // ========================================
+            
+            var updateTimeout; // Biến để debounce (tránh gửi quá nhiều request)
+            
+            // Bắt sự kiện khi user nhập vào input
+            $(".quantity-input").on('input', function(e) {
+                var cartItemId = $(this).data('cart-item-id'); // Lấy ID sản phẩm
+                var newQty = parseInt($(this).val()) || 1; // Lấy giá trị mới, nếu không hợp lệ thì = 1
+                var currentQty = parseInt($(this).attr('data-original-value')) || 1; // Lưu giá trị ban đầu
+                
+                // VALIDATION: Đảm bảo số lượng >= 1
+                if (newQty < 1) {
+                    $(this).val(1); // Reset về 1 nếu nhập số âm hoặc 0
+                    newQty = 1;
+                }
+                
+                // KIỂM TRA STOCK: Lấy stock từ data attribute
+                var productStock = parseInt($(this).data('product-stock')) || 0;
+                
+                // Nếu vượt quá stock (bao gồm cả trường hợp hết hàng)
+                if (newQty > productStock) {
+                    // Giữ nguyên số lượng cũ
+                    $(this).val(currentQty);
+                    
+                    // Hiển thị cảnh báo tùy theo trường hợp
+                    if (productStock <= 0) {
+                        // Trường hợp hết hàng
+                        Swal.fire({
+                            title: 'Sản phẩm hết hàng!',
+                            text: 'Sản phẩm này hiện đã hết hàng. Vui lòng chọn sản phẩm khác.',
+                            icon: 'error',
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    } else {
+                        // Trường hợp không đủ số lượng
+                        Swal.fire({
+                            title: 'Số lượng không đủ!',
+                            text: 'Số lượng trong kho chỉ còn ' + productStock + '. Vui lòng chọn số lượng nhỏ hơn hoặc bằng ' + productStock + '.',
+                            icon: 'warning',
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#ff6b6b'
+                        });
+                    }
+                    return; // Không update
+                }
+                
+                // DEBOUNCE: Tránh gửi quá nhiều request khi user đang nhập
+                clearTimeout(updateTimeout); // Xóa timeout cũ
+                updateTimeout = setTimeout(function() {
+                    updateCartItem(cartItemId, newQty); // Gửi request sau 500ms
+                }, 500); // Chờ 500ms sau khi user ngừng nhập
+            });
+            
+            // ========================================
+            // 3. UPDATE NGAY KHI BLUR (RỜI KHỎI INPUT)
+            // ========================================
+            
+            // Bắt sự kiện khi user rời khỏi input (blur)
+            $(".quantity-input").on('blur', function(e) {
+                clearTimeout(updateTimeout); // Hủy debounce nếu có
+                var cartItemId = $(this).data('cart-item-id'); // Lấy ID sản phẩm
+                var newQty = parseInt($(this).val()) || 1; // Lấy giá trị cuối cùng
+                var currentQty = parseInt($(this).attr('data-original-value')) || 1; // Lưu giá trị ban đầu
+                
+                // KIỂM TRA STOCK: Lấy stock từ data attribute
+                var productStock = parseInt($(this).data('product-stock')) || 0;
+                
+                // Nếu vượt quá stock (bao gồm cả trường hợp hết hàng)
+                if (newQty > productStock) {
+                    // Giữ nguyên số lượng cũ
+                    $(this).val(currentQty);
+                    
+                    // Hiển thị cảnh báo tùy theo trường hợp
+                    if (productStock <= 0) {
+                        // Trường hợp hết hàng
+                        Swal.fire({
+                            title: 'Sản phẩm hết hàng!',
+                            text: 'Sản phẩm này hiện đã hết hàng. Vui lòng chọn sản phẩm khác.',
+                            icon: 'error',
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    } else {
+                        // Trường hợp không đủ số lượng
+                        Swal.fire({
+                            title: 'Số lượng không đủ!',
+                            text: 'Số lượng trong kho chỉ còn ' + productStock + '. Vui lòng chọn số lượng nhỏ hơn hoặc bằng ' + productStock + '.',
+                            icon: 'warning',
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#ff6b6b'
+                        });
+                    }
+                    return; // Không update
+                }
+                
+                updateCartItem(cartItemId, newQty); // Update ngay lập tức
+            });
+        });
+        
+        // ========================================
+        // HÀM CẬP NHẬT SỐ LƯỢNG LÊN SERVER
+        // ========================================
+        function updateCartItem(cartItemId, quantity) {
+            // VALIDATION: Kiểm tra và parse quantity
+            var parsedQuantity = parseInt(quantity);
+            
+            // Nếu quantity không hợp lệ hoặc <= 0 thì xóa sản phẩm
+            if (isNaN(parsedQuantity) || parsedQuantity <= 0) {
+                deleteCartItem(cartItemId); // Gọi hàm xóa sản phẩm
+                return;
+            }
+            
+            // Tạo form để submit lên server
+            var form = document.createElement('form');
+            form.method = 'POST'; // Sử dụng POST method
+            form.action = 'CartControl'; // Submit đến CartControl servlet
+            
+            // Thêm input action = 'update'
+            var actionInput = document.createElement('input');
+            actionInput.type = 'hidden';
+            actionInput.name = 'action';
+            actionInput.value = 'update';
+            form.appendChild(actionInput);
+            
+            // Thêm input cartItemId
+            var cartItemIdInput = document.createElement('input');
+            cartItemIdInput.type = 'hidden';
+            cartItemIdInput.name = 'cartItemId';
+            cartItemIdInput.value = cartItemId;
+            form.appendChild(cartItemIdInput);
+            
+            // Thêm input quantity
+            var quantityInput = document.createElement('input');
+            quantityInput.type = 'hidden';
+            quantityInput.name = 'quantity';
+            quantityInput.value = parsedQuantity; // Sử dụng quantity đã validate
+            form.appendChild(quantityInput);
+            
+            // Thêm form vào body và submit
+            document.body.appendChild(form);
+            form.submit(); // Gửi request lên server
+        }
+        
+        // ========================================
+        // HÀM THAY ĐỔI SỐ LƯỢNG BẰNG NÚT +/-
+        // ========================================
+        function changeQuantity(cartItemId, change) {
+            // Tìm input field tương ứng với cartItemId
+            var input = $('input[data-cart-item-id="' + cartItemId + '"]');
+            
+            // Kiểm tra xem có tìm thấy input không
+            if (input.length === 0) {
+                console.error('Input not found for cartItemId:', cartItemId);
+                return;
+            }
+            
+            // Lấy số lượng hiện tại từ input
+            var currentQty = parseInt(input.val()) || 1; // Nếu không parse được thì = 1
+            var newQty = currentQty + change; // Tính số lượng mới
+            
+            // VALIDATION: Đảm bảo số lượng >= 1
+            if (newQty < 1) {
+                newQty = 1; // Nếu giảm xuống dưới 1 thì set về 1
+            }
+            
+            // KIỂM TRA STOCK: Lấy stock từ data attribute
+            var productStock = parseInt(input.data('product-stock')) || 0;
+            
+            // Nếu tăng số lượng và vượt quá stock (bao gồm cả hết hàng)
+            if (change > 0 && newQty > productStock) {
+                // Giữ nguyên số lượng cũ
+                input.val(currentQty);
+                
+                // Hiển thị cảnh báo tùy theo trường hợp
+                if (productStock <= 0) {
+                    // Trường hợp hết hàng
                     Swal.fire({
-                        title: 'Vượt quá tồn kho!',
-                        text: 'Số lượng bạn chọn vượt quá số lượng còn lại trong kho. Vui lòng chọn số lượng nhỏ hơn hoặc bằng ' + maxStock + '.',
+                        title: 'Sản phẩm hết hàng!',
+                        text: 'Sản phẩm này hiện đã hết hàng. Vui lòng chọn sản phẩm khác.',
+                        icon: 'error',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#dc3545'
+                    });
+                } else {
+                    // Trường hợp không đủ số lượng
+                    Swal.fire({
+                        title: 'Số lượng không đủ!',
+                        text: 'Số lượng trong kho chỉ còn ' + productStock + '. Vui lòng chọn số lượng nhỏ hơn hoặc bằng ' + productStock + '.',
                         icon: 'warning',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#ff6b6b'
+                    });
+                }
+                return; // Không update lên server
+            }
+            
+            // Cập nhật giá trị hiển thị trong input
+            input.val(newQty);
+            
+            // Cập nhật giá trị ban đầu để lưu trạng thái mới
+            input.attr('data-original-value', newQty);
+            
+            // Gửi request cập nhật lên server
+            updateCartItem(cartItemId, newQty);
+        }
+        
+        // ========================================
+        // HÀM XÓA SẢN PHẨM KHỎI GIỎ HÀNG
+        // ========================================
+        function deleteCartItem(cartItemId) {
+            // Hiển thị dialog xác nhận xóa
+            Swal.fire({
+                title: 'Xác nhận xóa',
+                text: 'Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#d33', // Màu đỏ cho nút xóa
+                cancelButtonColor: '#3085d6', // Màu xanh cho nút hủy
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                // Chỉ xóa nếu user xác nhận
+                if (result.isConfirmed) {
+                    // Tạo form để submit lên server
+                    var form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = 'CartControl';
+                    
+                    // Thêm input action = 'delete'
+                    var actionInput = document.createElement('input');
+                    actionInput.type = 'hidden';
+                    actionInput.name = 'action';
+                    actionInput.value = 'delete';
+                    form.appendChild(actionInput);
+                    
+                    // Thêm input cart_item_id
+                    var cartItemIdInput = document.createElement('input');
+                    cartItemIdInput.type = 'hidden';
+                    cartItemIdInput.name = 'cart_item_id';
+                    cartItemIdInput.value = cartItemId;
+                    form.appendChild(cartItemIdInput);
+                    
+                    // Thêm form vào body và submit
+                    document.body.appendChild(form);
+                    form.submit(); // Gửi request xóa lên server
+                }
+            });
+        }
+        
+        // Handle checkout form submission
+        $(document).ready(function() {
+            $('#checkoutForm').on('submit', function(e) {
+                // Check if at least one item is selected
+                var selectedItems = $('input[name="selectedItems"]:checked');
+                if (selectedItems.length === 0) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: 'Lỗi!',
+                        text: 'Vui lòng chọn ít nhất một sản phẩm để thanh toán.',
+                        icon: 'error',
                         confirmButtonText: 'OK'
                     });
-                    e.preventDefault();
                     return false;
                 }
+                
+                // Disable HTML5 validation for quantity inputs
+                $('.quantity-input').each(function() {
+                    $(this).removeAttr('min');
+                    $(this).removeAttr('max');
+                });
             });
-            $("input[name='quantity']").on('change', function(e) {
-                var $form = $(this).closest('form');
-                var cartItemId = $form.find("input[name='cartItemId']").val();
-                var newQty = parseInt($(this).val()) || 1;
-                var stockInfo = cartStockInfo[cartItemId];
-                var maxStock = stockInfo.maxStock;
-                if (newQty > maxStock) {
-                    $(this).val(maxStock);
-                    e.preventDefault();
-                    return false;
+            
+            // Add visual feedback for selected items
+            $('input[name="selectedItems"]').on('change', function() {
+                var cartItem = $(this).closest('tr');
+                if (this.checked) {
+                    cartItem.addClass('selected');
+                } else {
+                    cartItem.removeClass('selected');
                 }
-                $form.submit();
             });
+            
+            // Add keyboard shortcuts
+            $(document).on('keydown', function(e) {
+                // Ctrl + Enter to checkout
+                if (e.ctrlKey && e.keyCode === 13) {
+                    e.preventDefault();
+                    $('#checkoutForm').submit();
+                }
+                
+                // Escape to deselect all
+                if (e.keyCode === 27) {
+                    $('input[name="selectedItems"]').prop('checked', false).trigger('change');
+                }
+            });
+            
+            // Add tooltips
+            $('[data-toggle="tooltip"]').tooltip();
+            
+
         });
         </script>
     </body>

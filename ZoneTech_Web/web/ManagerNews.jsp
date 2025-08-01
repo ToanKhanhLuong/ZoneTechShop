@@ -300,7 +300,7 @@
                                 <i class="fas fa-image"></i>
                                 Contact Us
                             </a>
-                        <a href="productList"><i class="fas fa-home mr-2"></i> Về trang chủ</a>
+                        <a href="LoginControl?service=logout"><i class="fas fa-home mr-2"></i> Về trang chủ</a>
                     </c:if>
                 </nav>
             </div>

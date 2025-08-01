@@ -167,7 +167,7 @@
                                 <i class="fas fa-image"></i>
                                 Quản lí Banner
                             </a>
-                            <a href="HomePage.jsp"><i class="fas fa-home mr-2"></i> Về trang chủ</a>
+                            <a href="LoginControl?service=logout"><i class="fas fa-home mr-2"></i> Về trang chủ</a>
 
                         </c:if>
                     </nav>

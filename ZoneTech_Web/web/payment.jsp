@@ -274,7 +274,7 @@
                                 </c:when>
                                 <c:otherwise>
                                     <!-- Hiển thị tất cả sản phẩm nếu không có sản phẩm hết hàng -->
-                                    <c:forEach var="item" items="${cartItems}">
+                                    <c:forEach var="item" items="${selectedItems}">
                                         <tr>
                                             <td><img class="img-thumb" src="${item.product.mainImage.image_url}" alt="${item.product.name}"/></td>
                                             <td>${item.product.product_id}</td>

@@ -284,7 +284,7 @@ public class CartDAO extends DBContext {
 
     public static void main(String[] args) {
         CartDAO cartDAO = new CartDAO();
-        int userId = 3; // Assuming user with ID 1 exists for testing
+        int userId = 1; // Assuming user with ID 1 exists for testing
 
         // 1. Get or create cart
         System.out.println("\n--- Testing getCartByUserId and createCart ---");
@@ -311,7 +311,7 @@ public class CartDAO extends DBContext {
         int cartId = cart.getCart_id();
 
         // 2. Add items to cart
-        System.out.println("\n--- Testing addOrUpdateCartItem ---");
+        System.out.println("\n--- Testing addOrUpdateCartItem  hú hú hú hú hú---");
         System.out.println("Adding product 2, variant 2, quantity 1...");
         cartDAO.addOrUpdateCartItem(cartId, 2, 2, 1); // product_id=2, variant_id=2, quantity=1
         System.out.println("Adding product 3, variant 3, quantity 2...");

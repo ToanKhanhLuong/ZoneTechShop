@@ -22,7 +22,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Set;
 
 @WebServlet(name="CartControl", urlPatterns={"/CartControl"})
 public class CartControl extends HttpServlet {
@@ -96,31 +98,28 @@ public class CartControl extends HttpServlet {
                             }
                         }
                         
-                        // Kiểm tra stock cho từng sản phẩm trong giỏ hàng
+                        // Gom nhóm tổng số lượng theo productId (không cần variantId)
+                        java.util.Map<Integer, Integer> productToTotalQty = new java.util.HashMap<>();
+                        for (CartItem item : cartItems) {
+                            int productId = item.getProduct_id();
+                            productToTotalQty.put(productId, productToTotalQty.getOrDefault(productId, 0) + item.getQuantity());
+                        }
+
+                        // Kiểm tra stock cho từng item dựa trên tổng số lượng của từng sản phẩm trong giỏ
                         ProductStockDAO stockDAO = new ProductStockDAO();
                         for (CartItem item : cartItems) {
                             int productId = item.getProduct_id();
-                            Integer variantId = null;
-                            
-                            // Lấy variantId nếu có
-                            if (item.getProductVariant() != null) {
-                                variantId = item.getProductVariant().getVariantId();
-                            }
-                            
-                            // Kiểm tra stock hiện tại
-                            int currentStock = stockDAO.getCurrentStock(productId, variantId);
-                            int requestedQuantity = item.getQuantity();
-                            
-                            // Đánh dấu sản phẩm hết hàng
-                            boolean isOutOfStock = currentStock < requestedQuantity;
-                            item.setOutOfStock(isOutOfStock); // Cần thêm field này vào CartItem entity
-                            
-                            // Debug thông tin stock
-                            System.out.println("Debug - Stock check for Product ID: " + productId + 
-                                             ", Variant ID: " + variantId + 
-                                             ", Current Stock: " + currentStock + 
-                                             ", Requested: " + requestedQuantity + 
-                                             ", Out of Stock: " + isOutOfStock);
+                            int totalRequested = productToTotalQty.get(productId);
+                            int currentStock = stockDAO.getCurrentStock(productId, null); // Chỉ kiểm tra theo productId
+                            System.out.println("Get Current Stock: " + currentStock);
+                            boolean isOutOfStock = currentStock < totalRequested;
+                            item.setOutOfStock(isOutOfStock);
+
+                            // Debug
+                            System.out.println("Debug - Stock check for Product ID: " + productId +
+                                ", Current Stock: " + currentStock +
+                                ", Total Requested: " + totalRequested +
+                                ", Out of Stock: " + isOutOfStock);
                         }
                         
                         if (cartItems != null) {
@@ -173,7 +172,7 @@ public class CartControl extends HttpServlet {
                 case "add":
                     try {
                         // Đọc dữ liệu từ request.
-                        int productId = Integer.parseInt(request.getParameter("productId")); // Changed parameter name to match AJAX
+                        int productId = Integer.parseInt(request.getParameter("productId"));
                         int quantity = Integer.parseInt(request.getParameter("quantity"));
                         int variantId = 0; // Default to 0 for products added from HomePage.jsp if no variant is explicitly selected
 
@@ -189,7 +188,6 @@ public class CartControl extends HttpServlet {
                             // Create new cart if user doesn't have one
                             int cartId = cartDAO.createCart(user.getUser_id());
                             System.out.println("Debug - New Cart ID: " + cartId);
-                            
                             if (cartId == -1) {
                                 response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
                                 response.getWriter().write("{\"status\": \"error\", \"message\": \"Could not create new cart.\"}");
@@ -202,9 +200,29 @@ public class CartControl extends HttpServlet {
 
                         // Check if product already exists in cart
                         List<CartItem> existingItems = cartDAO.getCartItemsByCartId(userCart.getCart_id());
+                        int currentQtyInCart = 0;
+                        for (CartItem item : existingItems) {
+                            if (item.getProduct_id() == productId && item.getVariant_id() == variantId) {
+                                currentQtyInCart += item.getQuantity();
+                            }
+                        }
+                        ProductStockDAO stockDAO = new ProductStockDAO();
+                        int currentStock = stockDAO.getCurrentStock(productId, variantId == 0 ? null : variantId);
+                        if (currentQtyInCart + quantity > currentStock) {
+                            request.setAttribute("error", "Số lượng sản phẩm vượt quá tồn kho!");
+                            // Forward về Cart.jsp với thông báo lỗi
+                            Cart cart = cartDAO.getCartByUserId(user.getUser_id());
+                            List<CartItem> cartItems = cartDAO.getCartItemsByCartId(cart.getCart_id());
+                            request.setAttribute("cartItems", cartItems);
+                            double total = calculateCartTotal(cartItems);
+                            request.setAttribute("cartTotal", total);
+                            request.getRequestDispatcher("Cart.jsp").forward(request, response);
+                            return;
+                        }
+                        
+                        // Xác định lại productExists và existingItemId
                         boolean productExists = false;
                         int existingItemId = -1;
-
                         for (CartItem item : existingItems) {
                             if (item.getProduct_id() == productId && item.getVariant_id() == variantId) {
                                 productExists = true;
@@ -212,23 +230,16 @@ public class CartControl extends HttpServlet {
                                 break;
                             }
                         }
-
+                        
                         boolean success;
                         if (productExists) {
-                            // If product exists, update its quantity by adding the new quantity
-                            int currentQuantity = 0;
-                            for (CartItem item : existingItems) {
-                                if (item.getCart_item_id() == existingItemId) {
-                                    currentQuantity = item.getQuantity();
-                                    break;
-                                }
-                            }
-                            success = cartDAO.updateCartItemQuantity(existingItemId, currentQuantity + quantity);
-                            System.out.println("Debug - Current quantity: " + currentQuantity + ", Adding: " + quantity + ", New total: " + (currentQuantity + quantity));
+                            // Nếu sản phẩm đã có, cập nhật số lượng
+                            success = cartDAO.updateCartItemQuantity(existingItemId, currentQtyInCart + quantity);
                         } else {
-                            // If product doesn't exist, add it as new item
+                            // Nếu chưa có, thêm mới vào giỏ (dùng addOrUpdateCartItem)
                             success = cartDAO.addOrUpdateCartItem(userCart.getCart_id(), productId, variantId, quantity);
                         }
+                        // Có thể xử lý tiếp theo với biến success nếu cần
                         
                         System.out.println("Debug - Add to Cart Success: " + success);
                         
@@ -335,77 +346,69 @@ public class CartControl extends HttpServlet {
                     break;
                 case "checkout":
                     try {
-                        Cart cart = cartDAO.getCartByUserId(user.getUser_id());
-                        if (cart == null) {
-                            int cartId = cartDAO.createCart(user.getUser_id());
-                            cart = new Cart();
-                            cart.setCart_id(cartId);
-                            cart.setUser_id(user.getUser_id());
+                        String[] selectedIds = request.getParameterValues("selectedItems");
+              
+                        if (selectedIds == null || selectedIds.length == 0) {
+                            request.setAttribute("error", "Vui lòng chọn ít nhất một sản phẩm để thanh toán.");
+                            Cart cart = cartDAO.getCartByUserId(user.getUser_id());
+                            List<CartItem> cartItems = cartDAO.getCartItemsByCartId(cart.getCart_id());
+                            request.setAttribute("cartItems", cartItems);
+                            request.getRequestDispatcher("Cart.jsp").forward(request, response);
+                            return;
                         }
+                        Set<Integer> selectedIdSet = java.util.Arrays.stream(selectedIds).map(Integer::parseInt).collect(java.util.stream.Collectors.toSet());
+                        Cart cart = cartDAO.getCartByUserId(user.getUser_id());
                         List<CartItem> cartItems = cartDAO.getCartItemsByCartId(cart.getCart_id());
-                        ProductSpecDAO productSpecDAO = new ProductSpecDAO();
+                        // Lọc chỉ các item được chọn
+                        List<CartItem> selectedItems = new java.util.ArrayList<>();
                         for (CartItem item : cartItems) {
+                            if (selectedIdSet.contains(item.getCart_item_id())) {
+                                selectedItems.add(item);
+                                System.out.println("TEST: " + item.getProduct_id());
+                            }
+                        }
+                        ProductSpecDAO productSpecDAO = new ProductSpecDAO();
+                        for (CartItem item : selectedItems) {
                             if (item.getProductVariant() != null && (item.getProductVariant().getSpecs() == null || item.getProductVariant().getSpecs().isEmpty())) {
-                                List<ProductSpec> specs = productSpecDAO.getSpecsByVariantId(item.getProductVariant().getVariantId());
+                                java.util.List<ProductSpec> specs = productSpecDAO.getSpecsByVariantId(item.getProductVariant().getVariantId());
                                 item.getProductVariant().setSpecs(specs);
                             }
                         }
-                        
-                        // Kiểm tra stock cho từng sản phẩm trong giỏ hàng
+                        // Kiểm tra stock cho từng sản phẩm được chọn
                         ProductStockDAO stockDAO = new ProductStockDAO();
                         boolean hasOutOfStockItems = false;
-                        List<String> outOfStockProductNames = new ArrayList<>();
-                        List<CartItem> availableItems = new ArrayList<>(); // Danh sách sản phẩm còn hàng
-                        
-                        for (CartItem item : cartItems) {
+                        java.util.List<String> outOfStockProductNames = new java.util.ArrayList<>();
+                        java.util.List<CartItem> availableItems = new java.util.ArrayList<>();
+                        for (CartItem item : selectedItems) {
                             int productId = item.getProduct_id();
                             Integer variantId = null;
-                            
-                            // Lấy variantId nếu có
                             if (item.getProductVariant() != null) {
                                 variantId = item.getProductVariant().getVariantId();
                             }
-                            
-                            // Kiểm tra stock hiện tại
                             int currentStock = stockDAO.getCurrentStock(productId, variantId);
                             int requestedQuantity = item.getQuantity();
-                            
-                            // Đánh dấu sản phẩm hết hàng
                             boolean isOutOfStock = currentStock < requestedQuantity;
                             item.setOutOfStock(isOutOfStock);
-                            
                             if (isOutOfStock) {
                                 hasOutOfStockItems = true;
-                                // Lấy tên sản phẩm
                                 String productName = item.getProduct().getName();
                                 if (item.getProductVariant() != null) {
                                     productName += " (" + item.getProductVariant().getSpec() + ")";
                                 }
                                 outOfStockProductNames.add(productName);
                             } else {
-                                // Sản phẩm còn hàng, thêm vào danh sách thanh toán
                                 availableItems.add(item);
                             }
-                            
-                            // Debug thông tin stock
-                            System.out.println("Debug - Stock check for Product ID: " + productId + 
-                                             ", Variant ID: " + variantId + 
-                                             ", Current Stock: " + currentStock + 
-                                             ", Requested: " + requestedQuantity + 
-                                             ", Out of Stock: " + isOutOfStock);
                         }
-                        
-                        // Nếu có sản phẩm hết hàng, hiển thị thông báo nhưng vẫn cho phép thanh toán sản phẩm còn hàng
                         if (hasOutOfStockItems) {
-                            request.setAttribute("cartItems", cartItems);
+                            request.setAttribute("cartItems", selectedItems);
                             request.setAttribute("outOfStockProducts", outOfStockProductNames);
-                            request.setAttribute("availableItems", availableItems); // Danh sách sản phẩm có thể thanh toán
+                            request.setAttribute("availableItems", availableItems);
                             request.setAttribute("hasOutOfStockItems", true);
-                            // KHÔNG return, tiếp tục xử lý thanh toán với sản phẩm còn hàng
+                            // Có thể return hoặc tiếp tục xử lý với availableItems
                         }
-                        
                         // Tính tổng chỉ với sản phẩm còn hàng
-                        List<CartItem> itemsToCheckout = hasOutOfStockItems ? availableItems : cartItems;
+                        java.util.List<CartItem> itemsToCheckout = hasOutOfStockItems ? availableItems : selectedItems;
                         double total = calculateCartTotal(itemsToCheckout);
                         System.out.println("Debug - Initial cart total: " + total);
                         
@@ -427,6 +430,8 @@ public class CartControl extends HttpServlet {
                         String discountIdStr = request.getParameter("discountId");
                         System.out.println("Debug - Received discount ID: " + discountIdStr);
                         
+                        
+                        //Áp dụng discount vào sản phẩm
                         Discount appliedDiscount = null;
                         double discountAmount = 0;
                         
@@ -481,6 +486,7 @@ public class CartControl extends HttpServlet {
                         totalPayment = Math.max(0, totalPayment);
                         System.out.println("Debug - Final total payment: " + totalPayment);
                         
+                        request.setAttribute("selectedItems", selectedItems);
                         request.setAttribute("cartItems", cartItems);
                         request.setAttribute("cartTotal", total);
                         request.setAttribute("shipFee", shipFee);

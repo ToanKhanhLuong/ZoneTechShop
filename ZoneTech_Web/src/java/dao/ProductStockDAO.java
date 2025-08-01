@@ -113,13 +113,24 @@ public class ProductStockDAO extends DBContext {
             id = productId;
         }
         
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            // Kiểm tra connection trước khi sử dụng
+            Connection conn = getConnection();
+            if (conn == null || conn.isClosed()) {
+                System.out.println("Connection is null or closed, creating new connection...");
+                // Tạo lại connection nếu cần
+                String user = "sa";
+                String pass = "123";
+                String url = "jdbc:sqlserver://localhost\\SQLEXPRESS:1433;databaseName=ProductManagement;encrypt=true;trustServerCertificate=true;characterEncoding=UTF-8;useUnicode=true";
+                conn = java.sql.DriverManager.getConnection(url, user, pass);
+            }
             
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt("stock");
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, id);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return rs.getInt("stock");
+                    }
                 }
             }
             
