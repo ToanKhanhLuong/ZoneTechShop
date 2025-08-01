@@ -20,6 +20,53 @@
         <!--        css của trang này -->
         <link rel="stylesheet" href="css/order-packing.css"/>
         
+        <style>
+            .item-stock {
+                font-size: 0.9em;
+                margin-top: 5px;
+                padding: 3px 8px;
+                border-radius: 4px;
+                font-weight: 500;
+            }
+            .stock-ok {
+                color: #28a745;
+                background-color: #d4edda;
+                border: 1px solid #c3e6cb;
+            }
+            .stock-low {
+                color: #dc3545;
+                background-color: #f8d7da;
+                border: 1px solid #f5c6cb;
+            }
+            .btn-pack:disabled {
+                background-color: #6c757d;
+                cursor: not-allowed;
+                opacity: 0.6;
+            }
+            .item-details {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+            .order-total {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-weight: bold;
+                font-size: 1.1em;
+            }
+            .stock-warning-icon {
+                color: #dc3545;
+                font-size: 1.2em;
+                animation: pulse 2s infinite;
+            }
+            @keyframes pulse {
+                0% { opacity: 1; }
+                50% { opacity: 0.5; }
+                100% { opacity: 1; }
+            }
+        </style>
+        
     </head>
     <body>
         <!-- Toggle Button -->
@@ -59,6 +106,7 @@
                     <button class="btn btn-primary" onclick="shipAllOrders()">
                         <i class="fas fa-shipping-fast"></i> Gửi cho shipper
                     </button>
+
                 </div>
             </div>
 
@@ -99,6 +147,16 @@
                                 <option value="low">Thấp</option>
                             </select>
                         </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label for="stockFilter" class="form-label">
+                                <i class="fas fa-boxes me-1"></i>Tình trạng stock
+                            </label>
+                            <select class="form-select" id="stockFilter" name="stockStatus" onchange="filterOrders()">
+                                <option value="">Tất cả</option>
+                                <option value="outOfStock">Có sản phẩm hết hàng</option>
+                                <option value="inStock">Đủ hàng</option>
+                            </select>
+                        </div>
                         <div class="col-lg-3 col-md-6 d-flex align-items-end">
                             <button type="button" class="btn btn-reset w-100" onclick="resetFilters()">
                                 <i class="fas fa-refresh"></i> Đặt lại bộ lọc
@@ -107,6 +165,30 @@
                     </div>
                 </form>
             </div>
+
+            <!-- Stock Warning Alert -->
+            <c:set var="totalOutOfStockOrders" value="0"/>
+            <c:if test="${not empty confirmedOrders}">
+                <c:forEach var="order" items="${confirmedOrders}">
+                    <c:set var="hasOutOfStockInOrder" value="false"/>
+                    <c:if test="${not empty orderItemsMap[order.orderId]}">
+                        <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
+                            <c:if test="${item.currentStock ne null and !item.hasEnoughStock and !hasOutOfStockInOrder}">
+                                <c:set var="hasOutOfStockInOrder" value="true"/>
+                                <c:set var="totalOutOfStockOrders" value="${totalOutOfStockOrders + 1}"/>
+                            </c:if>
+                        </c:forEach>
+                    </c:if>
+                </c:forEach>
+            </c:if>
+            <c:if test="${totalOutOfStockOrders > 0}">
+                <div class="alert alert-warning alert-dismissible fade show fade-in" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Cảnh báo!</strong> Có <strong>${totalOutOfStockOrders}</strong> đơn hàng chứa sản phẩm hết hàng. 
+                    Vui lòng kiểm tra và bổ sung stock trước khi đóng gói.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+            </c:if>
 
             <!-- Success Message -->
             <c:if test="${not empty sessionScope.successMessage}">
@@ -139,8 +221,9 @@
                 <div class="order-grid">
                     <!-- Đơn hàng Chờ đóng gói (Confirmed) -->
                     
-                    <c:forEach var="order" items="${confirmedOrders}">
-                      <div class="order-card status-confirmed" data-date="<fmt:formatDate value='${order.orderDate}' pattern='yyyy-MM-dd'/>">
+                    <c:if test="${not empty confirmedOrders}">
+                      <c:forEach var="order" items="${confirmedOrders}">
+                        <div class="order-card status-confirmed" data-date="<fmt:formatDate value='${order.orderDate}' pattern='yyyy-MM-dd'/>" data-order-id="${order.orderId}">
                         <div class="order-header">
                           <div>
                             <div class="order-number">#${order.orderId}</div>
@@ -158,22 +241,50 @@
                           </div>
                           <!-- Danh sách sản phẩm -->
                           <div class="order-items">
-                            <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
-                              <div class="order-item">
-                                <img src="${item.imageUrl}" alt="Ảnh SP" class="item-image" onerror="this.src='img/logoWebsite.jpg'"/>
-                                <div class="item-details">
-                                  <div class="item-name">${item.productName}</div>
-                                  <div class="item-quantity">Số lượng: ${item.quantity}</div>
-                                  <div class="item-price">Giá: <fmt:formatNumber value="${item.price}" type="currency" currencySymbol="₫"/></div>
+                            <c:if test="${not empty orderItemsMap[order.orderId]}">
+                              <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
+                                <div class="order-item" data-product-id="${item.productId}">
+                                  <img src="${item.imageUrl}" alt="Ảnh SP" class="item-image" onerror="this.src='img/logoWebsite.jpg'"/>
+                                  <div class="item-details">
+                                    <div class="item-name">${item.productName}</div>
+                                    <div class="item-quantity">Số lượng: ${item.quantity}</div>
+                                    <div class="item-price">Giá: <fmt:formatNumber value="${item.price}" type="currency" currencySymbol="₫"/></div>
+                                    <!-- Hiển thị thông tin stock cho từng sản phẩm -->
+                                    <c:if test="${item.currentStock ne null}">
+                                      <div class="item-stock ${item.hasEnoughStock ? 'stock-ok' : 'stock-low'}">
+                                        <i class="fas ${item.hasEnoughStock ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i>
+                                        Kho: ${item.currentStock} ${item.hasEnoughStock ? '' : '(Không đủ)'}
+                                      </div>
+                                    </c:if>
+                                  </div>
                                 </div>
-                              </div>
-                            </c:forEach>
+                              </c:forEach>
+                            </c:if>
                           </div>
                           <div class="order-total">
                             Tổng: <fmt:formatNumber value="${order.totalPrice}" type="currency" currencySymbol="₫"/>
+                            <!-- Biểu tượng cảnh báo khi có sản phẩm hết hàng -->
+                            <c:set var="hasOutOfStockItems" value="false"/>
+                            <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
+                              <c:if test="${item.currentStock ne null and !item.hasEnoughStock}">
+                                <c:set var="hasOutOfStockItems" value="true"/>
+                              </c:if>
+                            </c:forEach>
+                            <c:if test="${hasOutOfStockItems}">
+                              <span class="stock-warning-icon" title="Có sản phẩm hết hàng!" onclick="showStockWarningDetails(${order.orderId})" style="cursor: pointer;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                              </span>
+                            </c:if>
                           </div>
                           <div class="order-actions">
-                            <button class="btn btn-pack" onclick="packOrder(<c:out value='${order.orderId}'/>)">
+                            <button class="btn btn-pack" onclick="packOrder(<c:out value='${order.orderId}'/>)" 
+                                    <c:set var="hasInsufficientStock" value="false"/>
+                                    <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
+                                      <c:if test="${item.currentStock ne null and !item.hasEnoughStock}">
+                                        <c:set var="hasInsufficientStock" value="true"/>
+                                      </c:if>
+                                    </c:forEach>
+                                    <c:if test="${hasInsufficientStock}">disabled</c:if>>
                               <i class="fas fa-box"></i> Đóng gói
                             </button>
                             <button class="btn btn-view" onclick="viewOrder(<c:out value='${order.orderId}'/>)">
@@ -183,6 +294,7 @@
                         </div>
                       </div>
                     </c:forEach>
+                    </c:if>
 
                     <!-- Đơn hàng Đã đóng gói (Packed) -->
                     
@@ -206,7 +318,7 @@
                           <!-- Danh sách sản phẩm -->
                           <div class="order-items">
                             <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
-                              <div class="order-item">
+                              <div class="order-item" data-product-id="${item.productId}">
                                 <img src="${item.imageUrl}" alt="Ảnh SP" class="item-image" onerror="this.src='img/logoWebsite.jpg'"/>
                                 <div class="item-details">
                                   <div class="item-name">${item.productName}</div>
@@ -253,7 +365,7 @@
                           <!-- Danh sách sản phẩm -->
                           <div class="order-items">
                             <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
-                              <div class="order-item">
+                              <div class="order-item" data-product-id="${item.productId}">
                                 <img src="${item.imageUrl}" alt="Ảnh SP" class="item-image" onerror="this.src='img/logoWebsite.jpg'"/>
                                 <div class="item-details">
                                   <div class="item-name">${item.productName}</div>
@@ -282,5 +394,7 @@
         <!-- Thêm SweetAlert2 CDN vào head -->
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script src="js/order-packing.js"></script>
+        
+
     </body>
 </html>

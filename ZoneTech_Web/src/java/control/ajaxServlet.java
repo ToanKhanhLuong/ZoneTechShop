@@ -134,16 +134,50 @@ public class ajaxServlet extends HttpServlet {
             return;
         }
 
-        // 2. Lưu Order_Item từ Cart
+        // 2. Lưu Order_Item từ Cart - chỉ những sản phẩm được chọn
         CartDAO cartDAO = new CartDAO();
         Cart userCart = cartDAO.getCartByUserId(userId);
         if (userCart != null) {
-            List<CartItem> cartItems = cartDAO.getCartItemsByCartId(userCart.getCart_id());
-            for (CartItem item : cartItems) {
-                double price = (item.getProductVariant() != null && item.getProductVariant().getPrice() > 0)
-                        ? item.getProductVariant().getPrice()
-                        : item.getProduct().getPrice();
-                orderDao.insertOrderItem(orderId, item.getProduct_id(), item.getQuantity(), price);
+            // Lấy danh sách sản phẩm được chọn từ form
+            String[] selectedItems = req.getParameterValues("selectedItems");
+            
+            // Debug log
+            System.out.println("DEBUG - Selected items count: " + (selectedItems != null ? selectedItems.length : 0));
+            if (selectedItems != null) {
+                for (String item : selectedItems) {
+                    System.out.println("DEBUG - Selected item ID: " + item);
+                }
+            }
+            
+            if (selectedItems != null && selectedItems.length > 0) {
+                // Chuyển thành Set để dễ kiểm tra
+                java.util.Set<Integer> selectedItemIds = new java.util.HashSet<>();
+                for (String itemId : selectedItems) {
+                    selectedItemIds.add(Integer.parseInt(itemId));
+                }
+                
+                // Lấy tất cả sản phẩm trong giỏ hàng
+                List<CartItem> cartItems = cartDAO.getCartItemsByCartId(userCart.getCart_id());
+                
+                // Chỉ thêm những sản phẩm được chọn vào order
+                for (CartItem item : cartItems) {
+                    if (selectedItemIds.contains(item.getCart_item_id())) {
+                        double price = (item.getProductVariant() != null && item.getProductVariant().getPrice() > 0)
+                                ? item.getProductVariant().getPrice()
+                                : item.getProduct().getPrice();
+                        orderDao.insertOrderItem(orderId, item.getProduct_id(), item.getQuantity(), price);
+                    }
+                }
+                
+                // Xóa những sản phẩm đã được chọn khỏi giỏ hàng
+                System.out.println("DEBUG - Deleting selected cart items...");
+                for (CartItem item : cartItems) {
+                    if (selectedItemIds.contains(item.getCart_item_id())) {
+                        System.out.println("DEBUG - Deleting cart item ID: " + item.getCart_item_id());
+                        cartDAO.deleteCartItem(item.getCart_item_id());
+                    }
+                }
+                System.out.println("DEBUG - Finished deleting selected cart items");
             }
         }
         // 3. Tạo Payment (Pending)
@@ -229,14 +263,9 @@ public class ajaxServlet extends HttpServlet {
             resp.sendRedirect(paymentUrl);
         } else {
             // Xử lý offline (tiền mặt): chuyển hướng sang trang kết quả luôn
-            // Thành công - Xóa giỏ hàng và cập nhật trạng thái
+            // Thành công - Chỉ xóa những sản phẩm đã được chọn
                         
-                        Cart cart = cartDAO.getCartByUserId(payment.getUserId());
-                        if (cart != null) {
-                            cartDAO.clearCart(cart.getCart_id());
-                        }
-                        
-                        
+                        // Không cần xóa cart ở đây vì đã xóa trong phần tạo order ở trên
                         
             resp.sendRedirect("paymentResult.jsp?offline=1");
         }

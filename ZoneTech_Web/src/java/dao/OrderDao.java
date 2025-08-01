@@ -334,7 +334,8 @@ public class OrderDao extends DBContext {
     public List<OrderWithUserInfo> getOrdersWithUserInfoByStatus(String status) {
         List<OrderWithUserInfo> orders = new ArrayList<>();
         String sql = "SELECT o.order_id, o.user_id, o.order_date, o.total_price, o.status, o.discount_id, " +
-                    "u.name as user_name, u.address as user_address, u.ward as ward, u.district as district, u.province as province, u.phone as user_phone " +
+                    "o.address as order_address, o.ward as order_ward, o.district as order_district, o.province as order_province, " +
+                    "u.name as user_name, u.phone as user_phone " +
                     "FROM Orders o " +
                     "LEFT JOIN Users u ON o.user_id = u.user_id " +
                     "WHERE LOWER(o.status) = LOWER(?) " +
@@ -351,10 +352,10 @@ public class OrderDao extends DBContext {
                     order.setStatus(rs.getString("status"));
                     order.setDiscountId(rs.getInt("discount_id"));
                     order.setUserName(rs.getString("user_name"));
-                    order.setUserAddress(rs.getString("user_address"));
-                    order.setWard(rs.getString("ward"));
-                    order.setDistrict(rs.getString("district"));
-                    order.setProvince(rs.getString("province"));
+                    order.setUserAddress(rs.getString("order_address")); // Lấy địa chỉ từ order
+                    order.setWard(rs.getString("order_ward")); // Lấy ward từ order
+                    order.setDistrict(rs.getString("order_district")); // Lấy district từ order
+                    order.setProvince(rs.getString("order_province")); // Lấy province từ order
                     order.setUserPhone(rs.getString("user_phone"));
                     orders.add(order);
                 }

@@ -27,8 +27,9 @@
                     <li><a href="manager?service=shippingmanage"><i class="fas fa-shipping-fast"></i> Vận chuyển</a></li>
                     <li><a href="#warehouse"><i class="fas fa-warehouse"></i> Kho hàng</a></li>
                     <li><a href="#promotion"><i class="fas fa-gift"></i> Khuyến mãi</a></li>
-                    <li><a href="#staff"><i class="fas fa-users"></i> Nhân viên & Thống kê</a></li>
-                    <li><a href="LoginControl?service=logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a></li>
+                                    <li><a href="#staff"><i class="fas fa-users"></i> Nhân viên & Thống kê</a></li>
+                <li><a href="<%= request.getContextPath() %>/manager-notification?action=dashboard"><i class="fas fa-bell"></i> Thông báo hết hàng <span id="notificationCount" class="badge bg-danger ms-1" style="display: none;">0</span></a></li>
+                <li><a href="LoginControl?service=logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a></li>
                 </ul>
             </div>
             <!-- Main Content -->
@@ -180,6 +181,36 @@
                             Swal.fire('Lỗi', 'Không thể lấy chi tiết đơn hàng! ' + err.message, 'error');
                         });
             }
+        </script>
+        
+        <script>
+            // Cập nhật số lượng thông báo pending
+                    function updateNotificationCount() {
+            fetch('<%= request.getContextPath() %>/manager-notification?action=get-count')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const countElement = document.getElementById('notificationCount');
+                        if (data.count > 0) {
+                            countElement.textContent = data.count;
+                            countElement.style.display = 'inline';
+                        } else {
+                            countElement.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating notification count:', error);
+                });
+        }
+
+            // Gán sự kiện cho nút Xem tất cả
+            window.addEventListener('DOMContentLoaded', function() {
+                // Cập nhật số lượng thông báo khi trang load
+                updateNotificationCount();
+                // Cập nhật mỗi 30 giây
+                setInterval(updateNotificationCount, 30000);
+            });
         </script>
     </body>
 </html> 

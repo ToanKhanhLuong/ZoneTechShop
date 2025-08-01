@@ -321,6 +321,20 @@
                         <div class="checkout-section">
                             <h4><i class="fas fa-map-marker-alt"></i> Thông Tin Giao Hàng</h4>
                             <input type="hidden" name="totalBill" value="${totalPayment}">
+                            
+                            <!-- Thêm danh sách sản phẩm được chọn -->
+                            <c:choose>
+                                <c:when test="${hasOutOfStockItems}">
+                                    <c:forEach var="item" items="${availableItems}">
+                                        <input type="hidden" name="selectedItems" value="${item.cart_item_id}">
+                                    </c:forEach>
+                                </c:when>
+                                <c:otherwise>
+                                    <c:forEach var="item" items="${selectedItems}">
+                                        <input type="hidden" name="selectedItems" value="${item.cart_item_id}">
+                                    </c:forEach>
+                                </c:otherwise>
+                            </c:choose>
                             <div class="form-row">
                                 <div class="form-group col-md-6">
                                     <label for="fullname">Họ tên</label>
@@ -482,6 +496,13 @@
                 $('#voucher').change(function() {
                     var selectedDiscountId = $(this).val();
                     console.log("Selected discount ID: " + selectedDiscountId);
+                    
+                    // Lấy danh sách selectedItems từ form hiện tại
+                    var selectedItems = [];
+                    $('input[name="selectedItems"]').each(function() {
+                        selectedItems.push($(this).val());
+                    });
+                    
                     // Tạo form ẩn và submit
                     var form = $('<form></form>');
                     form.attr('method', 'get');
@@ -500,6 +521,15 @@
                     discountInput.attr('name', 'discountId');
                     discountInput.attr('value', selectedDiscountId);
                     form.append(discountInput);
+                    
+                    // Thêm lại tất cả selectedItems
+                    selectedItems.forEach(function(itemId) {
+                        var itemInput = $('<input />');
+                        itemInput.attr('type', 'hidden');
+                        itemInput.attr('name', 'selectedItems');
+                        itemInput.attr('value', itemId);
+                        form.append(itemInput);
+                    });
                     
                     // Thêm shipFee nếu có
                     var shipFee = $('#shipFee').val();

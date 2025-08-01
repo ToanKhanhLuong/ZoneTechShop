@@ -219,11 +219,10 @@
                                                             <c:set var="count" value="0" />
                                                             <c:forEach var="spec" items="${p.productVariant.specs}">
                                                                 <c:if test="${spec.displayName == 'CPU' || spec.displayName == 'RAM' || spec.displayName == 'VGA'}">
-                                                                    <span class="badge badge-info">${spec.displayName}: ${spec.specValue}</span>
-                                                                    <c:set var="count" value="${count + 1}" />
-                                                                </c:if>
-                                                                <c:if test="${count == 3}">
-                                                                    <c:break/>
+                                                                    <c:if test="${count < 3}">
+                                                                        <span class="badge badge-info">${spec.displayName}: ${spec.specValue}</span>
+                                                                        <c:set var="count" value="${count + 1}" />
+                                                                    </c:if>
                                                                 </c:if>
                                                             </c:forEach>
                                                         </c:if>

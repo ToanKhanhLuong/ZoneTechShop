@@ -452,16 +452,17 @@ public class CartControl extends HttpServlet {
                                         java.sql.Timestamp now = new java.sql.Timestamp(System.currentTimeMillis());
                                         if (now.after(appliedDiscount.getStart_date()) && now.before(appliedDiscount.getEnd_date())) {
                                             if ("percentage".equals(appliedDiscount.getDiscount_type())) {
-                                                // Giảm giá theo phần trăm
-                                                discountAmount = totalPayment * (appliedDiscount.getDiscount_value() / 100.0);
+                                                // Giảm giá theo phần trăm - tính trên tổng tiền hàng (không bao gồm ship fee)
+                                                discountAmount = total * (appliedDiscount.getDiscount_value() / 100.0);
                                                 System.out.println("Debug - Calculated percentage discount amount: " + discountAmount);
                                             } else if ("fixed_amount".equals(appliedDiscount.getDiscount_type())) {
                                                 // Giảm giá trực tiếp
-                                                discountAmount = appliedDiscount.getDiscount_value();
+                                                discountAmount = Math.min(appliedDiscount.getDiscount_value(), total); // Không giảm quá tổng tiền hàng
                                                 System.out.println("Debug - Fixed discount amount: " + discountAmount);
                                             }
                                             
-                                            System.out.println("Debug - Total after applying discount: " + totalPayment);
+                                            System.out.println("Debug - Total before discount: " + total);
+                                            System.out.println("Debug - Discount amount: " + discountAmount);
                                         } else {
                                             System.out.println("Debug - Discount is not within valid date range");
                                         }
@@ -473,13 +474,17 @@ public class CartControl extends HttpServlet {
                                 }
                             } catch (NumberFormatException e) {
                                 System.out.println("Debug - Invalid discount ID format: " + e.getMessage());
+                                // Không set error, chỉ bỏ qua discount này
                             } catch (Exception e) {
                                 System.out.println("Debug - Error applying discount: " + e.getMessage());
                                 e.printStackTrace();
+                                // Không set error, chỉ bỏ qua discount này
                             }
                         }
                         
                         // Áp dụng giảm giá
+                        // Đảm bảo discountAmount không vượt quá total
+                        discountAmount = Math.min(discountAmount, total);
                         totalPayment = totalPayment - discountAmount;
                         
                         // Đảm bảo tổng tiền không âm
@@ -515,10 +520,12 @@ public class CartControl extends HttpServlet {
                         request.setAttribute("paymentMethods", paymentMethods);
                         
                         request.getRequestDispatcher("payment.jsp").forward(request, response);
-                    } catch (Exception e) {
+                                        } catch (Exception e) {
                         System.out.println("Debug - Error in checkout: " + e.getMessage());
                         e.printStackTrace();
-                        request.setAttribute("error", "An error occurred: " + e.getMessage());
+                        
+                        // Khi có lỗi, chỉ cần forward về Cart.jsp với thông báo lỗi
+                        request.setAttribute("error", "Có lỗi xảy ra khi xử lý thanh toán: " + e.getMessage());
                         request.getRequestDispatcher("Cart.jsp").forward(request, response);
                     }
                     break;

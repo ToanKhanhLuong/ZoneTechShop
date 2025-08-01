@@ -72,12 +72,12 @@ public class VnpayReturn extends HttpServlet {
                 if (payment != null && "Pending".equalsIgnoreCase(payment.getPaymentStatus())) {
                     String status = request.getParameter("vnp_TransactionStatus");
                     if ("00".equals(status != null ? status.trim() : null)) {
-                        // Thành công - Xóa giỏ hàng và cập nhật trạng thái
-                        CartDAO cartDAO = new CartDAO();
-                        Cart cart = cartDAO.getCartByUserId(payment.getUserId());
-                        if (cart != null) {
-                            cartDAO.clearCart(cart.getCart_id());
-                        }
+                        // Thành công - Không xóa giỏ hàng ở đây vì đã xóa trong ajaxServlet
+                        // CartDAO cartDAO = new CartDAO();
+                        // Cart cart = cartDAO.getCartByUserId(payment.getUserId());
+                        // if (cart != null) {
+                        //     cartDAO.clearCart(cart.getCart_id());
+                        // }
 
                         payment.setPaymentStatus("Success");
                         paymentDAO.update(payment);

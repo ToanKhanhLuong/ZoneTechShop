@@ -34,6 +34,7 @@ function resetFilters() {
     document.getElementById('statusFilter').value = '';
     document.getElementById('dateFilter').value = '';
     document.getElementById('priorityFilter').value = '';
+    document.getElementById('stockFilter').value = '';
     document.getElementById('searchInput').value = '';
 
     const orderCards = document.querySelectorAll('.order-card');
@@ -67,6 +68,7 @@ function searchOrders() {
 function filterOrders() {
     const status = document.getElementById('statusFilter').value;
     const dateRange = document.getElementById('dateFilter').value;
+    const stockStatus = document.getElementById('stockFilter').value;
     const cards = document.querySelectorAll('.order-card');
     const today = new Date();
     cards.forEach(card => {
@@ -91,6 +93,15 @@ function filterOrders() {
                 show = orderDate >= weekAgo && orderDate <= today;
             } else if (dateRange === 'month') {
                 show = orderDate.getMonth() === today.getMonth() && orderDate.getFullYear() === today.getFullYear();
+            }
+        }
+        // Lọc theo tình trạng stock
+        if (show && stockStatus) {
+            const stockWarningIcon = card.querySelector('.stock-warning-icon');
+            if (stockStatus === 'outOfStock') {
+                show = stockWarningIcon !== null;
+            } else if (stockStatus === 'inStock') {
+                show = stockWarningIcon === null;
             }
         }
         card.style.display = show ? '' : 'none';
@@ -242,5 +253,171 @@ function sendToShipper(orderId) {
         } else {
             alert('Không thể kết nối server.');
         }
+    });
+}
+
+// ===== XỬ LÝ HIỂN THỊ CHI TIẾT CẢNH BÁO STOCK =====
+function showStockWarningDetails(orderId) {
+    //Tìm phần tử HTML đầu tiên thỏa mãn điều kiện(bla bla chatgpt bảo) còn t thì là lấy order-id từ thẻ HTML
+    const orderCard = document.querySelector(`[data-order-id="${orderId}"]`);
+    if (!orderCard) return;
+    
+    //Tạo mảng để lưu stock hết
+    const outOfStockItems = [];
+    //closest(): Tìm phần tử cha gần nhất có class order-item
+    const stockItems = orderCard.querySelectorAll('.item-stock.stock-low');
+    
+    //forEach lấy name, quantity, stock ra để push vào mảng
+    stockItems.forEach(item => {
+        const productName = item.closest('.order-item').querySelector('.item-name').textContent;
+        const quantity = item.closest('.order-item').querySelector('.item-quantity').textContent;
+        const stockText = item.textContent.trim();
+        outOfStockItems.push(`${productName} - ${quantity} - ${stockText}`);
+    });
+
+    if (outOfStockItems.length > 0) {
+        Swal.fire({
+            title: '⚠️ Cảnh báo: Sản phẩm hết hàng',
+            html: `
+                <div class="text-start">
+                    <p><strong>Đơn hàng #${orderId}</strong> có các sản phẩm sau hết hàng:</p>
+                    <ul class="text-danger">
+                        ${outOfStockItems.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                    <p class="text-warning mt-3">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Vui lòng bổ sung stock trước khi đóng gói!
+                    </p>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Thông báo Manager',
+            cancelButtonText: 'Đã hiểu',
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Gọi API để tạo thông báo cho Manager
+                createManagerNotification(orderId, stockItems);
+            }
+        });
+    }
+}
+
+// ===== TẠO THÔNG BÁO CHO MANAGER =====
+function createManagerNotification(orderId, stockItems) {
+    // Tạo danh sách các sản phẩm hết hàng để gửi lên server
+    const notifications = [];
+    
+    stockItems.forEach(item => {
+        const orderItem = item.closest('.order-item');
+        const productName = orderItem.querySelector('.item-name').textContent.trim();
+        const quantityText = orderItem.querySelector('.item-quantity').textContent.trim();
+        const stockText = item.textContent.trim();
+        
+        // Lấy productId từ data attribute (nếu có) hoặc từ URL
+        const productId = orderItem.getAttribute('data-product-id') || 0;
+        
+        // Parse quantity và stock từ text
+        const quantity = parseInt(quantityText.replace(/[^\d]/g, '')) || 0;
+        const currentStock = parseInt(stockText.match(/\d+/)[0]) || 0;
+        
+        // Debug logging
+        console.log('Extracted data:', {
+            productName,
+            productId,
+            quantity,
+            currentStock,
+            quantityText,
+            stockText
+        });
+        
+        notifications.push({
+            orderId: orderId,
+            productId: productId,
+            productName: productName,
+            requiredQuantity: quantity,
+            currentStock: currentStock
+        });
+    });
+    
+    // Gửi từng thông báo lên server
+    let successCount = 0;
+    let totalCount = notifications.length;
+    
+    notifications.forEach((notification, index) => {
+        // Kiểm tra nếu productId = 0 thì bỏ qua
+        if (notification.productId === 0) {
+            console.warn(`Skipping notification for product: ${notification.productName} - productId is 0`);
+            successCount++;
+            if (successCount === totalCount) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Cảnh báo!',
+                    text: 'Một số sản phẩm không thể tạo thông báo do thiếu thông tin productId.',
+                    timer: 3000,
+                    showConfirmButton: false
+                });
+            }
+            return;
+        }
+        
+        const formData = new URLSearchParams();
+        formData.append('action', 'create');
+        formData.append('orderId', notification.orderId);
+        formData.append('productId', notification.productId);
+        formData.append('productName', notification.productName);
+        formData.append('requiredQuantity', notification.requiredQuantity);
+        formData.append('currentStock', notification.currentStock);
+        
+        fetch('manager-notification', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            successCount++;
+            
+            if (data.success) {
+                console.log(`Notification created for product: ${notification.productName}`);
+            } else {
+                console.error(`Failed to create notification for product: ${notification.productName}`);
+            }
+            
+            // Kiểm tra nếu đã gửi xong tất cả
+            if (successCount === totalCount) {
+                if (successCount > 0) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Thành công!',
+                        text: `Đã tạo ${successCount} thông báo cho Manager về sản phẩm hết hàng.`,
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Không thể tạo thông báo cho Manager.'
+                    });
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error creating notification:', error);
+            successCount++;
+            
+            if (successCount === totalCount) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi!',
+                    text: 'Có lỗi xảy ra khi tạo thông báo cho Manager.'
+                });
+            }
+        });
     });
 } 

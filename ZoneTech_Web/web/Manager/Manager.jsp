@@ -89,6 +89,27 @@
             font-size: 1.1rem;
         }
 
+        .badge {
+            display: inline-block;
+            padding: 0.25em 0.6em;
+            font-size: 0.75em;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.375rem;
+        }
+
+        .bg-danger {
+            background-color: #dc3545 !important;
+            color: white;
+        }
+
+        .ms-1 {
+            margin-left: 0.25rem !important;
+        }
+
         /* Main Content */
         .main-content {
             flex: 1;
@@ -361,6 +382,7 @@
                 <li><a href="#warehouse"><i class="fas fa-warehouse"></i> Kho hàng</a></li>
                 <li><a href="#promotion"><i class="fas fa-gift"></i> Khuyến mãi</a></li>
                 <li><a href="#staff"><i class="fas fa-users"></i> Nhân viên & Thống kê</a></li>
+                <li><a href="<%= request.getContextPath() %>/manager-notification?action=dashboard"><i class="fas fa-bell"></i> Thông báo hết hàng <span id="notificationCount" class="badge bg-danger ms-1" style="display: none;">0</span></a></li>
                 <li><a href="LoginControl?service=logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a></li>
             </ul>
         </div>
@@ -753,8 +775,33 @@
         function viewOrderDetail(orderId) {
             alert('Chi tiết đơn hàng: ' + orderId + '\n(Tạm thời chỉ là demo, sau này sẽ show modal chi tiết!)');
         }
+        // Cập nhật số lượng thông báo pending
+        function updateNotificationCount() {
+            fetch('<%= request.getContextPath() %>/manager-notification?action=get-count')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const countElement = document.getElementById('notificationCount');
+                        if (data.count > 0) {
+                            countElement.textContent = data.count;
+                            countElement.style.display = 'inline';
+                        } else {
+                            countElement.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating notification count:', error);
+                });
+        }
+
         // Gán sự kiện cho nút Xem tất cả
         window.addEventListener('DOMContentLoaded', function() {
+            // Cập nhật số lượng thông báo khi trang load
+            updateNotificationCount();
+            // Cập nhật mỗi 30 giây
+            setInterval(updateNotificationCount, 30000);
+
             var btns = document.querySelectorAll('.dashboard-card .card-actions .btn-outline-primary');
             btns.forEach(function(btn) {
                 if(btn.innerText.includes('Xem tất cả')) {
