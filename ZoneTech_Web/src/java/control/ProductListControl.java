@@ -59,6 +59,10 @@ public class ProductListControl extends HttpServlet {
         List<Product> newestProducts = productDAO.getTop5NewestProducts();
         request.setAttribute("newestProducts", newestProducts);
         
+        // Load top 5 best seller products
+        List<Product> bestSellerProducts = productDAO.getTop5BestSellerProducts();
+        request.setAttribute("bestSellerProducts", bestSellerProducts);
+        
         //Cookie của HomePage
         Cookie[] cookies = request.getCookies();
         List<Product> recentlyViewed = new ArrayList<>();

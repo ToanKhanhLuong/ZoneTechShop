@@ -305,6 +305,7 @@ function showStockWarningDetails(orderId) {
     }
 }
 
+//Đang có vấn đề về parse(đề nghị đổi sang json cho đỡ lỗi
 // ===== TẠO THÔNG BÁO CHO MANAGER =====
 function createManagerNotification(orderId, stockItems) {
     // Tạo danh sách các sản phẩm hết hàng để gửi lên server

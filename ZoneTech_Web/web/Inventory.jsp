@@ -34,7 +34,11 @@
                 --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
                 --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
             }
-            * { margin: 0; padding: 0; box-sizing: border-box; }
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
             body {
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
                 background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
@@ -152,88 +156,88 @@
                 color: #d10024;
                 font-weight: bold;
             }
-    /* Bộ lọc inventory */
-    .inventory-filter-form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px 32px;
-        align-items: flex-end;
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-        padding: 20px 24px 8px 24px;
-        margin-bottom: 32px;
-    }
-    .inventory-filter-form > div {
-        min-width: 180px;
-        flex: 1 1 180px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-    .inventory-filter-form .filter-btn-wrap {
-        min-width: 120px;
-        flex: 0 0 120px;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        justify-content: flex-end;
-        margin-left: auto;
-    }
-    .inventory-filter-form label {
-        font-size: 1rem;
-        color: #111;
-        font-weight: 500;
-        margin-bottom: 2px;
-    }
-    .inventory-filter-form input,
-    .inventory-filter-form select {
-        font-size: 1rem;
-        padding: 6px 10px;
-        border-radius: 6px;
-        border: 1px solid var(--border-color);
-        background: var(--bg-tertiary);
-        transition: border 0.2s;
-    }
-    .inventory-filter-form input:focus,
-    .inventory-filter-form select:focus {
-        border: 1.5px solid var(--primary-color);
-        outline: none;
-    }
-    .inventory-filter-form button[type="submit"] {
-        margin-top: 0;
-        padding: 6px 22px;
-        font-size: 1rem;
-        font-weight: 600;
-        border-radius: 6px;
-        background: var(--primary-color);
-        color: #fff;
-        border: none;
-        box-shadow: var(--shadow-sm);
-        transition: background 0.2s;
-        min-width: 90px;
-    }
-    .inventory-filter-form button[type="submit"]:hover {
-        background: var(--primary-hover);
-    }
-    @media (max-width: 900px) {
-        .inventory-filter-form {
-            flex-direction: column;
-            gap: 12px;
-            padding: 16px 8px 8px 8px;
-        }
-        .inventory-filter-form > div,
-        .inventory-filter-form .filter-btn-wrap {
-            min-width: unset;
-            width: 100%;
-            align-items: stretch;
-        }
-        .inventory-filter-form .filter-btn-wrap {
-            margin-left: 0;
-            margin-top: 8px;
-        }
-    }
-</style>
+            /* Bộ lọc inventory */
+            .inventory-filter-form {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 20px 32px;
+                align-items: flex-end;
+                background: #fff;
+                border-radius: 12px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+                padding: 20px 24px 8px 24px;
+                margin-bottom: 32px;
+            }
+            .inventory-filter-form > div {
+                min-width: 180px;
+                flex: 1 1 180px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+            .inventory-filter-form .filter-btn-wrap {
+                min-width: 120px;
+                flex: 0 0 120px;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                justify-content: flex-end;
+                margin-left: auto;
+            }
+            .inventory-filter-form label {
+                font-size: 1rem;
+                color: #111;
+                font-weight: 500;
+                margin-bottom: 2px;
+            }
+            .inventory-filter-form input,
+            .inventory-filter-form select {
+                font-size: 1rem;
+                padding: 6px 10px;
+                border-radius: 6px;
+                border: 1px solid var(--border-color);
+                background: var(--bg-tertiary);
+                transition: border 0.2s;
+            }
+            .inventory-filter-form input:focus,
+            .inventory-filter-form select:focus {
+                border: 1.5px solid var(--primary-color);
+                outline: none;
+            }
+            .inventory-filter-form button[type="submit"] {
+                margin-top: 0;
+                padding: 6px 22px;
+                font-size: 1rem;
+                font-weight: 600;
+                border-radius: 6px;
+                background: var(--primary-color);
+                color: #fff;
+                border: none;
+                box-shadow: var(--shadow-sm);
+                transition: background 0.2s;
+                min-width: 90px;
+            }
+            .inventory-filter-form button[type="submit"]:hover {
+                background: var(--primary-hover);
+            }
+            @media (max-width: 900px) {
+                .inventory-filter-form {
+                    flex-direction: column;
+                    gap: 12px;
+                    padding: 16px 8px 8px 8px;
+                }
+                .inventory-filter-form > div,
+                .inventory-filter-form .filter-btn-wrap {
+                    min-width: unset;
+                    width: 100%;
+                    align-items: stretch;
+                }
+                .inventory-filter-form .filter-btn-wrap {
+                    margin-left: 0;
+                    margin-top: 8px;
+                }
+            }
+        </style>
     </head>
     <body>
         <div class="sidebar" id="sidebar">
@@ -246,16 +250,19 @@
                 </h3>
             </div>
             <nav class="sidebar-nav">
-                <a href="add-product"><i class="fas fa-plus-circle"></i> Thêm sản phẩm mới</a>
-                <a href="manager-product"><i class="fas fa-mobile-alt"></i> Danh sách sản phẩm</a>
-                <a href="manager-category"><i class="fas fa-tags"></i> Danh mục</a>
-                <a href="manager-brand"><i class="fas fa-building"></i> Thương hiệu</a>
-                <a href="manager-supplier"><i class="fas fa-truck"></i> Nhà cung cấp</a>
-                <a href="warehouse-management"><i class="fas fa-warehouse"></i> Quản lý kho</a>
-                <a href="ManagerImportBillServlet"><i class="fas fa-file-invoice"></i> Nhập bill</a>
-                <a href="statistics"><i class="fas fa-chart-line"></i> Thống kê</a>
+
                 <a href="inventory" class="active"><i class="fas fa-warehouse"></i> Hàng tồn Kho</a>
-                <a href="productList"><i class="fas fa-home"></i> Về trang chủ</a>
+                <c:choose>
+                    <c:when test="${sessionScope.acc != null && sessionScope.acc.role_id == 4}">
+                        <a href="manager"><i class="fas fa-home"></i> Về trang chủ</a>
+                    </c:when>
+                    <c:when test="${sessionScope.acc != null && sessionScope.acc.role_id == 6}">
+                        <a href="manager-product"><i class="fas fa-home"></i> Về trang chủ</a>
+                    </c:when>  
+                    <c:otherwise>
+                        <a href="productList"><i class="fas fa-home"></i> Về trang chủ</a>
+                    </c:otherwise>
+                </c:choose>
             </nav>
         </div>
         <div class="main-content" id="main-content">
@@ -344,72 +351,84 @@
         </div>
     </body>
     <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.querySelector('.inventory-filter-form');
-    const table = document.querySelector('table');
-    const rows = table.querySelectorAll('tbody tr');
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.querySelector('.inventory-filter-form');
+            const table = document.querySelector('table');
+            const rows = table.querySelectorAll('tbody tr');
 
-    function parseNumber(str) {
-        if (!str) return 0;
-        return parseInt(str.replace(/[^\d]/g, '')) || 0;
-    }
-
-    function filterRows() {
-        const name = form.name.value.trim().toLowerCase();
-        const stockVal = form.stock.value;
-        const priceMin = parseNumber(form.price_min.value);
-        const priceMax = parseNumber(form.price_max.value);
-        const totalMin = parseNumber(form.total_min.value);
-        const totalMax = parseNumber(form.total_max.value);
-        const dateFrom = form.date_from.value;
-        const dateTo = form.date_to.value;
-
-        rows.forEach(row => {
-            const tds = row.querySelectorAll('td');
-            if (tds.length < 7) return;
-            let show = true;
-            // Tên sản phẩm
-            const rowName = tds[1].innerText.trim().toLowerCase();
-            if (name && !rowName.includes(name)) show = false;
-            // Số lượng tồn kho
-            const rowStock = parseNumber(tds[3].innerText);
-            if (stockVal === '0' && rowStock !== 0) show = false;
-            if (stockVal === 'lt10' && !(rowStock < 10 && rowStock > 0)) show = false;
-            if (stockVal === 'gte10' && rowStock < 10) show = false;
-            // Giá
-            const rowPrice = parseNumber(tds[4].innerText);
-            if (priceMin && rowPrice < priceMin) show = false;
-            if (priceMax && rowPrice > priceMax) show = false;
-            // Tổng giá trị tồn kho
-            const rowTotal = parseNumber(tds[5].innerText);
-            if (totalMin && rowTotal < totalMin) show = false;
-            if (totalMax && rowTotal > totalMax) show = false;
-            // Ngày nhập kho
-            const rowDate = tds[6].innerText.trim();
-            if (dateFrom && rowDate !== '-') {
-                const dFrom = new Date(dateFrom);
-                const dRow = rowDate.split('/').reverse().join('-');
-                if (new Date(dRow) < dFrom) show = false;
+            function parseNumber(str) {
+                if (!str)
+                    return 0;
+                return parseInt(str.replace(/[^\d]/g, '')) || 0;
             }
-            if (dateTo && rowDate !== '-') {
-                const dTo = new Date(dateTo);
-                const dRow = rowDate.split('/').reverse().join('-');
-                if (new Date(dRow) > dTo) show = false;
+
+            function filterRows() {
+                const name = form.name.value.trim().toLowerCase();
+                const stockVal = form.stock.value;
+                const priceMin = parseNumber(form.price_min.value);
+                const priceMax = parseNumber(form.price_max.value);
+                const totalMin = parseNumber(form.total_min.value);
+                const totalMax = parseNumber(form.total_max.value);
+                const dateFrom = form.date_from.value;
+                const dateTo = form.date_to.value;
+
+                rows.forEach(row => {
+                    const tds = row.querySelectorAll('td');
+                    if (tds.length < 7)
+                        return;
+                    let show = true;
+                    // Tên sản phẩm
+                    const rowName = tds[1].innerText.trim().toLowerCase();
+                    if (name && !rowName.includes(name))
+                        show = false;
+                    // Số lượng tồn kho
+                    const rowStock = parseNumber(tds[3].innerText);
+                    if (stockVal === '0' && rowStock !== 0)
+                        show = false;
+                    if (stockVal === 'lt10' && !(rowStock < 10 && rowStock > 0))
+                        show = false;
+                    if (stockVal === 'gte10' && rowStock < 10)
+                        show = false;
+                    // Giá
+                    const rowPrice = parseNumber(tds[4].innerText);
+                    if (priceMin && rowPrice < priceMin)
+                        show = false;
+                    if (priceMax && rowPrice > priceMax)
+                        show = false;
+                    // Tổng giá trị tồn kho
+                    const rowTotal = parseNumber(tds[5].innerText);
+                    if (totalMin && rowTotal < totalMin)
+                        show = false;
+                    if (totalMax && rowTotal > totalMax)
+                        show = false;
+                    // Ngày nhập kho
+                    const rowDate = tds[6].innerText.trim();
+                    if (dateFrom && rowDate !== '-') {
+                        const dFrom = new Date(dateFrom);
+                        const dRow = rowDate.split('/').reverse().join('-');
+                        if (new Date(dRow) < dFrom)
+                            show = false;
+                    }
+                    if (dateTo && rowDate !== '-') {
+                        const dTo = new Date(dateTo);
+                        const dRow = rowDate.split('/').reverse().join('-');
+                        if (new Date(dRow) > dTo)
+                            show = false;
+                    }
+                    row.style.display = show ? '' : 'none';
+                });
             }
-            row.style.display = show ? '' : 'none';
+
+            // Lọc khi thay đổi input
+            form.addEventListener('input', filterRows);
+            form.addEventListener('change', filterRows);
+            // Lọc khi submit (ngăn reload)
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                filterRows();
+            });
+            // Lọc ngay khi load trang nếu có giá trị
+            filterRows();
         });
-    }
-
-    // Lọc khi thay đổi input
-    form.addEventListener('input', filterRows);
-    form.addEventListener('change', filterRows);
-    // Lọc khi submit (ngăn reload)
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        filterRows();
-    });
-    // Lọc ngay khi load trang nếu có giá trị
-    filterRows();
-});
-</script>
-</html> 
+    </script>
+</html>

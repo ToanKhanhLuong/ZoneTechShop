@@ -68,7 +68,7 @@
 
             /* Sidebar Styles */
             .sidebar {
-                position: fixed;
+position: fixed;
                 top: 0;
                 left: 0;
                 height: 100vh;
@@ -163,7 +163,7 @@
                 transition: all 0.3s ease;
                 box-shadow: var(--shadow-md);
                 font-size: 18px;
-            }
+}
 
             .toggle-btn:hover {
                 background: var(--primary-color);
@@ -255,7 +255,7 @@
                 padding: 12px 24px;
                 border-radius: 10px;
                 font-weight: 600;
-                transition: all 0.3s ease;
+transition: all 0.3s ease;
                 display: flex;
                 align-items: center;
                 gap: 8px;
@@ -346,7 +346,7 @@
                 position: relative;
                 padding-top: 60%;
                 overflow: hidden;
-                background: var(--bg-secondary);
+background: var(--bg-secondary);
             }
 
             .product-image {
@@ -444,7 +444,7 @@
                 grid-template-columns: repeat(2, 1fr);
                 gap: 12px;
                 margin-bottom: 20px;
-                padding: 16px;
+padding: 16px;
                 background: var(--bg-secondary);
                 border-radius: 12px;
                 border: 1px solid var(--border-light);
@@ -542,7 +542,7 @@
             }
 
             .btn-primary:hover {
-                background: linear-gradient(135deg, var(--primary-hover), var(--primary-color));
+background: linear-gradient(135deg, var(--primary-hover), var(--primary-color));
                 transform: translateY(-2px);
                 box-shadow: var(--shadow-lg);
             }
@@ -651,7 +651,7 @@
         </style>
     </head>
     <body>
-        <!-- Toggle Button -->
+<!-- Toggle Button -->
 
 
         <!-- Sidebar Menu -->
@@ -674,6 +674,7 @@
                 <a href="manager-supplier"><i class="fas fa-truck"></i> Nhà cung cấp</a>
                 <a href="warehouse-management"><i class="fas fa-warehouse"></i> Quản lý kho</a>
                 <a href="ManagerImportBillServlet"><i class="fas fa-file-invoice"></i> Nhập bill</a>
+                <a href="statistics"><i class="fas fa-chart-line"></i> Thống kê</a>
                 <a href="inventory"><i class="fas fa-warehouse"></i> Hàng tồn Kho</a>
                 <a href="LoginControl?service=logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
             </nav>
@@ -707,7 +708,7 @@
                             <select class="form-select" id="categoryFilter" name="categoryId" onchange="submitForm()">
                                 <option value="">Tất cả danh mục</option>
                                 <c:forEach items="${categories}" var="category">
-                                    <option value="${category.category_id}" ${param.categoryId == category.category_id ? 'selected' : ''}>
+<option value="${category.category_id}" ${param.categoryId == category.category_id ? 'selected' : ''}>
                                         ${category.name}
                                     </option>
                                 </c:forEach>
@@ -755,7 +756,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
                 </div>
                 <% session.removeAttribute("successMessage"); %>
-            </c:if>
+</c:if>
 
             <!-- Error Message -->
             <c:if test="${not empty sessionScope.errorMessage}">
@@ -805,7 +806,7 @@
                                         <span class="detail-value">${p.category.name}</span>
                                     </div>
                                     <div class="detail-item">
-                                        <span class="detail-label">Thương hiệu</span>
+<span class="detail-label">Thương hiệu</span>
                                         <span class="detail-value">${p.brand.name}</span>
                                     </div>
                                     <div class="detail-item">
@@ -854,7 +855,7 @@
                     <c:if test="${page > 1}">
                         <li class="page-item">
                             <a class="page-link" href="${urlBase}page=${page-1}" aria-label="Previous">
-                                <span aria-hidden="true">&laquo;</span>
+<span aria-hidden="true">&laquo;</span>
                             </a>
                         </li>
                     </c:if>
@@ -903,7 +904,7 @@
                                                 }
 
 // Hàm deleteProduct: Xử lý việc xóa sản phẩm với xác nhận từ người dùng
-                                                function deleteProduct(id, name) {
+function deleteProduct(id, name) {
                                                     console.log("id: ", id);
 
                                                     // Tạo dialog xác nhận xóa sản phẩm
@@ -943,7 +944,7 @@
                                                     const modal = new bootstrap.Modal(modalElement);
 
                                                     // Gán sự kiện khi người dùng xác nhận xóa
-                                                    modalElement.querySelector('#confirmDeleteBtn').addEventListener('click', function () {
+modalElement.querySelector('#confirmDeleteBtn').addEventListener('click', function () {
                                                         confirmDelete(id);
                                                     });
 
@@ -988,7 +989,7 @@
                                                     });
 
                                                     submitForm();
-                                                }
+}
 
 // Hàm searchProducts: Tìm kiếm sản phẩm theo từ khóa
                                                 function searchProducts() {
@@ -1026,8 +1027,7 @@
 // Hàm updateSearchResults: Hiển thị thông báo không có kết quả khi tìm kiếm
                                                 function updateSearchResults(count, searchTerm) {
                                                     let noResultsDiv = document.getElementById('noResults');
-
-                                                    if (count === 0 && searchTerm !== '') {
+if (count === 0 && searchTerm !== '') {
                                                         if (!noResultsDiv) {
                                                             noResultsDiv = document.createElement('div');
                                                             noResultsDiv.id = 'noResults';
@@ -1061,7 +1061,7 @@
                                                             this.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjFGNUY5Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDOTQuNDc3MiA3MCA5MCA3NC40NzcyIDkwIDgwVjEyMEM5MCAxMjUuNTIzIDk0LjQ3NzIgMTMwIDEwMCAxMzBIMTIwQzEyNS41MjMgMTMwIDEzMCAxMjUuNTIzIDEzMCAxMjBWODBDMTMwIDc0LjQ3NzIgMTI1LjUyMyA3MCAxMjAgNzBIMTAwWiIgZmlsbD0iIzk0QTNCOCIvPgo8Y2lyY2xlIGN4PSIxMDUiIGN5PSI4NSIgcj0iNSIgZmlsbD0iI0Y4RkFGQyIvPgo8cGF0aCBkPSJNOTUgMTA1TDEwNSA5NUwxMTUgMTA1TDEyNSA5NVYxMjBIOTVWMTA1WiIgZmlsbD0iI0Y4RkFGQyIvPgo8L3N2Zz4K';
                                                             this.style.opacity = '0.7';
                                                         });
-                                                    });
+});
 
                                                     // Quan sát sự xuất hiện của các phần tử sản phẩm khi cuộn trang
                                                     const observerOptions = {
@@ -1103,7 +1103,7 @@
                                                     if (e.key === 'Escape') {
                                                         const searchInput = document.getElementById('searchInput');
                                                         if (searchInput === document.activeElement) {
-                                                            searchInput.value = '';
+searchInput.value = '';
                                                             searchProducts();
                                                             searchInput.blur();
                                                         }

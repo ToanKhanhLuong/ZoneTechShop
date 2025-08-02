@@ -379,7 +379,7 @@
                 <li><a href="manager" class="sidebar-home"><i class="fas fa-home"></i> Home</a></li>
                 <li><a href="manager?service=ordermanage" class="active"><i class="fas fa-box"></i> Đơn hàng</a></li>
                 <li><a href="manager?service=shippingmanage"><i class="fas fa-shipping-fast"></i> Vận chuyển</a></li>
-                <li><a href="#warehouse"><i class="fas fa-warehouse"></i> Kho hàng</a></li>
+                <li><a href="inventory"><i class="fas fa-warehouse"></i> Kho hàng</a></li>
                 <li><a href="#promotion"><i class="fas fa-gift"></i> Khuyến mãi</a></li>
                 <li><a href="#staff"><i class="fas fa-users"></i> Nhân viên & Thống kê</a></li>
                 <li><a href="<%= request.getContextPath() %>/manager-notification?action=dashboard"><i class="fas fa-bell"></i> Thông báo hết hàng <span id="notificationCount" class="badge bg-danger ms-1" style="display: none;">0</span></a></li>
