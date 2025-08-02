@@ -42,10 +42,15 @@ public class ManagerNotificationDAO extends DBContext{
     }
     
     /**
-     * Lấy tất cả thông báo pending (chưa xử lý)
+     * Lấy tất cả thông báo pending (chưa xử lý) với số điện thoại người dùng
      */
     public List<ManagerNotification> getPendingNotifications() {
-        String sql = "SELECT * FROM ManagerNotifications WHERE status = 'pending' ORDER BY created_at DESC";
+        String sql = "SELECT mn.*, u.phone as user_phone " +
+                    "FROM ManagerNotifications mn " +
+                    "LEFT JOIN Orders o ON mn.order_id = o.order_id " +
+                    "LEFT JOIN Users u ON o.user_id = u.user_id " +
+                    "WHERE mn.status = 'pending' " +
+                    "ORDER BY mn.created_at DESC";
         List<ManagerNotification> notifications = new ArrayList<>();
         
         try (
@@ -66,10 +71,15 @@ public class ManagerNotificationDAO extends DBContext{
     }
     
     /**
-     * Lấy tất cả thông báo theo trạng thái
+     * Lấy tất cả thông báo theo trạng thái với số điện thoại người dùng
      */
     public List<ManagerNotification> getNotificationsByStatus(String status) {
-        String sql = "SELECT * FROM ManagerNotifications WHERE status = ? ORDER BY created_at DESC";
+        String sql = "SELECT mn.*, u.phone as user_phone " +
+                    "FROM ManagerNotifications mn " +
+                    "LEFT JOIN Orders o ON mn.order_id = o.order_id " +
+                    "LEFT JOIN Users u ON o.user_id = u.user_id " +
+                    "WHERE mn.status = ? " +
+                    "ORDER BY mn.created_at DESC";
         List<ManagerNotification> notifications = new ArrayList<>();
         
         try (
@@ -134,10 +144,35 @@ public class ManagerNotificationDAO extends DBContext{
     }
     
     /**
-     * Lấy thông báo theo ID
+     * Đánh dấu thông báo đã được hủy (cancelled)
+     */
+    public boolean cancelNotification(int notificationId) {
+        String sql = "UPDATE ManagerNotifications SET status = 'cancelled', resolved_at = ? WHERE id = ?";
+        
+        try (
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            
+            ps.setTimestamp(1, new Timestamp(new Date().getTime()));
+            ps.setInt(2, notificationId);
+            
+            return ps.executeUpdate() > 0;
+            
+        } catch (SQLException e) {
+            System.err.println("Error cancelling notification: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    /**
+     * Lấy thông báo theo ID với số điện thoại người dùng
      */
     public ManagerNotification getNotificationById(int notificationId) {
-        String sql = "SELECT * FROM ManagerNotifications WHERE id = ?";
+        String sql = "SELECT mn.*, u.phone as user_phone " +
+                    "FROM ManagerNotifications mn " +
+                    "LEFT JOIN Orders o ON mn.order_id = o.order_id " +
+                    "LEFT JOIN Users u ON o.user_id = u.user_id " +
+                    "WHERE mn.id = ?";
         
         try (
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -213,6 +248,12 @@ public class ManagerNotificationDAO extends DBContext{
         notification.setStatus(rs.getString("status"));
         notification.setCreatedAt(rs.getTimestamp("created_at"));
         
+        // Lấy số điện thoại người dùng từ join với bảng account
+        String userPhone = rs.getString("user_phone");
+        if (userPhone != null) {
+            notification.setUserPhone(userPhone);
+        }
+        
         Timestamp acknowledgedAt = rs.getTimestamp("acknowledged_at");
         if (acknowledgedAt != null) {
             notification.setAcknowledgedAt(acknowledgedAt);
@@ -224,5 +265,80 @@ public class ManagerNotificationDAO extends DBContext{
         }
         
         return notification;
+    }
+    
+    /**
+     * Hàm main để test các chức năng của ManagerNotificationDAO
+     */
+    public static void main(String[] args) {
+        ManagerNotificationDAO dao = new ManagerNotificationDAO();
+        
+        System.out.println("=== TESTING MANAGER NOTIFICATION DAO ===");
+        
+        // Test 1: Tạo thông báo mới
+        System.out.println("\n1. Testing createNotification:");
+        ManagerNotification testNotification = new ManagerNotification();
+        testNotification.setOrderId(1180);
+        testNotification.setProductId(1);
+        testNotification.setProductName("Laptop Gaming ASUS ROG");
+        testNotification.setRequiredQuantity(5);
+        testNotification.setCurrentStock(2);
+        testNotification.setNotificationType("low_stock");
+        testNotification.setStatus("pending");
+        testNotification.setCreatedAt(new Date());
+        
+        boolean created = dao.createNotification(testNotification);
+        System.out.println("Notification created: " + created);
+        
+        // Test 2: Lấy thông báo pending
+        System.out.println("\n2. Testing getPendingNotifications:");
+        List<ManagerNotification> pendingNotifications = dao.getPendingNotifications();
+        System.out.println("Pending notifications count: " + pendingNotifications.size());
+        for (ManagerNotification notification : pendingNotifications) {
+            System.out.println("- ID: " + notification.getId() + 
+                             ", Product: " + notification.getProductName() + 
+                             ", Status: " + notification.getStatus() +
+                             ", User Phone: " + notification.getUserPhone());
+        }
+        
+        // Test 3: Đếm số thông báo pending
+        System.out.println("\n3. Testing getPendingNotificationCount:");
+        int pendingCount = dao.getPendingNotificationCount();
+        System.out.println("Total pending notifications: " + pendingCount);
+        
+        // Test 4: Lấy thông báo theo status
+        System.out.println("\n4. Testing getNotificationsByStatus:");
+        List<ManagerNotification> resolvedNotifications = dao.getNotificationsByStatus("resolved");
+        System.out.println("Resolved notifications count: " + resolvedNotifications.size());
+        
+        // Test 5: Nếu có thông báo pending, test acknowledge
+        if (!pendingNotifications.isEmpty()) {
+            System.out.println("\n5. Testing acknowledgeNotification:");
+            int firstNotificationId = pendingNotifications.get(0).getId();
+            boolean acknowledged = dao.acknowledgeNotification(firstNotificationId);
+            System.out.println("Notification acknowledged: " + acknowledged);
+            
+            // Kiểm tra lại sau khi acknowledge
+            ManagerNotification updatedNotification = dao.getNotificationById(firstNotificationId);
+            if (updatedNotification != null) {
+                System.out.println("Updated status: " + updatedNotification.getStatus());
+            }
+        }
+        
+        // Test 6: Test resolve notification
+        if (!pendingNotifications.isEmpty()) {
+            System.out.println("\n6. Testing resolveNotification:");
+            int secondNotificationId = pendingNotifications.size() > 1 ? 
+                pendingNotifications.get(1).getId() : pendingNotifications.get(0).getId();
+            boolean resolved = dao.resolveNotification(secondNotificationId);
+            System.out.println("Notification resolved: " + resolved);
+        }
+        
+        // Test 7: Xóa thông báo cũ
+        System.out.println("\n7. Testing deleteOldNotifications:");
+        boolean deleted = dao.deleteOldNotifications();
+        System.out.println("Old notifications deleted: " + deleted);
+        
+        System.out.println("\n=== TESTING COMPLETED ===");
     }
 } 

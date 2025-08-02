@@ -374,7 +374,7 @@ function createManagerNotification(orderId, stockItems) {
         fetch('manager-notification', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
+                'Content-Type': 'application/x-www-form-urlencoded'
             },
             body: formData
         })

@@ -148,6 +148,8 @@
                             icon: "success",
                             timer: 2000,
                             showConfirmButton: false
+                    }).then(() => {
+                        location.reload();
                     });
                     } else {
                     Swal.fire({
@@ -196,6 +198,8 @@
                             icon: "success",
                             timer: 2000,
                             showConfirmButton: false
+                    }).then(() => {
+                        location.reload();
                     });
                     } else {
                     Swal.fire({

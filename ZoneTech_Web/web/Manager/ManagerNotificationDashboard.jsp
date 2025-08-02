@@ -250,6 +250,12 @@
             text-shadow: 0 1px 2px rgba(0,0,0,0.3);
         }
 
+        .status-cancelled {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
         .notification-type {
             padding: 4px 8px;
             border-radius: 4px;
@@ -311,6 +317,15 @@
 
         .btn-success:hover {
             background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
         }
 
         .btn-light {
@@ -502,6 +517,10 @@
                         <div class="stats-number">${resolvedNotifications.size()}</div>
                         <div class="stats-label">Đã xử lý</div>
                     </div>
+                    <div class="stats-card">
+                        <div class="stats-number">${cancelledNotifications.size()}</div>
+                        <div class="stats-label">Đã hủy</div>
+                    </div>
                 </div>
 
                 <!-- Pending Notifications -->
@@ -538,6 +557,9 @@
                                 <div class="col-md-6">
                                     <p class="mb-1"><strong>Đơn hàng:</strong> #${notification.orderId}</p>
                                     <p class="mb-1"><strong>Cần:</strong> ${notification.requiredQuantity}</p>
+                                    <c:if test="${not empty notification.userPhone}">
+                                        <p class="mb-1"><strong>SĐT khách hàng:</strong> ${notification.userPhone}</p>
+                                    </c:if>
                                 </div>
                                 <div class="col-md-6">
                                     <p class="mb-1"><strong>Có trong kho:</strong> ${notification.currentStock}</p>
@@ -551,6 +573,9 @@
                             </button>
                             <button class="btn btn-sm btn-success" onclick="resolveNotification(${notification.id})">
                                 <i class="fas fa-check"></i>Đã xử lý
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="cancelOrder(${notification.orderId}, ${notification.id})">
+                                <i class="fas fa-times"></i>Huỷ đơn
                             </button>
                         </div>
                     </div>
@@ -584,6 +609,9 @@
                                     <div class="col-md-6">
                                         <p class="mb-1"><strong>Đơn hàng:</strong> #${notification.orderId}</p>
                                         <p class="mb-1"><strong>Cần:</strong> ${notification.requiredQuantity}</p>
+                                        <c:if test="${not empty notification.userPhone}">
+                                            <p class="mb-1"><strong>SĐT khách hàng:</strong> ${notification.userPhone}</p>
+                                        </c:if>
                                     </div>
                                     <div class="col-md-6">
                                         <p class="mb-1"><strong>Có trong kho:</strong> ${notification.currentStock}</p>
@@ -594,6 +622,9 @@
                             <div class="notification-actions">
                                 <button class="btn btn-sm btn-success" onclick="resolveNotification(${notification.id})">
                                     <i class="fas fa-check"></i>Đã xử lý
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="cancelOrder(${notification.orderId}, ${notification.id})">
+                                    <i class="fas fa-times"></i>Huỷ đơn
                                 </button>
                             </div>
                         </div>
@@ -628,6 +659,51 @@
                                     <div class="col-md-6">
                                         <p class="mb-1"><strong>Đơn hàng:</strong> #${notification.orderId}</p>
                                         <p class="mb-1"><strong>Cần:</strong> ${notification.requiredQuantity}</p>
+                                        <c:if test="${not empty notification.userPhone}">
+                                            <p class="mb-1"><strong>SĐT khách hàng:</strong> ${notification.userPhone}</p>
+                                        </c:if>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><strong>Có trong kho:</strong> ${notification.currentStock}</p>
+                                        <p class="mb-1"><strong>Thiếu:</strong> ${notification.requiredQuantity - notification.currentStock}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </c:forEach>
+                </c:if>
+
+                <!-- Cancelled Notifications -->
+                <c:if test="${not empty cancelledNotifications}">
+                    <div class="section-header">
+                        <h3><i class="fas fa-times-circle"></i> Thông báo đã hủy</h3>
+                    </div>
+                    
+                    <c:forEach var="notification" items="${cancelledNotifications}">
+                        <div class="notification-card">
+                            <div class="notification-header">
+                                <div>
+                                    <span class="status-badge status-cancelled">Đã hủy</span>
+                                    <span class="notification-type type-${notification.notificationType} ms-2">
+                                        ${notification.notificationType == 'out_of_stock' ? 'Hết hàng' : 'Sắp hết'}
+                                    </span>
+                                </div>
+                                <small class="text-muted">
+                                    Đã hủy: <fmt:formatDate value="${notification.resolvedAt}" pattern="dd/MM/yyyy HH:mm"/>
+                                </small>
+                            </div>
+                            <div class="notification-content">
+                                <h6 class="mb-2">
+                                    <i class="fas fa-box me-2"></i>
+                                    ${notification.productName}
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><strong>Đơn hàng:</strong> #${notification.orderId}</p>
+                                        <p class="mb-1"><strong>Cần:</strong> ${notification.requiredQuantity}</p>
+                                        <c:if test="${not empty notification.userPhone}">
+                                            <p class="mb-1"><strong>SĐT khách hàng:</strong> ${notification.userPhone}</p>
+                                        </c:if>
                                     </div>
                                     <div class="col-md-6">
                                         <p class="mb-1"><strong>Có trong kho:</strong> ${notification.currentStock}</p>
@@ -740,6 +816,59 @@
                     title: 'Lỗi!',
                     text: 'Có lỗi xảy ra khi kết nối đến server.'
                 });
+            });
+        }
+
+        // Huỷ đơn hàng
+        function cancelOrder(orderId, notificationId) {
+            console.log(`Test: ${orderId}`)
+            Swal.fire({
+                title: 'Xác nhận huỷ đơn hàng',
+                text: `Bạn có chắc chắn muốn huỷ đơn hàng #${orderId}?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Huỷ đơn',
+                cancelButtonText: 'Không'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch('<%= request.getContextPath() %>/manager-notification?action=cancel-order', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: 'orderId=' + orderId + '&notificationId=' + notificationId
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công!',
+                                text: 'Đã huỷ đơn hàng thành công.',
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi!',
+                                text: data.message || 'Có lỗi xảy ra khi huỷ đơn hàng.'
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: 'Có lỗi xảy ra khi kết nối đến server.'
+                        });
+                    });
+                }
             });
         }
 

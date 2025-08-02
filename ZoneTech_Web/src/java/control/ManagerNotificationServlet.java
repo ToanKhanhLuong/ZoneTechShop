@@ -1,6 +1,7 @@
 package control;
 
 import dao.ManagerNotificationDAO;
+import dao.OrderDao;
 import entity.ManagerNotification;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -49,6 +50,8 @@ public class ManagerNotificationServlet extends HttpServlet {
                 createNotification(request, response);
             } else if ("dashboard".equals(action)) {
                 showDashboard(request, response);
+            } else if ("cancel-order".equals(action)) {
+                cancelOrder(request, response);
             } else {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 sendErrorResponse(response, "Invalid action");
@@ -202,12 +205,59 @@ public class ManagerNotificationServlet extends HttpServlet {
         List<ManagerNotification> pendingNotifications = notificationDAO.getPendingNotifications();
         List<ManagerNotification> acknowledgedNotifications = notificationDAO.getNotificationsByStatus("acknowledged");
         List<ManagerNotification> resolvedNotifications = notificationDAO.getNotificationsByStatus("resolved");
+        List<ManagerNotification> cancelledNotifications = notificationDAO.getNotificationsByStatus("cancelled");
         
         request.setAttribute("pendingNotifications", pendingNotifications);
         request.setAttribute("acknowledgedNotifications", acknowledgedNotifications);
         request.setAttribute("resolvedNotifications", resolvedNotifications);
+        request.setAttribute("cancelledNotifications", cancelledNotifications);
         
         request.getRequestDispatcher("Manager/ManagerNotificationDashboard.jsp").forward(request, response);
+    }
+
+    /**
+     * Huỷ đơn hàng
+     */
+    private void cancelOrder(HttpServletRequest request, HttpServletResponse response) 
+            throws IOException {
+        String orderIdStr = request.getParameter("orderId");
+        String notificationIdStr = request.getParameter("notificationId");
+        
+        if (orderIdStr == null || orderIdStr.trim().isEmpty()) {
+            sendErrorResponse(response, "Missing orderId");
+            return;
+        }
+        
+        try {
+            int orderId = Integer.parseInt(orderIdStr);
+            int notificationId = notificationIdStr != null ? Integer.parseInt(notificationIdStr) : 0;
+            
+            // Create OrderDao instance
+            OrderDao orderDao = new OrderDao();
+            
+            // Cập nhật trạng thái đơn hàng thành "Cancelled"
+            boolean orderCancelled = orderDao.updateOrderStatus(orderId, "Cancelled");
+            
+            JsonObject result = new JsonObject();
+            
+            if (orderCancelled) {
+                // Nếu có notificationId, cập nhật thông báo thành cancelled
+                if (notificationId > 0) {
+                    notificationDAO.cancelNotification(notificationId);
+                }
+                
+                result.addProperty("success", true);
+                result.addProperty("message", "Order cancelled successfully");
+            } else {
+                result.addProperty("success", false);
+                result.addProperty("message", "Failed to cancel order");
+            }
+            
+            sendJsonResponse(response, result);
+            
+        } catch (NumberFormatException e) {
+            sendErrorResponse(response, "Invalid orderId or notificationId");
+        }
     }
 
     /**
