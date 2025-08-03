@@ -519,6 +519,38 @@
                 box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
             }
 
+            .order-cancellation-reason {
+                margin-top: 15px;
+                padding: 15px;
+                background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 193, 7, 0.05));
+                border-radius: 12px;
+                border-left: 4px solid #ffc107;
+                box-shadow: 0 2px 8px rgba(255, 193, 7, 0.2);
+                transition: all 0.3s ease;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .order-cancellation-reason::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 193, 7, 0.1), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .order-cancellation-reason:hover::before {
+                left: 100%;
+            }
+
+            .order-cancellation-reason:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+            }
+
             .empty-state {
                 text-align: center;
                 padding: 80px 20px;
@@ -771,6 +803,19 @@
                                                 </div>
                                             </c:if>
 
+                                            <!-- Hiển thị lý do hủy cho đơn hàng đã hủy -->
+                                            <c:if test="${(order.status == 'Cancelled' || order.status == 'Canceled') && deliveryOrdersMap[order.orderId] != null && deliveryOrdersMap[order.orderId].deliveryTitle != null}">
+                                                <div class="order-cancellation-reason">
+                                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                                        <i class="fa fa-exclamation-triangle" style="color: #ffc107;"></i>
+                                                        <strong style="color: #856404;">Lý do hủy đơn hàng:</strong>
+                                                    </div>
+                                                    <div style="color: #856404; font-size: 14px; line-height: 1.4;">
+                                                        ${deliveryOrdersMap[order.orderId].deliveryTitle}
+                                                    </div>
+                                                </div>
+                                            </c:if>
+                                            
                                             <div class="order-actions">
                                                 <a href="orderDetail?orderId=${order.orderId}" class="order-btn">
                                                     <i class="fa fa-eye"></i> Xem chi tiết

@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ArrayList;
+import util.JsonUtils;
 
 /**
  *
@@ -132,7 +133,7 @@ public class OrderPackingServlet extends HttpServlet {
                     // Không đủ stock, trả về lỗi JSON cho AJAX
                     response.setContentType("application/json;charset=UTF-8");
                     String errorMessage = "Không thể đóng gói! Sản phẩm hết hàng: " + String.join(", ", outOfStockProducts);
-                    response.getWriter().write("{\"success\": false, \"message\": \"" + errorMessage + "\"}");
+                    response.getWriter().write(JsonUtils.createJsonResponse(false, errorMessage));
                     return; // Dừng xử lý, không đóng gói
                 }
                 
@@ -154,7 +155,7 @@ public class OrderPackingServlet extends HttpServlet {
                 // ========================================
                 response.setContentType("application/json;charset=UTF-8");
                 String successMessage = (ok ? "Đóng gói thành công!" : "Không thể cập nhật trạng thái!");
-                response.getWriter().write("{\"success\": " + ok + ", \"message\": \"" + successMessage + "\"}");
+                response.getWriter().write(JsonUtils.createJsonResponse(ok, successMessage));
                 return;
             }
             // Xử lý gửi shipper: cập nhật trạng thái ReadyToShip
@@ -169,7 +170,45 @@ public class OrderPackingServlet extends HttpServlet {
                 OrderDao orderDao = new OrderDao();
                 boolean ok = orderDao.updateOrderStatus(orderId, "ReadyToShip");
                 response.setContentType("application/json;charset=UTF-8");
-                response.getWriter().write("{\"success\": " + ok + ", \"message\": \"" + (ok ? "" : "Không thể cập nhật trạng thái!") + "\"}");
+                String message = (ok ? "" : "Không thể cập nhật trạng thái!");
+                response.getWriter().write(JsonUtils.createJsonResponse(ok, message));
+                return;
+            }
+            
+            // Xử lý lấy action note từ Manager
+            if ("getActionNote".equals(service)) {
+                System.out.println("getActionNote service called");
+                String orderIdStr = request.getParameter("orderId");
+                System.out.println("orderIdStr from request: " + orderIdStr);
+                
+                if (orderIdStr == null || orderIdStr.trim().isEmpty()) {
+                    System.out.println("orderId is null or empty");
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"success\": false, \"message\": \"Thiếu orderId!\"}");
+                    return;
+                }
+                
+                try {
+                    int orderId = Integer.parseInt(orderIdStr);
+                    System.out.println("Parsed orderId: " + orderId);
+                    
+                    dao.ManagerNotificationDAO notificationDAO = new dao.ManagerNotificationDAO();
+                    entity.ManagerNotification notification = notificationDAO.getNotificationByOrderId(orderId);
+                    System.out.println("Notification found: " + (notification != null));
+                    
+                    response.setContentType("application/json;charset=UTF-8");
+                    if (notification != null && notification.getActionNote() != null && !notification.getActionNote().trim().isEmpty()) {
+                        System.out.println("Action note found: " + notification.getActionNote());
+                        response.getWriter().write(JsonUtils.createActionNoteResponse(true, notification.getActionNote()));
+                    } else {
+                        System.out.println("No action note found");
+                        response.getWriter().write(JsonUtils.createJsonResponse(false, "Không có ghi chú cho đơn hàng này."));
+                    }
+                } catch (NumberFormatException e) {
+                    System.out.println("Error parsing orderId: " + e.getMessage());
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"success\": false, \"message\": \"OrderId không hợp lệ!\"}");
+                }
                 return;
             }
             // ========================================
@@ -181,15 +220,66 @@ public class OrderPackingServlet extends HttpServlet {
                 OrderItemDao orderItemDao = new OrderItemDao();
                 ProductDAO productDAO = new ProductDAO();
                 
+                // Lấy tham số filter từ request
+                String statusFilter = request.getParameter("status");
+                
                 // Lấy danh sách đơn hàng theo từng trạng thái
-                List<OrderWithUserInfo> confirmedOrders = orderDao.getOrdersWithUserInfoByStatus("Pending"); // Đơn hàng chờ đóng gói
+                List<OrderWithUserInfo> pendingOrders = orderDao.getOrdersWithUserInfoByStatus("Pending"); // Đơn hàng chờ xử lý
+                List<OrderWithUserInfo> confirmedOrders = orderDao.getOrdersWithUserInfoByStatus("Confirmed"); // Đơn hàng đã được khách hàng xác nhận, chờ đóng gói
                 List<OrderWithUserInfo> packedOrders = orderDao.getOrdersWithUserInfoByStatus("Packed"); // Đơn hàng đã đóng gói
                 List<OrderWithUserInfo> shippingOrders = orderDao.getOrdersWithUserInfoByStatus("Shipping"); // Đơn hàng đang giao
+                List<OrderWithUserInfo> cancelledOrders = orderDao.getOrdersWithUserInfoByStatus("Cancelled"); // Đơn hàng đã bị hủy
+                
+                // Xử lý filter theo trạng thái nếu có
+                if (statusFilter != null && !statusFilter.trim().isEmpty()) {
+                    switch (statusFilter.toLowerCase()) {
+                        case "pending":
+                            pendingOrders = pendingOrders != null ? pendingOrders : new java.util.ArrayList<>();
+                            confirmedOrders = new java.util.ArrayList<>();
+                            packedOrders = new java.util.ArrayList<>();
+                            shippingOrders = new java.util.ArrayList<>();
+                            cancelledOrders = new java.util.ArrayList<>();
+                            break;
+                        case "confirmed":
+                            pendingOrders = new java.util.ArrayList<>();
+                            confirmedOrders = confirmedOrders != null ? confirmedOrders : new java.util.ArrayList<>();
+                            packedOrders = new java.util.ArrayList<>();
+                            shippingOrders = new java.util.ArrayList<>();
+                            cancelledOrders = new java.util.ArrayList<>();
+                            break;
+                        case "packed":
+                            pendingOrders = new java.util.ArrayList<>();
+                            confirmedOrders = new java.util.ArrayList<>();
+                            packedOrders = packedOrders != null ? packedOrders : new java.util.ArrayList<>();
+                            shippingOrders = new java.util.ArrayList<>();
+                            cancelledOrders = new java.util.ArrayList<>();
+                            break;
+                        case "shipping":
+                            pendingOrders = new java.util.ArrayList<>();
+                            confirmedOrders = new java.util.ArrayList<>();
+                            packedOrders = new java.util.ArrayList<>();
+                            shippingOrders = shippingOrders != null ? shippingOrders : new java.util.ArrayList<>();
+                            cancelledOrders = new java.util.ArrayList<>();
+                            break;
+                        case "cancelled":
+                            pendingOrders = new java.util.ArrayList<>();
+                            confirmedOrders = new java.util.ArrayList<>();
+                            packedOrders = new java.util.ArrayList<>();
+                            shippingOrders = new java.util.ArrayList<>();
+                            cancelledOrders = cancelledOrders != null ? cancelledOrders : new java.util.ArrayList<>();
+                            break;
+                        default:
+                            // Hiển thị tất cả nếu không có filter hợp lệ
+                            break;
+                    }
+                }
                 
                 // Set các danh sách đơn hàng vào request để hiển thị trong JSP
+                request.setAttribute("pendingOrders", pendingOrders != null ? pendingOrders : new java.util.ArrayList<>());
                 request.setAttribute("confirmedOrders", confirmedOrders != null ? confirmedOrders : new java.util.ArrayList<>());
                 request.setAttribute("packedOrders", packedOrders != null ? packedOrders : new java.util.ArrayList<>());
                 request.setAttribute("shippingOrders", shippingOrders != null ? shippingOrders : new java.util.ArrayList<>());
+                request.setAttribute("cancelledOrders", cancelledOrders != null ? cancelledOrders : new java.util.ArrayList<>());
                 
                 // ========================================
                 // TẠO MAP CHỨA THÔNG TIN CHI TIẾT SẢN PHẨM CHO TỪNG ORDER
@@ -198,11 +288,37 @@ public class OrderPackingServlet extends HttpServlet {
                 Map<Integer, List<Map<String, Object>>> orderItemsMap = new HashMap<>();
                 dao.ProductStockDAO stockDAO = new dao.ProductStockDAO();
                 
-                // Xử lý đơn hàng chờ đóng gói - cần thêm thông tin stock để kiểm tra
+                // ========================================
+                // TẠO MAP CHỨA ACTION_NOTE TỪ MANAGER NOTIFICATIONS
+                // ========================================
+                // Map: orderId -> action_note
+                Map<Integer, String> orderActionNotesMap = new HashMap<>();
+                dao.ManagerNotificationDAO notificationDAO = new dao.ManagerNotificationDAO();
+                
+                // Xử lý đơn hàng chờ xử lý (Pending) - cần thêm thông tin stock để kiểm tra
+                for (OrderWithUserInfo order : pendingOrders) {
+                    List<OrderItem> items = orderItemDao.getOrderItemsByOrderId(order.getOrderId());
+                    // Sử dụng enrichOrderItemsWithStock để có thêm thông tin stock
+                    orderItemsMap.put(order.getOrderId(), enrichOrderItemsWithStock(items, productDAO, stockDAO));
+                    
+                    // Lấy action_note từ ManagerNotifications nếu có
+                    entity.ManagerNotification notification = notificationDAO.getNotificationByOrderId(order.getOrderId());
+                    if (notification != null && notification.getActionNote() != null && !notification.getActionNote().trim().isEmpty()) {
+                        orderActionNotesMap.put(order.getOrderId(), notification.getActionNote());
+                    }
+                }
+                
+                // Xử lý đơn hàng đã xác nhận (Confirmed) - cần thêm thông tin stock để kiểm tra
                 for (OrderWithUserInfo order : confirmedOrders) {
                     List<OrderItem> items = orderItemDao.getOrderItemsByOrderId(order.getOrderId());
                     // Sử dụng enrichOrderItemsWithStock để có thêm thông tin stock
                     orderItemsMap.put(order.getOrderId(), enrichOrderItemsWithStock(items, productDAO, stockDAO));
+                    
+                    // Lấy action_note từ ManagerNotifications nếu có
+                    entity.ManagerNotification notification = notificationDAO.getNotificationByOrderId(order.getOrderId());
+                    if (notification != null && notification.getActionNote() != null && !notification.getActionNote().trim().isEmpty()) {
+                        orderActionNotesMap.put(order.getOrderId(), notification.getActionNote());
+                    }
                 }
                 
                 // Xử lý đơn hàng đã đóng gói - không cần thông tin stock
@@ -217,8 +333,15 @@ public class OrderPackingServlet extends HttpServlet {
                     orderItemsMap.put(order.getOrderId(), enrichOrderItems(items, productDAO));
                 }
                 
+                // Xử lý đơn hàng đã hủy - không cần thông tin stock
+                for (OrderWithUserInfo order : cancelledOrders) {
+                    List<OrderItem> items = orderItemDao.getOrderItemsByOrderId(order.getOrderId());
+                    orderItemsMap.put(order.getOrderId(), enrichOrderItems(items, productDAO));
+                }
+                
                 // Set map vào request để JSP có thể hiển thị thông tin sản phẩm
                 request.setAttribute("orderItemsMap", orderItemsMap);
+                request.setAttribute("orderActionNotesMap", orderActionNotesMap);
             }
             // Forward to the OrderPacking.jsp page
             request.getRequestDispatcher("OrderPacking.jsp").forward(request, response);

@@ -6,8 +6,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shipper Console - Quản lý đơn hàng</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
             --primary-color: #2563eb;
@@ -529,10 +530,109 @@
             animation: spin 1s linear infinite;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+                 @keyframes spin {
+             0% { transform: rotate(0deg); }
+             100% { transform: rotate(360deg); }
+         }
+         
+         /* Bootstrap Modal Overrides */
+         .modal {
+             display: none;
+             position: fixed;
+             z-index: 1050;
+             left: 0;
+             top: 0;
+             width: 100%;
+             height: 100%;
+             overflow: auto;
+             background-color: rgba(0,0,0,0.5);
+         }
+         
+         .modal.show {
+             display: block;
+         }
+         
+         .modal-dialog {
+             position: relative;
+             width: auto;
+             margin: 0.5rem;
+             pointer-events: none;
+         }
+         
+         .modal-content {
+             position: relative;
+             display: flex;
+             flex-direction: column;
+             width: 100%;
+             pointer-events: auto;
+             background-color: #fff;
+             border-radius: 0.375rem;
+             outline: 0;
+             box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+         }
+         
+         .modal-header {
+             display: flex;
+             align-items: center;
+             justify-content: space-between;
+             padding: 1rem;
+             border-bottom: 1px solid #dee2e6;
+         }
+         
+         .modal-body {
+             position: relative;
+             flex: 1 1 auto;
+             padding: 1rem;
+         }
+         
+         .modal-footer {
+             display: flex;
+             align-items: center;
+             justify-content: flex-end;
+             padding: 1rem;
+             border-top: 1px solid #dee2e6;
+             gap: 0.5rem;
+         }
+         
+         .close {
+             float: right;
+             font-size: 1.5rem;
+             font-weight: 700;
+             line-height: 1;
+             color: #000;
+             opacity: 0.5;
+             background: none;
+             border: 0;
+             cursor: pointer;
+         }
+         
+         .close:hover {
+             opacity: 0.75;
+         }
+         
+         .form-group {
+             margin-bottom: 1rem;
+         }
+         
+         .form-control-file {
+             display: block;
+             width: 100%;
+             padding: 0.375rem 0.75rem;
+             font-size: 1rem;
+             font-weight: 400;
+             line-height: 1.5;
+             color: #212529;
+             background-color: #fff;
+             border: 1px solid #ced4da;
+             border-radius: 0.375rem;
+             transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+         }
+         
+         .form-text {
+             margin-top: 0.25rem;
+             font-size: 0.875em;
+             color: #6c757d;
+         }
     </style>
 </head>
 <body>
@@ -686,49 +786,55 @@
                                                         </c:choose>
                                                     </span>
                                                 </td>
-                                                <td>
-                                                    <div class="actions">
-                                                        <c:if test="${order.shippingStatus eq 'READYTOSHIP' || order.shippingStatus eq 'ReadyToShip'}">
-                                                            <form action="delivery-order" method="post" style="display:inline;">
-                                                                <input type="hidden" name="service" value="update-status" />
-                                                                <input type="hidden" name="id" value="${order.deliveryOrderId}" />
-                                                                <input type="hidden" name="status" value="shipping" />
-                                                                <button type="submit" class="btn btn-primary btn-sm" title="Chuyển sang Shipping">
-                                                                    <i class="fas fa-shipping-fast"></i> Shipping
-                                                                </button>
-                                                            </form>
-                                                            <a href="delivery-order?service=view-detail&id=${order.deliveryOrderId}" class="btn btn-info btn-sm" title="Chi tiết">
-                                                                <i class="fas fa-info-circle"></i> Chi tiết
-                                                            </a>
-                                                        </c:if>
-                                                        <c:if test="${order.shippingStatus eq 'shipping'}">
-                                                            <form action="delivery-order" method="post" style="display:inline;">
-                                                                <input type="hidden" name="service" value="update-status" />
-                                                                <input type="hidden" name="id" value="${order.deliveryOrderId}" />
-                                                                <input type="hidden" name="status" value="UserConfirmed" />
-                                                                <button type="submit" class="btn btn-success btn-sm" title="Hoàn thành">
-                                                                    <i class="fas fa-check"></i> Hoàn thành
-                                                                </button>
-                                                            </form>
-                                                            <form action="delivery-order" method="post" style="display:inline;">
-                                                                <input type="hidden" name="service" value="update-status" />
-                                                                <input type="hidden" name="id" value="${order.deliveryOrderId}" />
-                                                                <input type="hidden" name="status" value="cancelled" />
-                                                                <button type="submit" class="btn btn-danger btn-sm" title="Hủy đơn">
-                                                                    <i class="fas fa-times"></i> Hủy
-                                                                </button>
-                                                            </form>
-                                                            <a href="delivery-order?service=view-detail&id=${order.deliveryOrderId}" class="btn btn-info btn-sm" title="Chi tiết">
-                                                                <i class="fas fa-info-circle"></i> Chi tiết
-                                                            </a>
-                                                        </c:if>
-                                                        <c:if test="${order.shippingStatus eq 'delivered' || order.shippingStatus eq 'cancelled' || order.shippingStatus eq 'UserConfirmed'}">
-                                                            <a href="delivery-order?service=view-detail&id=${order.deliveryOrderId}" class="btn btn-info btn-sm" title="Chi tiết">
-                                                                <i class="fas fa-info-circle"></i> Chi tiết
-                                                            </a>
-                                                        </c:if>
-                                                    </div>
-                                                </td>
+                                                                                                 <td>
+                                                     <div class="actions">
+                                                         <c:if test="${order.shippingStatus eq 'READYTOSHIP' || order.shippingStatus eq 'ReadyToShip'}">
+                                                             <form action="delivery-order" method="post" style="display:inline;">
+                                                                 <input type="hidden" name="service" value="update-status" />
+                                                                 <input type="hidden" name="id" value="${order.deliveryOrderId}" />
+                                                                 <input type="hidden" name="status" value="shipping" />
+                                                                 <button type="submit" class="btn btn-primary btn-sm" title="Chuyển sang Shipping">
+                                                                     <i class="fas fa-shipping-fast"></i> Shipping
+                                                                 </button>
+                                                             </form>
+                                                             <a href="delivery-order?service=view-detail&id=${order.deliveryOrderId}" class="btn btn-info btn-sm" title="Chi tiết">
+                                                                 <i class="fas fa-info-circle"></i> Chi tiết
+                                                             </a>
+                                                         </c:if>
+                                                         <c:if test="${order.shippingStatus eq 'shipping'}">
+                                                             <form action="delivery-order" method="post" style="display:inline;">
+                                                                 <input type="hidden" name="service" value="update-status" />
+                                                                 <input type="hidden" name="id" value="${order.deliveryOrderId}" />
+                                                                 <input type="hidden" name="status" value="UserConfirmed" />
+                                                                 <button type="submit" class="btn btn-success btn-sm" title="Hoàn thành">
+                                                                     <i class="fas fa-check"></i> Hoàn thành
+                                                                 </button>
+                                                             </form>
+                                                             <button type="button" class="btn btn-warning btn-sm" title="Upload ảnh xác nhận" 
+                                                                     onclick="openDeliveryImageModal(${order.deliveryOrderId})">
+                                                                 <i class="fas fa-camera"></i> Upload ảnh
+                                                             </button>
+                                                             <c:if test="${not empty order.deliveryImage}">
+                                                                 <button type="button" class="btn btn-info btn-sm" title="Xem ảnh đã upload" 
+                                                                         onclick="viewDeliveryImage('${order.deliveryImage}')">
+                                                                     <i class="fas fa-image"></i> Xem ảnh
+                                                                 </button>
+                                                             </c:if>
+                                                             <button type="button" class="btn btn-danger btn-sm" title="Hủy đơn" 
+                                                                     onclick="openCancelModal(${order.deliveryOrderId})">
+                                                                 <i class="fas fa-times"></i> Hủy
+                                                             </button>
+                                                             <a href="delivery-order?service=view-detail&id=${order.deliveryOrderId}" class="btn btn-info btn-sm" title="Chi tiết">
+                                                                 <i class="fas fa-info-circle"></i> Chi tiết
+                                                             </a>
+                                                         </c:if>
+                                                         <c:if test="${order.shippingStatus eq 'delivered' || order.shippingStatus eq 'cancelled' || order.shippingStatus eq 'UserConfirmed'}">
+                                                             <a href="delivery-order?service=view-detail&id=${order.deliveryOrderId}" class="btn btn-info btn-sm" title="Chi tiết">
+                                                                 <i class="fas fa-info-circle"></i> Chi tiết
+                                                             </a>
+                                                         </c:if>
+                                                     </div>
+                                                 </td>
                                             </tr>
                                         </c:forEach>
                                     </c:when>
@@ -749,5 +855,316 @@
             </main>
         </div>
     </div>
-</body>
-</html>
+
+         <!-- Modal Upload Ảnh Xác Nhận Giao Hàng -->
+     <div class="modal fade" id="deliveryImageModal" tabindex="-1" role="dialog" aria-labelledby="deliveryImageModalLabel" aria-hidden="true">
+         <div class="modal-dialog" role="document">
+             <div class="modal-content">
+                 <div class="modal-header">
+                     <h5 class="modal-title" id="deliveryImageModalLabel">Upload Ảnh Xác Nhận Giao Hàng</h5>
+                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                         <span aria-hidden="true">&times;</span>
+                     </button>
+                 </div>
+                 <div class="modal-body">
+                     <form id="deliveryImageForm" enctype="multipart/form-data">
+                         <input type="hidden" id="deliveryOrderId" name="deliveryOrderId">
+                         <div class="form-group">
+                             <label for="deliveryImage">Chọn ảnh xác nhận giao hàng:</label>
+                             <input type="file" class="form-control-file" id="deliveryImage" name="deliveryImage" accept="image/*" required>
+                             <small class="form-text text-muted">Chọn ảnh chụp xác nhận đã giao hàng thành công (JPG, PNG, GIF)</small>
+                         </div>
+                         <div id="imagePreview" class="mt-3" style="display: none;">
+                             <img id="previewImg" src="" alt="Preview" style="max-width: 100%; max-height: 300px; border: 1px solid #ddd; border-radius: 5px;">
+                         </div>
+                     </form>
+                 </div>
+                 <div class="modal-footer">
+                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                     <button type="button" class="btn btn-primary" onclick="uploadDeliveryImage()">Lưu Ảnh</button>
+                 </div>
+             </div>
+         </div>
+     </div>
+
+          <!-- Modal Xem Ảnh Đã Upload -->
+     <div class="modal fade" id="viewImageModal" tabindex="-1" role="dialog" aria-labelledby="viewImageModalLabel" aria-hidden="true">
+         <div class="modal-dialog modal-lg" role="document">
+             <div class="modal-content">
+                 <div class="modal-header">
+                     <h5 class="modal-title" id="viewImageModalLabel">Ảnh Xác Nhận Giao Hàng</h5>
+                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                         <span aria-hidden="true">&times;</span>
+                     </button>
+                 </div>
+                 <div class="modal-body text-center">
+                     <img id="viewImage" src="" alt="Delivery Confirmation" style="max-width: 100%; max-height: 500px; border: 1px solid #ddd; border-radius: 5px;">
+                 </div>
+                 <div class="modal-footer">
+                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                 </div>
+             </div>
+         </div>
+     </div>
+
+     <!-- Modal Hủy Đơn Hàng -->
+     <div class="modal fade" id="cancelOrderModal" tabindex="-1" role="dialog" aria-labelledby="cancelOrderModalLabel" inert>
+         <div class="modal-dialog" role="document">
+             <div class="modal-content">
+                 <div class="modal-header">
+                     <h5 class="modal-title" id="cancelOrderModalLabel">Hủy Đơn Hàng</h5>
+                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                         <span aria-hidden="true">&times;</span>
+                     </button>
+                 </div>
+                 <div class="modal-body">
+                     <form id="cancelOrderForm">
+                         <input type="hidden" id="cancelDeliveryOrderId" name="deliveryOrderId">
+                         <div class="form-group">
+                             <label for="cancelReason">Lý do hủy đơn hàng:</label>
+                             <textarea class="form-control" id="cancelReason" name="cancelReason" rows="4" required 
+                                       placeholder="Nhập lý do hủy đơn hàng..."></textarea>
+                             <small class="form-text text-muted">Vui lòng nhập lý do cụ thể để hủy đơn hàng</small>
+                         </div>
+                     </form>
+                 </div>
+                 <div class="modal-footer">
+                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                     <button type="button" class="btn btn-danger" onclick="cancelOrder()">Xác Nhận Hủy</button>
+                 </div>
+             </div>
+         </div>
+     </div>
+
+    <script>
+        let currentDeliveryOrderId = null;
+
+                 function openDeliveryImageModal(deliveryOrderId) {
+             currentDeliveryOrderId = deliveryOrderId;
+             document.getElementById('deliveryOrderId').value = deliveryOrderId;
+             document.getElementById('deliveryImage').value = '';
+             document.getElementById('imagePreview').style.display = 'none';
+             
+             // Show modal using vanilla JavaScript
+             const modal = document.getElementById('deliveryImageModal');
+             modal.style.display = 'block';
+             modal.classList.add('show');
+         }
+
+         function viewDeliveryImage(imagePath) {
+             document.getElementById('viewImage').src = imagePath;
+             
+             // Show modal using vanilla JavaScript
+             const modal = document.getElementById('viewImageModal');
+             modal.style.display = 'block';
+             modal.classList.add('show');
+         }
+
+         function openCancelModal(deliveryOrderId) {
+             document.getElementById('cancelDeliveryOrderId').value = deliveryOrderId;
+             document.getElementById('cancelReason').value = '';
+             
+             // Show modal using vanilla JavaScript
+             const modal = document.getElementById('cancelOrderModal');
+             modal.style.display = 'block';
+             modal.classList.add('show');
+             modal.removeAttribute('inert');
+             
+             // Focus on the textarea
+             setTimeout(() => {
+                 document.getElementById('cancelReason').focus();
+             }, 100);
+         }
+
+         function cancelOrder() {
+             const deliveryOrderId = document.getElementById('cancelDeliveryOrderId').value;
+             const cancelReason = document.getElementById('cancelReason').value;
+
+             if (!cancelReason.trim()) {
+                 alert('Vui lòng nhập lý do hủy đơn hàng!');
+                 return;
+             }
+
+             // Hiển thị loading
+             const cancelBtn = document.querySelector('#cancelOrderModal .btn-danger');
+             const originalText = cancelBtn.innerHTML;
+             cancelBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang hủy...';
+             cancelBtn.disabled = true;
+
+             // Sử dụng URLSearchParams thay vì FormData
+             const params = new URLSearchParams();
+             params.append('deliveryOrderId', deliveryOrderId);
+             params.append('cancelReason', cancelReason);
+
+             fetch('cancel-delivery', {
+                 method: 'POST',
+                 headers: {
+                     'Content-Type': 'application/x-www-form-urlencoded',
+                 },
+                 body: params
+             })
+             .then(response => response.json())
+             .then(data => {
+                 if (data.success) {
+                     alert('Hủy đơn hàng thành công!');
+                     // Hide modal using vanilla JavaScript
+                     const modal = document.getElementById('cancelOrderModal');
+                     modal.style.display = 'none';
+                     modal.classList.remove('show');
+                     modal.setAttribute('inert', '');
+                     // Reload trang để cập nhật trạng thái
+                     location.reload();
+                 } else {
+                     alert('Lỗi: ' + (data.message || 'Không thể hủy đơn hàng'));
+                 }
+             })
+             .catch(error => {
+                 console.error('Error:', error);
+                 alert('Lỗi kết nối: ' + error.message);
+             })
+             .finally(() => {
+                 // Khôi phục button
+                 cancelBtn.innerHTML = originalText;
+                 cancelBtn.disabled = false;
+             });
+         }
+
+        // Preview ảnh khi chọn file
+        document.getElementById('deliveryImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function uploadDeliveryImage() {
+            const formData = new FormData();
+            const fileInput = document.getElementById('deliveryImage');
+            const deliveryOrderId = document.getElementById('deliveryOrderId').value;
+
+            if (!fileInput.files[0]) {
+                alert('Vui lòng chọn ảnh xác nhận giao hàng!');
+                return;
+            }
+
+            formData.append('deliveryImage', fileInput.files[0]);
+            formData.append('deliveryOrderId', deliveryOrderId);
+
+            // Hiển thị loading
+            const uploadBtn = document.querySelector('#deliveryImageModal .btn-primary');
+            const originalText = uploadBtn.innerHTML;
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang upload...';
+            uploadBtn.disabled = true;
+
+            fetch('delivery-image', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+                         .then(data => {
+                 if (data.success) {
+                     alert('Lưu ảnh xác nhận giao hàng thành công!');
+                     // Hide modal using vanilla JavaScript
+                     const modal = document.getElementById('deliveryImageModal');
+                     modal.style.display = 'none';
+                     modal.classList.remove('show');
+                     // Không reload trang, chỉ đóng modal
+                 } else {
+                     alert('Lỗi: ' + (data.error || 'Không thể lưu ảnh'));
+                 }
+             })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Lỗi kết nối: ' + error.message);
+            })
+            .finally(() => {
+                // Khôi phục button
+                uploadBtn.innerHTML = originalText;
+                uploadBtn.disabled = false;
+                         });
+         }
+         
+                   // Close modal when clicking on close button or outside modal
+          document.addEventListener('DOMContentLoaded', function() {
+              const deliveryModal = document.getElementById('deliveryImageModal');
+              const viewModal = document.getElementById('viewImageModal');
+              
+              // Delivery Image Modal
+              const deliveryCloseBtn = deliveryModal.querySelector('.close');
+              const deliveryCancelBtn = deliveryModal.querySelector('.btn-secondary');
+              
+              deliveryCloseBtn.addEventListener('click', function() {
+                  deliveryModal.style.display = 'none';
+                  deliveryModal.classList.remove('show');
+              });
+              
+              deliveryCancelBtn.addEventListener('click', function() {
+                  deliveryModal.style.display = 'none';
+                  deliveryModal.classList.remove('show');
+              });
+              
+              deliveryModal.addEventListener('click', function(e) {
+                  if (e.target === deliveryModal) {
+                      deliveryModal.style.display = 'none';
+                      deliveryModal.classList.remove('show');
+                  }
+              });
+              
+                             // View Image Modal
+               const viewCloseBtn = viewModal.querySelector('.close');
+               const viewCancelBtn = viewModal.querySelector('.btn-secondary');
+               
+               viewCloseBtn.addEventListener('click', function() {
+                   viewModal.style.display = 'none';
+                   viewModal.classList.remove('show');
+               });
+               
+               viewCancelBtn.addEventListener('click', function() {
+                   viewModal.style.display = 'none';
+                   viewModal.classList.remove('show');
+               });
+               
+               viewModal.addEventListener('click', function(e) {
+                   if (e.target === viewModal) {
+                       viewModal.style.display = 'none';
+                       viewModal.classList.remove('show');
+                   }
+               });
+
+               // Cancel Order Modal
+               const cancelModal = document.getElementById('cancelOrderModal');
+               const cancelCloseBtn = cancelModal.querySelector('.close');
+               const cancelCancelBtn = cancelModal.querySelector('.btn-secondary');
+               
+               cancelCloseBtn.addEventListener('click', function() {
+                   cancelModal.style.display = 'none';
+                   cancelModal.classList.remove('show');
+                   cancelModal.setAttribute('inert', '');
+               });
+               
+               cancelCancelBtn.addEventListener('click', function() {
+                   cancelModal.style.display = 'none';
+                   cancelModal.classList.remove('show');
+                   cancelModal.setAttribute('inert', '');
+               });
+               
+               cancelModal.addEventListener('click', function(e) {
+                   if (e.target === cancelModal) {
+                       cancelModal.style.display = 'none';
+                       cancelModal.classList.remove('show');
+                       cancelModal.setAttribute('inert', '');
+                   }
+               });
+           });
+     </script>
+     
+     <!-- jQuery and Bootstrap JS -->
+     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+ </body>
+ </html>

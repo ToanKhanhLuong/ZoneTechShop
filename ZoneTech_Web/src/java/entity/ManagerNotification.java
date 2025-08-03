@@ -19,6 +19,7 @@ public class ManagerNotification {
     private Date acknowledgedAt;
     private Date resolvedAt;
     private String userPhone; // Số điện thoại của người dùng đặt hàng
+    private String actionNote; // Ghi chú hành động của Manager
     
     // Constructors
     public ManagerNotification() {}
@@ -132,6 +133,14 @@ public class ManagerNotification {
         this.userPhone = userPhone;
     }
     
+    public String getActionNote() {
+        return actionNote;
+    }
+    
+    public void setActionNote(String actionNote) {
+        this.actionNote = actionNote;
+    }
+    
     @Override
     public String toString() {
         return "ManagerNotification{" +
@@ -147,6 +156,7 @@ public class ManagerNotification {
                 ", acknowledgedAt=" + acknowledgedAt +
                 ", resolvedAt=" + resolvedAt +
                 ", userPhone='" + userPhone + '\'' +
+                ", actionNote='" + actionNote + '\'' +
                 '}';
     }
 } 

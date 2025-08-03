@@ -14,7 +14,7 @@ public class DeliveryOrderDAO extends DBContext {
 
     public List<DeliveryOrder> getDeliveryOrdersByShipperId(int userId) {
         List<DeliveryOrder> list = new ArrayList<>();
-        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, d.shipcod, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
+        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, d.shipcod, d.deliveryImage, d.deliveryTitle, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
                 + "FROM DeliveryOrder d "
                 + "JOIN Orders o ON d.order_id = o.order_id "
                 + "JOIN Users u ON o.user_id = u.user_id "
@@ -43,6 +43,9 @@ public class DeliveryOrderDAO extends DBContext {
                     deliveryOrder.setWard(rs.getString("ward"));
                     deliveryOrder.setDistrict(rs.getString("district"));
                     deliveryOrder.setProvince(rs.getString("province"));
+                    // Add delivery image
+                    deliveryOrder.setDeliveryImage(rs.getString("deliveryImage"));
+                    deliveryOrder.setDeliveryTitle(rs.getString("deliveryTitle"));
                     list.add(deliveryOrder);
                 }
             }
@@ -54,7 +57,7 @@ public class DeliveryOrderDAO extends DBContext {
     }
 
     public DeliveryOrder getDeliveryOrderById(int deliveryOrderId) {
-        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, d.shipcod, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
+        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, d.shipcod, d.deliveryImage, d.deliveryTitle, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
                 + "FROM DeliveryOrder d "
                 + "JOIN Orders o ON d.order_id = o.order_id "
                 + "JOIN Users u ON o.user_id = u.user_id "
@@ -83,11 +86,57 @@ public class DeliveryOrderDAO extends DBContext {
                     deliveryOrder.setWard(rs.getString("ward"));
                     deliveryOrder.setDistrict(rs.getString("district"));
                     deliveryOrder.setProvince(rs.getString("province"));
+                    // Add delivery image
+                    deliveryOrder.setDeliveryImage(rs.getString("deliveryImage"));
+                    deliveryOrder.setDeliveryTitle(rs.getString("deliveryTitle"));
                     return deliveryOrder;
                 }
             }
         } catch (SQLException e) {
             System.out.println("Error in getDeliveryOrderById: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public DeliveryOrder getDeliveryOrderByOrderId(int orderId) {
+        String query = "SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, d.shipcod, d.deliveryImage, d.deliveryTitle, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
+                + "FROM DeliveryOrder d "
+                + "JOIN Orders o ON d.order_id = o.order_id "
+                + "JOIN Users u ON o.user_id = u.user_id "
+                + "WHERE d.order_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setInt(1, orderId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    DeliveryOrder deliveryOrder = new DeliveryOrder(
+                            rs.getInt("deliveryOrder_id"),
+                            rs.getInt("order_id"),
+                            rs.getInt("user_id"),
+                            rs.getDate("shippingDate"),
+                            rs.getDate("estimatedDeliveryDate"),
+                            rs.getString("trackingNumber"),
+                            rs.getString("shippingStatus"),
+                            rs.getObject("shipcod") != null ? rs.getDouble("shipcod") : null
+                    );
+                    // Add customer information
+                    deliveryOrder.setCustomerId(rs.getInt("customer_id"));
+                    deliveryOrder.setCustomerName(rs.getString("customer_name"));
+                    deliveryOrder.setCustomerPhone(rs.getString("customer_phone"));
+                    deliveryOrder.setDeliveryAddress(rs.getString("delivery_address"));
+                    // Mapping address, ward, district, province fields of DeliveryOrder
+                    deliveryOrder.setAddress(rs.getString("address"));
+                    deliveryOrder.setWard(rs.getString("ward"));
+                    deliveryOrder.setDistrict(rs.getString("district"));
+                    deliveryOrder.setProvince(rs.getString("province"));
+                    // Add delivery image
+                    deliveryOrder.setDeliveryImage(rs.getString("deliveryImage"));
+                    deliveryOrder.setDeliveryTitle(rs.getString("deliveryTitle"));
+                    return deliveryOrder;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error in getDeliveryOrderByOrderId: " + e.getMessage());
             e.printStackTrace();
         }
         return null;
@@ -103,6 +152,62 @@ public class DeliveryOrderDAO extends DBContext {
             return rowsAffected > 0;
         } catch (SQLException e) {
             System.out.println("Error in updateDeliveryStatus: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean updateDeliveryStatusWithCancelReason(int deliveryOrderId, String status, String cancelReason) {
+        String query = "UPDATE DeliveryOrder SET shippingStatus = ?, deliveryTitle = ? WHERE deliveryOrder_id = ?";
+        System.out.println("DeliveryOrderDAO: Executing cancel query: " + query);
+        System.out.println("DeliveryOrderDAO: Parameters - deliveryOrderId: " + deliveryOrderId + ", status: " + status + ", cancelReason: " + cancelReason);
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setString(1, status);
+            ps.setString(2, cancelReason);
+            ps.setInt(3, deliveryOrderId);
+            int rowsAffected = ps.executeUpdate();
+            System.out.println("DeliveryOrderDAO: Rows affected: " + rowsAffected);
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            System.out.println("Error in updateDeliveryStatusWithCancelReason: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean saveDeliveryImage(int deliveryOrderId, String deliveryImage) {
+        String query = "UPDATE DeliveryOrder SET deliveryImage = ? WHERE deliveryOrder_id = ?";
+        System.out.println("DeliveryOrderDAO: Executing query: " + query);
+        System.out.println("DeliveryOrderDAO: Parameters - deliveryOrderId: " + deliveryOrderId + ", deliveryImage: " + deliveryImage);
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setString(1, deliveryImage);
+            ps.setInt(2, deliveryOrderId);
+            int rowsAffected = ps.executeUpdate();
+            System.out.println("DeliveryOrderDAO: Rows affected: " + rowsAffected);
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            System.out.println("Error in saveDeliveryImage: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean updateDeliveryStatusWithImage(int deliveryOrderId, String status, String deliveryImage) {
+        String query = "UPDATE DeliveryOrder SET shippingStatus = ?, deliveryImage = ? WHERE deliveryOrder_id = ?";
+        System.out.println("DeliveryOrderDAO: Executing query: " + query);
+        System.out.println("DeliveryOrderDAO: Parameters - deliveryOrderId: " + deliveryOrderId + ", status: " + status + ", deliveryImage: " + deliveryImage);
+
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setString(1, status);
+            ps.setString(2, deliveryImage);
+            ps.setInt(3, deliveryOrderId);
+            int rowsAffected = ps.executeUpdate();
+            System.out.println("DeliveryOrderDAO: Rows affected: " + rowsAffected);
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            System.out.println("Error in updateDeliveryStatusWithImage: " + e.getMessage());
             e.printStackTrace();
             return false;
         }
@@ -180,7 +285,7 @@ public class DeliveryOrderDAO extends DBContext {
             status = "Cancelled";
         }
         List<DeliveryOrder> list = new ArrayList<>();
-        StringBuilder query = new StringBuilder("SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, d.shipcod, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
+        StringBuilder query = new StringBuilder("SELECT d.*, o.user_id AS customer_id, u.name AS customer_name, u.phone AS customer_phone, d.address, d.ward, d.district, d.province, d.shipcod, d.deliveryImage, d.deliveryTitle, u.address AS delivery_address, u.ward AS user_ward, u.district AS user_district, u.province AS user_province "
                 + "FROM DeliveryOrder d "
                 + "JOIN Orders o ON d.order_id = o.order_id "
                 + "JOIN Users u ON o.user_id = u.user_id "
@@ -233,6 +338,9 @@ public class DeliveryOrderDAO extends DBContext {
                     deliveryOrder.setWard(rs.getString("ward"));
                     deliveryOrder.setDistrict(rs.getString("district"));
                     deliveryOrder.setProvince(rs.getString("province"));
+                    // Add delivery image and title
+                    deliveryOrder.setDeliveryImage(rs.getString("deliveryImage"));
+                    deliveryOrder.setDeliveryTitle(rs.getString("deliveryTitle"));
                     list.add(deliveryOrder);
                 }
             }

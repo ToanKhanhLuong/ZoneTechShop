@@ -1,149 +1,168 @@
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
-<html lang="vi">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Test GHN Shipping Fee</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>Test Ship Fee API</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #f2f2f2;
-            padding: 40px;
+            margin: 20px;
         }
-
-        h2 {
-            text-align: center;
-            color: #333;
-        }
-
-        form {
-            max-width: 500px;
+        .container {
+            max-width: 800px;
             margin: 0 auto;
-            background-color: #fff;
-            padding: 30px 40px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
         }
-
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-            color: #555;
-        }
-
-        input[type="text"],
-        input[type="number"] {
-            width: 100%;
-            padding: 8px 10px;
-            margin-top: 5px;
-            border: 1px solid #ccc;
+        .result {
+            background-color: #f5f5f5;
+            padding: 15px;
             border-radius: 5px;
+            margin: 10px 0;
         }
-
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        .success {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
         button {
-            margin-top: 25px;
-            width: 100%;
-            padding: 10px;
             background-color: #4CAF50;
             color: white;
-            font-size: 16px;
+            padding: 10px 20px;
             border: none;
-            border-radius: 6px;
+            border-radius: 4px;
             cursor: pointer;
+            margin: 5px;
         }
-
         button:hover {
             background-color: #45a049;
         }
-
-        #result {
-            max-width: 500px;
-            margin: 20px auto;
-            background-color: #fff;
-            padding: 20px;
-            border-left: 6px solid #4CAF50;
-            font-family: monospace;
-            white-space: pre-wrap;
+        input[type="text"], input[type="number"] {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
         }
-
-        .error {
-            border-left-color: red;
-            color: red;
+        .form-group {
+            margin: 10px 0;
+        }
+        label {
+            display: inline-block;
+            width: 120px;
+            font-weight: bold;
         }
     </style>
 </head>
 <body>
-
-    <h2>T�nh ph� v?n chuy?n (GHN)</h2>
-    <form id="feeForm">
-        <label>From District ID:</label>
-        <input type="number" name="from_district" value="1542">
-
-        <label>To District ID:</label>
-        <input type="number" name="to_district" value="1444">
-
-        <label>To Ward Code:</label>
-        <input type="text" name="to_ward_code" value="20314">
-
-        <label>Service ID:</label>
-        <input type="number" name="service_id" value="53321">
-
-        <label>Insurance Value (VND):</label>
-        <input type="number" name="insurance_value" value="500000">
-
-        <label>Weight (grams):</label>
-        <input type="number" name="weight" value="1000">
-
-        <label>Length (cm):</label>
-        <input type="number" name="length" value="15">
-
-        <label>Width (cm):</label>
-        <input type="number" name="width" value="15">
-
-        <label>Height (cm):</label>
-        <input type="number" name="height" value="15">
-
-        <button type="submit">T�nh ph�</button>
-    </form>
-
-    <div id="result"></div>
+    <div class="container">
+        <h1>Test Ship Fee API</h1>
+        
+        <div class="form-group">
+            <label>From Province:</label>
+            <input type="text" id="fromProvince" value="Hồ Chí Minh">
+        </div>
+        
+        <div class="form-group">
+            <label>From District:</label>
+            <input type="text" id="fromDistrict" value="Quận 1">
+        </div>
+        
+        <div class="form-group">
+            <label>From Ward:</label>
+            <input type="text" id="fromWard" value="Phường Bến Nghé">
+        </div>
+        
+        <div class="form-group">
+            <label>To Province:</label>
+            <input type="text" id="toProvince" value="Hà Nội">
+        </div>
+        
+        <div class="form-group">
+            <label>To District:</label>
+            <input type="text" id="toDistrict" value="Quận Ba Đình">
+        </div>
+        
+        <div class="form-group">
+            <label>To Ward:</label>
+            <input type="text" id="toWard" value="Phường Phúc Xá">
+        </div>
+        
+        <div class="form-group">
+            <label>Weight (gram):</label>
+            <input type="number" id="weight" value="500">
+        </div>
+        
+        <div class="form-group">
+            <label>Length (cm):</label>
+            <input type="number" id="length" value="20">
+        </div>
+        
+        <div class="form-group">
+            <label>Width (cm):</label>
+            <input type="number" id="width" value="15">
+        </div>
+        
+        <div class="form-group">
+            <label>Height (cm):</label>
+            <input type="number" id="height" value="10">
+        </div>
+        
+        <button onclick="testShipFee()">Test Ship Fee</button>
+        
+        <div id="result"></div>
+    </div>
 
     <script>
-        document.getElementById("feeForm").addEventListener("submit", function(e) {
-            e.preventDefault();
-            const form = e.target;
-            const formData = new FormData(form);
-            const params = new URLSearchParams();
-
-            for (const [key, value] of formData.entries()) {
-                params.append(key, value);
-            }
-
-            fetch("/ZoneTech_Web/ghn/fee", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: params
-            })
-            .then(res => res.json())
-            .then(data => {
-                const resultBox = document.getElementById("result");
-                resultBox.className = "";
-                if (data.code === 200 && data.data) {
-                    resultBox.innerHTML = "? T?ng ph�: " + data.data.total + " VN?";
-                } else {
-                    resultBox.classList.add("error");
-                    resultBox.innerHTML = "? L?i: " + (data.message || JSON.stringify(data));
-                }
-            })
-            .catch(err => {
-                const resultBox = document.getElementById("result");
-                resultBox.className = "error";
-                resultBox.innerHTML = "? L?i h? th?ng: " + err.message;
+        function testShipFee() {
+            const fromProvince = document.getElementById('fromProvince').value;
+            const fromDistrict = document.getElementById('fromDistrict').value;
+            const fromWard = document.getElementById('fromWard').value;
+            const toProvince = document.getElementById('toProvince').value;
+            const toDistrict = document.getElementById('toDistrict').value;
+            const toWard = document.getElementById('toWard').value;
+            const weight = document.getElementById('weight').value;
+            const length = document.getElementById('length').value;
+            const width = document.getElementById('width').value;
+            const height = document.getElementById('height').value;
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<div class="result">Đang tính phí ship...</div>';
+            
+            const params = new URLSearchParams({
+                fromProvince: fromProvince,
+                fromDistrict: fromDistrict,
+                fromWard: fromWard,
+                toProvince: toProvince,
+                toDistrict: toDistrict,
+                toWard: toWard,
+                weight: weight,
+                length: length,
+                width: width,
+                height: height
             });
-        });
+            
+            fetch('ship-fee?' + params.toString())
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        resultDiv.innerHTML = '<div class="result error">Error: ' + data.error + '</div>';
+                    } else {
+                        resultDiv.innerHTML = '<div class="result success">' +
+                            '<h4>Kết quả tính phí ship:</h4>' +
+                            '<p><strong>Phí ship:</strong> ' + (data.shipFee ? data.shipFee.toLocaleString() + ' VNĐ' : 'N/A') + '</p>' +
+                            '<p><strong>Thời gian dự kiến:</strong> ' + (data.estimatedTime || 'N/A') + '</p>' +
+                            '<p><strong>Dịch vụ:</strong> ' + (data.service || 'N/A') + '</p>' +
+                            '<p><strong>Ghi chú:</strong> ' + (data.note || 'N/A') + '</p>' +
+                            '</div>';
+                    }
+                })
+                .catch(error => {
+                    resultDiv.innerHTML = '<div class="result error">Network Error: ' + error.message + '</div>';
+                });
+        }
     </script>
-
 </body>
-</html>
+</html> 

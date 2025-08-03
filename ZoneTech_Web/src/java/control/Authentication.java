@@ -33,8 +33,26 @@ public class Authentication extends HttpServlet {
             if (a != null) {
                 System.out.println("Account found: " + a.getEmail());
                 System.out.println("Stored hashed password: " + a.getPassword());
-                boolean passwordMatches = BCrypt.checkpw(password, a.getPassword());
-                System.out.println("Password matches BCrypt hash: " + passwordMatches);
+                
+                // Check if stored password is a valid BCrypt hash
+                boolean isValidHash = a.getPassword() != null && 
+                                    a.getPassword().startsWith("$2a$") && 
+                                    a.getPassword().length() >= 60;
+                
+                boolean passwordMatches = false;
+                if (isValidHash) {
+                    try {
+                        passwordMatches = BCrypt.checkpw(password, a.getPassword());
+                        System.out.println("Password matches BCrypt hash: " + passwordMatches);
+                    } catch (Exception e) {
+                        System.out.println("Error checking BCrypt password: " + e.getMessage());
+                        passwordMatches = false;
+                    }
+                } else {
+                    System.out.println("Stored password is not a valid BCrypt hash: " + a.getPassword());
+                    // For backward compatibility, you might want to check plain text
+                    // passwordMatches = password.equals(a.getPassword());
+                }
                 if (!passwordMatches) {
                     request.setAttribute("mess", "Wrong email/password");
                     request.getRequestDispatcher("Login.jsp").forward(request, response);

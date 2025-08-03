@@ -383,6 +383,25 @@
             font-weight: 600;
         }
 
+        .notification-note {
+            padding: 15px 25px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            margin-top: 10px;
+        }
+
+        .notification-note strong {
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        .notification-note p {
+            margin: 8px 0 0 0;
+            color: #6c757d;
+            font-style: italic;
+            line-height: 1.4;
+        }
+
         /* Empty State */
         .alert {
             padding: 20px;
@@ -567,17 +586,17 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="notification-actions">
-                            <button class="btn btn-sm btn-outline-primary" onclick="acknowledgeNotification(${notification.id})">
-                                <i class="fas fa-eye"></i>Đã xem
-                            </button>
-                            <button class="btn btn-sm btn-success" onclick="resolveNotification(${notification.id})">
-                                <i class="fas fa-check"></i>Đã xử lý
-                            </button>
-                            <button class="btn btn-sm btn-danger" onclick="cancelOrder(${notification.orderId}, ${notification.id})">
-                                <i class="fas fa-times"></i>Huỷ đơn
-                            </button>
-                        </div>
+                                                 <div class="notification-actions">
+                             <button class="btn btn-sm btn-outline-primary" onclick="acknowledgeNotification(${notification.id})">
+                                 <i class="fas fa-eye"></i>Đã xem
+                             </button>
+                             <button class="btn btn-sm btn-success" onclick="resolveNotification(${notification.id})">
+                                 <i class="fas fa-check"></i>Xác nhận đơn hàng
+                             </button>
+                             <button class="btn btn-sm btn-danger" onclick="cancelOrder(${notification.orderId}, ${notification.id})">
+                                 <i class="fas fa-times"></i>Huỷ đơn
+                             </button>
+                         </div>
                     </div>
                 </c:forEach>
 
@@ -619,14 +638,14 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="notification-actions">
-                                <button class="btn btn-sm btn-success" onclick="resolveNotification(${notification.id})">
-                                    <i class="fas fa-check"></i>Đã xử lý
-                                </button>
-                                <button class="btn btn-sm btn-danger" onclick="cancelOrder(${notification.orderId}, ${notification.id})">
-                                    <i class="fas fa-times"></i>Huỷ đơn
-                                </button>
-                            </div>
+                                                         <div class="notification-actions">
+                                 <button class="btn btn-sm btn-success" onclick="resolveNotification(${notification.id})">
+                                     <i class="fas fa-check"></i>Xác nhận đơn hàng
+                                 </button>
+                                 <button class="btn btn-sm btn-danger" onclick="cancelOrder(${notification.orderId}, ${notification.id})">
+                                     <i class="fas fa-times"></i>Huỷ đơn
+                                 </button>
+                             </div>
                         </div>
                     </c:forEach>
                 </c:if>
@@ -780,48 +799,68 @@
             });
         }
 
-        // Đánh dấu thông báo đã xử lý
-        function resolveNotification(notificationId) {
-            fetch('<%= request.getContextPath() %>/manager-notification?action=resolve', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: 'notificationId=' + notificationId
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Thành công!',
-                        text: 'Đã đánh dấu thông báo là đã xử lý.',
-                        timer: 1500,
-                        showConfirmButton: false
-                    }).then(() => {
-                        location.reload();
-                    });
-                } else {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Lỗi!',
-                        text: data.message || 'Có lỗi xảy ra khi cập nhật thông báo.'
-                    });
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Lỗi!',
-                    text: 'Có lỗi xảy ra khi kết nối đến server.'
-                });
-            });
-        }
+                 // Xác nhận đơn hàng và đánh dấu thông báo đã xử lý
+         function resolveNotification(notificationId) {
+             Swal.fire({
+                 title: 'Xác nhận đơn hàng',
+                 input: 'textarea',
+                 inputLabel: 'Nhập ghi chú cho Warehouse',
+                 inputPlaceholder: 'Ví dụ: Đã xác nhận đơn hàng, chờ có hàng sẽ giao ngay...',
+                 inputAttributes: {
+                     'aria-label': 'Nhập ghi chú cho Warehouse',
+                     'required': 'required'
+                 },
+                 showCancelButton: true,
+                 confirmButtonText: 'Xác nhận đơn hàng',
+                 cancelButtonText: 'Hủy',
+                 inputValidator: (value) => {
+                     if (!value || value.trim() === '') {
+                         return 'Vui lòng nhập ghi chú!'
+                     }
+                 }
+             }).then((result) => {
+                 if (result.isConfirmed) {
+                     fetch('<%= request.getContextPath() %>/manager-notification?action=resolve', {
+                         method: 'POST',
+                         headers: {
+                             'Content-Type': 'application/x-www-form-urlencoded',
+                         },
+                         body: 'notificationId=' + notificationId + '&actionNote=' + encodeURIComponent(result.value)
+                     })
+                     .then(response => response.json())
+                     .then(data => {
+                         if (data.success) {
+                             Swal.fire({
+                                 icon: 'success',
+                                 title: 'Thành công!',
+                                 text: 'Đã xác nhận đơn hàng và đánh dấu thông báo đã xử lý.',
+                                 timer: 1500,
+                                 showConfirmButton: false
+                             }).then(() => {
+                                 location.reload();
+                             });
+                         } else {
+                             Swal.fire({
+                                 icon: 'error',
+                                 title: 'Lỗi!',
+                                 text: data.message || 'Có lỗi xảy ra khi xác nhận đơn hàng.'
+                             });
+                         }
+                     })
+                     .catch(error => {
+                         console.error('Error:', error);
+                         Swal.fire({
+                             icon: 'error',
+                             title: 'Lỗi!',
+                             text: 'Có lỗi xảy ra khi kết nối đến server.'
+                         });
+                     });
+                 }
+             });
+         }
 
         // Huỷ đơn hàng
         function cancelOrder(orderId, notificationId) {
-            console.log(`Test: ${orderId}`)
             Swal.fire({
                 title: 'Xác nhận huỷ đơn hàng',
                 text: `Bạn có chắc chắn muốn huỷ đơn hàng #${orderId}?`,
@@ -829,44 +868,66 @@
                 showCancelButton: true,
                 confirmButtonColor: '#dc3545',
                 cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Huỷ đơn',
+                confirmButtonText: 'Tiếp tục',
                 cancelButtonText: 'Không'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    fetch('<%= request.getContextPath() %>/manager-notification?action=cancel-order', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded',
+                    // Hiển thị dialog nhập ghi chú
+                    Swal.fire({
+                        title: 'Ghi chú hủy đơn',
+                        input: 'textarea',
+                        inputLabel: 'Nhập lý do hủy đơn cho Warehouse',
+                        inputPlaceholder: 'Ví dụ: Khách hàng yêu cầu hủy đơn, sản phẩm không còn phù hợp...',
+                        inputAttributes: {
+                            'aria-label': 'Nhập lý do hủy đơn cho Warehouse',
+                            'required': 'required'
                         },
-                        body: 'orderId=' + orderId + '&notificationId=' + notificationId
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Thành công!',
-                                text: 'Đã huỷ đơn hàng thành công.',
-                                timer: 1500,
-                                showConfirmButton: false
-                            }).then(() => {
-                                location.reload();
-                            });
-                        } else {
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Lỗi!',
-                                text: data.message || 'Có lỗi xảy ra khi huỷ đơn hàng.'
+                        showCancelButton: true,
+                        confirmButtonText: 'Huỷ đơn',
+                        cancelButtonText: 'Hủy',
+                        inputValidator: (value) => {
+                            if (!value || value.trim() === '') {
+                                return 'Vui lòng nhập lý do hủy đơn!'
+                            }
+                        }
+                    }).then((noteResult) => {
+                        if (noteResult.isConfirmed) {
+                            fetch('<%= request.getContextPath() %>/manager-notification?action=cancel-order', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/x-www-form-urlencoded',
+                                },
+                                body: 'orderId=' + orderId + '&notificationId=' + notificationId + '&actionNote=' + encodeURIComponent(noteResult.value)
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Thành công!',
+                                        text: 'Đã huỷ đơn hàng thành công.',
+                                        timer: 1500,
+                                        showConfirmButton: false
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Lỗi!',
+                                        text: data.message || 'Có lỗi xảy ra khi huỷ đơn hàng.'
+                                    });
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi!',
+                                    text: 'Có lỗi xảy ra khi kết nối đến server.'
+                                });
                             });
                         }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Lỗi!',
-                            text: 'Có lỗi xảy ra khi kết nối đến server.'
-                        });
                     });
                 }
             });

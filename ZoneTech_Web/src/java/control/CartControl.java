@@ -50,6 +50,7 @@ public class CartControl extends HttpServlet {
             CartDAO cartDAO = new CartDAO();
             ProductDAO productDAO = new ProductDAO();
             
+            //Get các case action
             String action = request.getParameter("action");
             System.out.println("Debug - Action: " + (action != null ? action : "null"));
             
@@ -98,7 +99,8 @@ public class CartControl extends HttpServlet {
                             }
                         }
                         
-                        // Gom nhóm tổng số lượng theo productId (không cần variantId)
+                        // Gom nhóm tổng số lượng theo productId (không cần variantId) bằng cách sử dụng map và
+                        // dùng Map với mỗi productId là key chính và value là Qty
                         java.util.Map<Integer, Integer> productToTotalQty = new java.util.HashMap<>();
                         for (CartItem item : cartItems) {
                             int productId = item.getProduct_id();
@@ -111,7 +113,10 @@ public class CartControl extends HttpServlet {
                             int productId = item.getProduct_id();
                             int totalRequested = productToTotalQty.get(productId);
                             int currentStock = stockDAO.getCurrentStock(productId, null); // Chỉ kiểm tra theo productId
+                            
                             System.out.println("Get Current Stock: " + currentStock);
+                            
+                            //Biến cờ check stock có out hay không
                             boolean isOutOfStock = currentStock < totalRequested;
                             item.setOutOfStock(isOutOfStock);
 

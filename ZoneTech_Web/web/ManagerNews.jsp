@@ -31,6 +31,7 @@
               rel="stylesheet">
         <link rel="stylesheet"
               href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+
         <style>
             :root {
                 --primary-color: #D10024;
@@ -285,21 +286,25 @@
                             mục mới</a>
                         <a href="category-list"><i class="fas fa-list"></i> Danh sách danh mục</a>
                         <a href="discount-management">
-                                <i class="fas fa-percentage"></i>
-                                Quản Lí Discount
-                            </a>
-                            <a href="banner-management" >
-                                <i class="fas fa-image"></i>
-                                Quản lí Banner
-                            </a>
-                            <a href="FeedbackProduct?serviceProduct=viewFeedback" >
-                                <i class="fas fa-image"></i>
-                                Quản lí Feedback Product
-                            </a>
-                            <a href="ContactManagementServlet?service=list" >
-                                <i class="fas fa-image"></i>
-                                Contact Us
-                            </a>
+                            <i class="fas fa-percentage"></i>
+                            Quản Lí Discount
+                        </a>
+                        <a href="banner-management" >
+                            <i class="fas fa-image"></i>
+                            Quản lí Banner
+                        </a>
+                        <a href="FeedbackProduct?serviceProduct=viewFeedback" >
+                            <i class="fas fa-image"></i>
+                            Quản lí Feedback Product
+                        </a>
+                        <a href="ContactManagementServlet?service=list" >
+                            <i class="fas fa-image"></i>
+                            Contact Us
+                        </a>
+                        <a href="messenger-chat">
+                            <i class="fas fa-comment"></i>
+                            Giao tiếp với khách hàng
+                        </a>
                         <a href="LoginControl?service=logout"><i class="fas fa-home mr-2"></i> Về trang chủ</a>
                     </c:if>
                 </nav>
@@ -685,6 +690,8 @@
                 font-size: 1.1rem;
             }
         </style>
+
+
 
     </body>
 

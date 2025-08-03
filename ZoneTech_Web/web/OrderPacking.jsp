@@ -60,6 +60,22 @@
                 font-size: 1.2em;
                 animation: pulse 2s infinite;
             }
+            
+            .action-note-icon {
+                color: #ffc107;
+                font-size: 1.2em;
+                margin-left: 8px;
+            }
+            
+            .action-note-icon:hover {
+                color: #e0a800;
+                transform: scale(1.1);
+            }
+            
+            .status-pending {
+                background: rgba(13, 110, 253, 0.3);
+                color: #0d6efd;
+            }
             @keyframes pulse {
                 0% { opacity: 1; }
                 50% { opacity: 0.5; }
@@ -120,9 +136,11 @@
                             </label>
                             <select class="form-select" id="statusFilter" name="status" onchange="filterOrders()">
                                 <option value="">Tất cả trạng thái</option>
-                                <option value="confirmed">Chờ đóng gói</option>
-                                <option value="packed">Đã đóng gói</option>
-                                <option value="shipping">Đã gửi shipper</option>
+                                <option value="pending" ${param.status == 'pending' ? 'selected' : ''}>Chờ xử lý</option>
+                                <option value="confirmed" ${param.status == 'confirmed' ? 'selected' : ''}>Đã xác nhận (Chờ đóng gói)</option>
+                                <option value="packed" ${param.status == 'packed' ? 'selected' : ''}>Đã đóng gói</option>
+                                <option value="shipping" ${param.status == 'shipping' ? 'selected' : ''}>Đã gửi shipper</option>
+                                <option value="cancelled" ${param.status == 'cancelled' ? 'selected' : ''}>Đã hủy đơn</option>
                             </select>
                         </div>
                         <div class="col-lg-3 col-md-6">
@@ -131,9 +149,9 @@
                             </label>
                             <select class="form-select" id="dateFilter" name="dateRange" onchange="filterOrders()">
                                 <option value="">Tất cả ngày</option>
-                                <option value="today">Hôm nay</option>
-                                <option value="week">Tuần này</option>
-                                <option value="month">Tháng này</option>
+                                <option value="today" ${param.dateRange == 'today' ? 'selected' : ''}>Hôm nay</option>
+                                <option value="week" ${param.dateRange == 'week' ? 'selected' : ''}>Tuần này</option>
+                                <option value="month" ${param.dateRange == 'month' ? 'selected' : ''}>Tháng này</option>
                             </select>
                         </div>
                         <div class="col-lg-3 col-md-6">
@@ -142,9 +160,9 @@
                             </label>
                             <select class="form-select" id="priorityFilter" name="priority" onchange="submitForm()">
                                 <option value="">Tất cả</option>
-                                <option value="high">Cao</option>
-                                <option value="normal">Bình thường</option>
-                                <option value="low">Thấp</option>
+                                <option value="high" ${param.priority == 'high' ? 'selected' : ''}>Cao</option>
+                                <option value="normal" ${param.priority == 'normal' ? 'selected' : ''}>Bình thường</option>
+                                <option value="low" ${param.priority == 'low' ? 'selected' : ''}>Thấp</option>
                             </select>
                         </div>
                         <div class="col-lg-3 col-md-6">
@@ -153,8 +171,8 @@
                             </label>
                             <select class="form-select" id="stockFilter" name="stockStatus" onchange="filterOrders()">
                                 <option value="">Tất cả</option>
-                                <option value="outOfStock">Có sản phẩm hết hàng</option>
-                                <option value="inStock">Đủ hàng</option>
+                                <option value="outOfStock" ${param.stockStatus == 'outOfStock' ? 'selected' : ''}>Có sản phẩm hết hàng</option>
+                                <option value="inStock" ${param.stockStatus == 'inStock' ? 'selected' : ''}>Đủ hàng</option>
                             </select>
                         </div>
                         <div class="col-lg-3 col-md-6 d-flex align-items-end">
@@ -219,7 +237,90 @@
             <!-- Order List -->
             <div class="orders-container fade-in">
                 <div class="order-grid">
-                    <!-- Đơn hàng Chờ đóng gói (Confirmed) -->
+                    <!-- Đơn hàng Chờ xử lý (Pending) -->
+                    
+                    <c:if test="${not empty pendingOrders}">
+                      <c:forEach var="order" items="${pendingOrders}">
+                        <div class="order-card status-pending" data-date="<fmt:formatDate value='${order.orderDate}' pattern='yyyy-MM-dd'/>" data-order-id="${order.orderId}">
+                        <div class="order-header">
+                          <div>
+                            <div class="order-number">#${order.orderId}</div>
+                            <div class="order-date"><fmt:formatDate value="${order.orderDate}" pattern="dd/MM/yyyy"/></div>
+                          </div>
+                          <span class="order-status status-pending">${order.status}</span>
+                        </div>
+                        <div class="order-content">
+                          <div class="customer-info">
+                            <div class="customer-name">${order.userName}</div>
+                            <div class="customer-details">
+                              <i class="fas fa-map-marker-alt me-1"></i>
+                              ${order.userAddress}, ${order.ward}, ${order.district}, ${order.province}
+                            </div>
+                          </div>
+                          <!-- Danh sách sản phẩm -->
+                          <div class="order-items">
+                            <c:if test="${not empty orderItemsMap[order.orderId]}">
+                              <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
+                                <div class="order-item" data-product-id="${item.productId}">
+                                  <img src="${item.imageUrl}" alt="Ảnh SP" class="item-image" onerror="this.src='img/logoWebsite.jpg'"/>
+                                  <div class="item-details">
+                                    <div class="item-name">${item.productName}</div>
+                                    <div class="item-quantity">Số lượng: ${item.quantity}</div>
+                                    <div class="item-price">Giá: <fmt:formatNumber value="${item.price}" type="currency" currencySymbol="₫"/></div>
+                                    <!-- Hiển thị thông tin stock cho từng sản phẩm -->
+                                    <c:if test="${item.currentStock ne null}">
+                                      <div class="item-stock ${item.hasEnoughStock ? 'stock-ok' : 'stock-low'}">
+                                        <i class="fas ${item.hasEnoughStock ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i>
+                                        Kho: ${item.currentStock} ${item.hasEnoughStock ? '' : '(Không đủ)'}
+                                      </div>
+                                    </c:if>
+                                  </div>
+                                </div>
+                              </c:forEach>
+                            </c:if>
+                          </div>
+                          <div class="order-total">
+                            Tổng: <fmt:formatNumber value="${order.totalPrice}" type="currency" currencySymbol="₫"/>
+                            <!-- Biểu tượng cảnh báo khi có sản phẩm hết hàng -->
+                            <c:set var="hasOutOfStockItems" value="false"/>
+                            <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
+                              <c:if test="${item.currentStock ne null and !item.hasEnoughStock}">
+                                <c:set var="hasOutOfStockItems" value="true"/>
+                              </c:if>
+                            </c:forEach>
+                            <c:if test="${hasOutOfStockItems}">
+                              <span class="stock-warning-icon" title="Có sản phẩm hết hàng!" onclick="showStockWarningDetails(${order.orderId})" style="cursor: pointer;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                              </span>
+                            </c:if>
+                            <!-- Biểu tượng action note từ Manager -->
+                            <c:if test="${not empty orderActionNotesMap[order.orderId]}">
+                              <span class="action-note-icon" title="Ghi chú từ Manager" onclick="showActionNote(<c:out value='${order.orderId}'/>)" style="cursor: pointer;">
+                                <i class="fas fa-sticky-note"></i>
+                              </span>
+                            </c:if>
+                          </div>
+                          <div class="order-actions">
+                            <button class="btn btn-pack" onclick="packOrder(<c:out value='${order.orderId}'/>)" 
+                                    <c:set var="hasInsufficientStock" value="false"/>
+                                    <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
+                                      <c:if test="${item.currentStock ne null and !item.hasEnoughStock}">
+                                        <c:set var="hasInsufficientStock" value="true"/>
+                                      </c:if>
+                                    </c:forEach>
+                                    <c:if test="${hasInsufficientStock}">disabled</c:if>>
+                              <i class="fas fa-box"></i> Đóng gói
+                            </button>
+                            <button class="btn btn-view" onclick="viewOrder(<c:out value='${order.orderId}'/>)">
+                              <i class="fas fa-eye"></i> Xem
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </c:forEach>
+                    </c:if>
+
+                    <!-- Đơn hàng Đã xác nhận (Confirmed) - Chờ đóng gói -->
                     
                     <c:if test="${not empty confirmedOrders}">
                       <c:forEach var="order" items="${confirmedOrders}">
@@ -270,9 +371,15 @@
                                 <c:set var="hasOutOfStockItems" value="true"/>
                               </c:if>
                             </c:forEach>
-                            <c:if test="${hasOutOfStockItems}">
+                            <c:if test="${hasOutOfStockItems and order.status ne 'Confirmed'}">
                               <span class="stock-warning-icon" title="Có sản phẩm hết hàng!" onclick="showStockWarningDetails(${order.orderId})" style="cursor: pointer;">
                                 <i class="fas fa-exclamation-triangle"></i>
+                              </span>
+                            </c:if>
+                            <!-- Biểu tượng action note từ Manager -->
+                            <c:if test="${not empty orderActionNotesMap[order.orderId]}">
+                              <span class="action-note-icon" title="Ghi chú từ Manager" onclick="showActionNote(<c:out value='${order.orderId}'/>)" style="cursor: pointer;">
+                                <i class="fas fa-sticky-note"></i>
                               </span>
                             </c:if>
                           </div>
@@ -386,6 +493,50 @@
                         </div>
                       </div>
                     </c:forEach>
+
+                    <!-- Đơn hàng Đã hủy (Cancelled) -->
+                    
+                    <c:forEach var="order" items="${cancelledOrders}">
+                      <div class="order-card status-cancelled" data-date="<fmt:formatDate value='${order.orderDate}' pattern='yyyy-MM-dd'/>">
+                        <div class="order-header">
+                          <div>
+                            <div class="order-number">#${order.orderId}</div>
+                            <div class="order-date"><fmt:formatDate value="${order.orderDate}" pattern="dd/MM/yyyy"/></div>
+                          </div>
+                          <span class="order-status status-cancelled">${order.status}</span>
+                        </div>
+                        <div class="order-content">
+                          <div class="customer-info">
+                            <div class="customer-name">${order.userName}</div>
+                            <div class="customer-details">
+                              <i class="fas fa-map-marker-alt me-1"></i>
+                              ${order.userAddress}, ${order.ward}, ${order.district}, ${order.province}
+                            </div>
+                          </div>
+                          <!-- Danh sách sản phẩm -->
+                          <div class="order-items">
+                            <c:forEach var="item" items="${orderItemsMap[order.orderId]}">
+                              <div class="order-item" data-product-id="${item.productId}">
+                                <img src="${item.imageUrl}" alt="Ảnh SP" class="item-image" onerror="this.src='img/logoWebsite.jpg'"/>
+                                <div class="item-details">
+                                  <div class="item-name">${item.productName}</div>
+                                  <div class="item-quantity">Số lượng: ${item.quantity}</div>
+                                  <div class="item-price">Giá: <fmt:formatNumber value="${item.price}" type="currency" currencySymbol="₫"/></div>
+                                </div>
+                              </div>
+                            </c:forEach>
+                          </div>
+                          <div class="order-total">
+                            Tổng: <fmt:formatNumber value="${order.totalPrice}" type="currency" currencySymbol="₫"/>
+                          </div>
+                          <div class="order-actions">
+                            <button class="btn btn-view" onclick="viewOrder(<c:out value='${order.orderId}'/>)">
+                              <i class="fas fa-eye"></i> Xem
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </c:forEach>
                 </div>
             </div>
         </div>
@@ -394,6 +545,61 @@
         <!-- Thêm SweetAlert2 CDN vào head -->
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script src="js/order-packing.js"></script>
+        
+        <!-- Backup script để đảm bảo showActionNote function có sẵn -->
+        <script>
+            // Đảm bảo showActionNote function có sẵn
+            if (typeof window.showActionNote !== 'function') {
+                console.log('Defining showActionNote function in backup script');
+                window.showActionNote = function(orderId) {
+                    console.log('showActionNote called with orderId:', orderId);
+                    console.log('orderId type:', typeof orderId);
+                    console.log('orderId value:', orderId);
+                    
+                    // Kiểm tra orderId có hợp lệ không
+                    if (!orderId || orderId === '' || orderId === 'undefined' || orderId === 'null') {
+                        console.error('Invalid orderId:', orderId);
+                        Swal.fire('Lỗi', 'OrderId không hợp lệ!', 'error');
+                        return;
+                    }
+                    
+                    // Gửi AJAX để lấy action note từ server
+                    const url = 'order-packing?service=getActionNote&orderId=' + orderId;
+                    console.log('Fetching URL:', url);
+                    
+                    fetch(url)
+                    .then(res => res.json())
+                    .then(data => {
+                        console.log('Response from server:', data);
+                        
+                        if (data.success && data.actionNote) {
+                            Swal.fire({
+                                title: 'Ghi chú từ Manager',
+                                html: `<div style="text-align: left;">
+                                        <p><strong>Đơn hàng #${orderId}</strong></p>
+                                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0; border-left: 4px solid #ffc107;">
+                                            <i class="fas fa-sticky-note" style="color: #ffc107; margin-right: 8px;"></i>
+                                            ${data.actionNote}
+                                        </div>
+                                       </div>`,
+                                icon: 'info',
+                                confirmButtonText: 'Đã hiểu',
+                                confirmButtonColor: '#ffc107'
+                            });
+                        } else {
+                            Swal.fire('Thông báo', 'Không có ghi chú cho đơn hàng này.', 'info');
+                        }
+                    })
+                    .catch((error) => {
+                        console.error('Error fetching action note:', error);
+                        Swal.fire('Lỗi', 'Không thể tải ghi chú.', 'error');
+                    });
+                };
+            }
+            
+            // Debug: Kiểm tra function có sẵn không
+            console.log('Backup script loaded, showActionNote available:', typeof window.showActionNote);
+        </script>
         
 
     </body>

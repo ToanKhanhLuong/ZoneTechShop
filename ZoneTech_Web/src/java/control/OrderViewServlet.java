@@ -4,11 +4,13 @@ import dao.OrderDao;
 import dao.OrderItemDao;
 import dao.ProductDAO;
 import dao.FeedbackDAO;
+import dao.DeliveryOrderDAO;
 import entity.Order;
 import entity.OrderItem;
 import entity.Product;
 import entity.account;
 import entity.Feedback;
+import entity.DeliveryOrder;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
@@ -120,6 +122,19 @@ public class OrderViewServlet extends HttpServlet {
                 }
             }
             request.setAttribute("feedbacksByProductId", feedbacksByProductId);
+            
+            // Lấy thông tin delivery order cho các đơn hàng đã hủy
+            DeliveryOrderDAO deliveryOrderDAO = new DeliveryOrderDAO();
+            Map<Integer, DeliveryOrder> deliveryOrdersMap = new HashMap<>();
+            for (Order order : orders) {
+                if (order.getStatus().equals("Cancelled") || order.getStatus().equals("Canceled")) {
+                    DeliveryOrder deliveryOrder = deliveryOrderDAO.getDeliveryOrderByOrderId(order.getOrderId());
+                    if (deliveryOrder != null) {
+                        deliveryOrdersMap.put(order.getOrderId(), deliveryOrder);
+                    }
+                }
+            }
+            request.setAttribute("deliveryOrdersMap", deliveryOrdersMap);
             
             System.out.println("✅ [OrderViewServlet] Forwarding to OrderView.jsp");
             request.getRequestDispatcher("OrderView.jsp").forward(request, response);

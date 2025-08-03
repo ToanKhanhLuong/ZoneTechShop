@@ -1,5 +1,66 @@
 let sidebarCollapsed = false;
 
+// Debug: Kiểm tra xem file JavaScript có được load không
+console.log('order-packing.js loaded successfully');
+
+// Test function để kiểm tra file JavaScript có hoạt động không
+function testFunction() {
+    console.log('Test function called successfully');
+    return true;
+}
+
+// Đảm bảo test function có sẵn trong global scope
+window.testFunction = testFunction;
+
+// Định nghĩa showActionNote function ngay từ đầu
+function showActionNote(orderId) {
+    console.log('showActionNote called with orderId:', orderId); // Debug log
+    console.log('orderId type:', typeof orderId);
+    console.log('orderId value:', orderId);
+    
+    // Kiểm tra orderId có hợp lệ không
+    if (!orderId || orderId === '' || orderId === 'undefined' || orderId === 'null') {
+        console.error('Invalid orderId:', orderId);
+        Swal.fire('Lỗi', 'OrderId không hợp lệ!', 'error');
+        return;
+    }
+    
+    // Gửi AJAX để lấy action note từ server
+    const url = 'order-packing?service=getActionNote&orderId=' + orderId;
+    console.log('Fetching URL:', url);
+    
+    fetch(url)
+    .then(res => res.json())
+    .then(data => {
+        console.log('Response from server:', data); // Debug log
+        
+        if (data.success && data.actionNote) {
+            Swal.fire({
+                title: 'Ghi chú từ Manager',
+                html: '<div style="text-align: left;">' +
+                       '<p><strong>Đơn hàng #' + orderId + '</strong></p>' +
+                       '<div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0; border-left: 4px solid #ffc107;">' +
+                       '<i class="fas fa-sticky-note" style="color: #ffc107; margin-right: 8px;"></i>' +
+                       data.actionNote +
+                       '</div>' +
+                       '</div>',
+                icon: 'info',
+                confirmButtonText: 'Đã hiểu',
+                confirmButtonColor: '#ffc107'
+            });
+        } else {
+            Swal.fire('Thông báo', 'Không có ghi chú cho đơn hàng này.', 'info');
+        }
+    })
+    .catch((error) => {
+        console.error('Error fetching action note:', error); // Debug log
+        Swal.fire('Lỗi', 'Không thể tải ghi chú.', 'error');
+    });
+}
+
+// Đảm bảo showActionNote có sẵn trong global scope
+window.showActionNote = showActionNote;
+
 function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
     const mainContent = document.getElementById('main-content');
@@ -66,46 +127,9 @@ function searchOrders() {
 }
 
 function filterOrders() {
-    const status = document.getElementById('statusFilter').value;
-    const dateRange = document.getElementById('dateFilter').value;
-    const stockStatus = document.getElementById('stockFilter').value;
-    const cards = document.querySelectorAll('.order-card');
-    const today = new Date();
-    cards.forEach(card => {
-        let show = true;
-        // Lọc trạng thái
-        if (status) {
-            show = card.classList.contains('status-' + status);
-        }
-        // Lọc ngày
-        if (show && dateRange) {
-            let dateStr = card.getAttribute('data-date');
-            // Chuyển yyyy-MM-dd thành yyyy/MM/dd để JS parse chuẩn
-            if (dateStr && dateStr.length === 10) {
-                dateStr = dateStr.replace(/-/g, '/');
-            }
-            const orderDate = new Date(dateStr);
-            if (dateRange === 'today') {
-                show = orderDate.toDateString() === today.toDateString();
-            } else if (dateRange === 'week') {
-                const weekAgo = new Date(today);
-                weekAgo.setDate(today.getDate() - 7);
-                show = orderDate >= weekAgo && orderDate <= today;
-            } else if (dateRange === 'month') {
-                show = orderDate.getMonth() === today.getMonth() && orderDate.getFullYear() === today.getFullYear();
-            }
-        }
-        // Lọc theo tình trạng stock
-        if (show && stockStatus) {
-            const stockWarningIcon = card.querySelector('.stock-warning-icon');
-            if (stockStatus === 'outOfStock') {
-                show = stockWarningIcon !== null;
-            } else if (stockStatus === 'inStock') {
-                show = stockWarningIcon === null;
-            }
-        }
-        card.style.display = show ? '' : 'none';
-    });
+    // Submit form để lọc từ server
+    const form = document.getElementById('filterForm');
+    form.submit();
 }
 
 function packOrder(orderId) {
@@ -195,6 +219,45 @@ function shipAllOrders() {
 
 // ===== XỬ LÝ GỬI SHIPPER =====
 document.addEventListener('DOMContentLoaded', function() {
+    // Debug: Kiểm tra khi DOM loaded
+    console.log('DOM loaded, showActionNote available:', typeof window.showActionNote);
+    console.log('testFunction available:', typeof window.testFunction);
+    
+    // Đảm bảo showActionNote có sẵn
+    if (typeof window.showActionNote !== 'function') {
+        console.error('showActionNote function not found, redefining...');
+        window.showActionNote = function(orderId) {
+            console.log('showActionNote called with orderId:', orderId);
+            // Gửi AJAX để lấy action note từ server
+            fetch(`order-packing?service=getActionNote&orderId=${orderId}`)
+            .then(res => res.json())
+            .then(data => {
+                console.log('Response from server:', data);
+                if (data.success && data.actionNote) {
+                    Swal.fire({
+                        title: 'Ghi chú từ Manager',
+                        html: `<div style="text-align: left;">
+                                <p><strong>Đơn hàng #${orderId}</strong></p>
+                                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0; border-left: 4px solid #ffc107;">
+                                    <i class="fas fa-sticky-note" style="color: #ffc107; margin-right: 8px;"></i>
+                                    ${data.actionNote}
+                                </div>
+                               </div>`,
+                        icon: 'info',
+                        confirmButtonText: 'Đã hiểu',
+                        confirmButtonColor: '#ffc107'
+                    });
+                } else {
+                    Swal.fire('Thông báo', 'Không có ghi chú cho đơn hàng này.', 'info');
+                }
+            })
+            .catch((error) => {
+                console.error('Error fetching action note:', error);
+                Swal.fire('Lỗi', 'Không thể tải ghi chú.', 'error');
+            });
+        };
+    }
+    
     // Lắng nghe tất cả nút gửi shipper
     document.querySelectorAll('.send-to-shipper-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
@@ -421,4 +484,7 @@ function createManagerNotification(orderId, stockItems) {
             }
         });
     });
-} 
+}
+
+// Debug: Kiểm tra sau khi function được định nghĩa
+console.log('showActionNote function available:', typeof window.showActionNote);

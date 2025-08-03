@@ -382,6 +382,11 @@
                 color: #3b82f6;
             }
 
+            .status-cancelled {
+                background: rgba(239, 68, 68, 0.3);
+                color: #ef4444;
+            }
+
             .order-content {
                 padding: 16px;
             }

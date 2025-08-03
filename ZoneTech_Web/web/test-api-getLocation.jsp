@@ -1,137 +1,126 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
-<html lang="vi">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Chọn địa chỉ</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>Test API Get Location</title>
     <style>
-        body { font-family: Arial, sans-serif; }
-        label { font-weight: bold; }
-        select { width: 300px; padding: 6px; margin-bottom: 10px; }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .result {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        .success {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        input[type="text"] {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
     </style>
 </head>
 <body>
-    <h3>Địa chỉ giao hàng</h3>
-
-    <label>Tỉnh/Thành phố:</label><br>
-    <select id="province"></select><br>
-
-    <label>Quận/Huyện:</label><br>
-    <select id="district"></select><br>
-
-    <label>Phường/Xã:</label><br>
-    <select id="ward"></select>
+    <div class="container">
+        <h1>Test API Get Location</h1>
+        
+        <div>
+            <h3>Test với địa chỉ cụ thể:</h3>
+            <input type="text" id="address" placeholder="Nhập địa chỉ..." value="123 Nguyễn Huệ, Quận 1, TP.HCM">
+            <button onclick="testGetLocation()">Test Get Location</button>
+        </div>
+        
+        <div>
+            <h3>Test với tọa độ:</h3>
+            <input type="text" id="lat" placeholder="Latitude" value="10.762622">
+            <input type="text" id="lng" placeholder="Longitude" value="106.660172">
+            <button onclick="testGetLocationFromCoords()">Test Get Location from Coordinates</button>
+        </div>
+        
+        <div id="result"></div>
+    </div>
 
     <script>
-        function decodeUtf8(str) {
-            try {
-                return decodeURIComponent(escape(str));
-            } catch {
-                return str;
-            }
+        function testGetLocation() {
+            const address = document.getElementById('address').value;
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = '<div class="result">Đang test...</div>';
+            
+            fetch('get-location?address=' + encodeURIComponent(address))
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        resultDiv.innerHTML = '<div class="result error">Error: ' + data.error + '</div>';
+                    } else {
+                        resultDiv.innerHTML = '<div class="result success">' +
+                            '<h4>Kết quả:</h4>' +
+                            '<p><strong>Địa chỉ:</strong> ' + (data.address || 'N/A') + '</p>' +
+                            '<p><strong>Latitude:</strong> ' + (data.lat || 'N/A') + '</p>' +
+                            '<p><strong>Longitude:</strong> ' + (data.lng || 'N/A') + '</p>' +
+                            '<p><strong>Formatted Address:</strong> ' + (data.formatted_address || 'N/A') + '</p>' +
+                            '</div>';
+                    }
+                })
+                .catch(error => {
+                    resultDiv.innerHTML = '<div class="result error">Network Error: ' + error.message + '</div>';
+                });
         }
-
-        let isPopulatingProvince = false;
-
-        async function loadProvinces() {
-            isPopulatingProvince = true;
-            const res = await fetch('/ZoneTech_Web/api/address?type=province');
-            const data = await res.json();
-            const select = document.getElementById('province');
-            select.innerHTML = '<option value="">-- Chọn Tỉnh/Thành phố --</option>';
-
-            data.data.forEach(p => {
-                const opt = document.createElement('option');
-                opt.value = p.ProvinceID;
-                opt.text = decodeUtf8(p.ProvinceName);
-                console.log('[DEBUG] create option:', opt.value, opt.text); // log giá trị option
-                select.appendChild(opt);
-            });
-            isPopulatingProvince = false;
+        
+        function testGetLocationFromCoords() {
+            const lat = document.getElementById('lat').value;
+            const lng = document.getElementById('lng').value;
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = '<div class="result">Đang test...</div>';
+            
+            fetch('get-location?lat=' + lat + '&lng=' + lng)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        resultDiv.innerHTML = '<div class="result error">Error: ' + data.error + '</div>';
+                    } else {
+                        resultDiv.innerHTML = '<div class="result success">' +
+                            '<h4>Kết quả:</h4>' +
+                            '<p><strong>Địa chỉ:</strong> ' + (data.address || 'N/A') + '</p>' +
+                            '<p><strong>Latitude:</strong> ' + (data.lat || 'N/A') + '</p>' +
+                            '<p><strong>Longitude:</strong> ' + (data.lng || 'N/A') + '</p>' +
+                            '<p><strong>Formatted Address:</strong> ' + (data.formatted_address || 'N/A') + '</p>' +
+                            '</div>';
+                    }
+                })
+                .catch(error => {
+                    resultDiv.innerHTML = '<div class="result error">Network Error: ' + error.message + '</div>';
+                });
         }
-
-        async function loadDistricts(provinceIdParam) {
-            console.log('[DEBUG] loadDistricts called with provinceId:', provinceIdParam);
-            if (!provinceIdParam) {
-                console.warn('[DEBUG] loadDistricts: provinceId is empty, aborting!');
-                return;
-            }
-            console.log('Selected provinceId:', provinceIdParam); // Thêm log debug
-            console.log('[DEBUG] typeof provinceIdParam:', typeof provinceIdParam, provinceIdParam);
-            console.log('[DEBUG] provinceIdParam toString:', provinceIdParam.toString());
-            console.log('[DEBUG] String.prototype.toString === Object.prototype.toString:', String.prototype.toString === Object.prototype.toString);
-            console.log('[DEBUG] before fetchUrl:', provinceIdParam);
-            console.log('[DEBUG] provinceIdParam Symbol.toPrimitive:', provinceIdParam[Symbol.toPrimitive]);
-            console.log('[DEBUG] String.prototype[Symbol.toPrimitive]:', String.prototype[Symbol.toPrimitive]);
-            console.log('[DEBUG] concat provinceIdParam:', '' + provinceIdParam);
-            const fetchUrl = '/ZoneTech_Web/api/address?type=district&province_id=' + provinceIdParam;
-            console.log('[DEBUG] after fetchUrl:', fetchUrl);
-            const res = await fetch(fetchUrl);
-            if (!res.ok) {
-                const text = await res.text();
-                console.error('API error:', res.status, text);
-                alert('Không lấy được danh sách quận/huyện!');
-                return;
-            }
-            const data = await res.json();
-            const select = document.getElementById('district');
-            select.innerHTML = '<option value="">-- Chọn Quận/Huyện --</option>';
-
-            data.data?.forEach(d => {
-                const opt = document.createElement('option');
-                opt.value = d.DistrictID;
-                opt.text = decodeUtf8(d.DistrictName);
-                select.appendChild(opt);
-            });
-        }
-
-        async function loadWards(districtIdParam) {
-            console.log('[DEBUG] loadWards called with districtId:', districtIdParam);
-            if (!districtIdParam) {
-                console.warn('[DEBUG] loadWards: districtId is empty, aborting!');
-                return;
-            }
-            const fetchUrl = '/ZoneTech_Web/api/address?type=ward&district_id=' + districtIdParam;
-            console.log('[DEBUG] after fetchUrl (ward):', fetchUrl);
-            const res = await fetch(fetchUrl);
-            if (!res.ok) {
-                const text = await res.text();
-                console.error('API error (ward):', res.status, text);
-                alert('Không lấy được danh sách phường/xã!');
-                return;
-            }
-            const data = await res.json();
-            const select = document.getElementById('ward');
-            select.innerHTML = '<option value="">-- Chọn Phường/Xã --</option>';
-
-            data.data?.forEach(w => {
-                const opt = document.createElement('option');
-                opt.value = w.WardCode;
-                opt.text = decodeUtf8(w.WardName);
-                select.appendChild(opt);
-            });
-        }
-
-        // Gọi ban đầu
-        loadProvinces();
-
-        // Sự kiện chọn tỉnh
-        document.getElementById('province').addEventListener('change', (e) => {
-            if (isPopulatingProvince) return; // bỏ qua nếu đang load options
-            console.log('[DEBUG] event handler, value:', e.target.value, typeof e.target.value);
-            document.getElementById('ward').innerHTML = '';
-            document.getElementById('district').innerHTML = '<option value="">-- Chọn Quận/Huyện --</option>';
-            const provinceId = e.target.value;
-            if (provinceId) { // chỉ gọi khi có giá trị
-                loadDistricts(provinceId);
-            }
-        });
-
-        // Sự kiện chọn quận
-        document.getElementById('district').addEventListener('change', (e) => {
-            document.getElementById('ward').innerHTML = '<option value="">-- Chọn Phường/Xã --</option>';
-            loadWards(e.target.value);
-        });
     </script>
 </body>
 </html>

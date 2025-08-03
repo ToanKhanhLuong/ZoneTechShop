@@ -34,13 +34,32 @@ public class DeliveryOrderControl extends HttpServlet {
 
         if (acc == null || acc.getRole_id() != 2) { // Kiểm tra nếu không phải shipper
             System.out.println("Debug - Access denied: Not a shipper");
+            if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
+                response.setContentType("application/json");
+                response.getWriter().write("{\"success\":false,\"message\":\"Access denied: Not a shipper\"}");
+                return;
+            }
             response.sendRedirect("Login.jsp");
             return;
         }
 
         try {
+            System.out.println("Debug - All parameters:");
+            System.out.println("service: " + service);
+            System.out.println("id: " + request.getParameter("id"));
+            System.out.println("status: " + request.getParameter("status"));
+            System.out.println("cancelReason: " + request.getParameter("cancelReason"));
+            
+            if (service == null) {
+                System.out.println("Debug - Service is null, redirecting to shipper-console");
+                response.sendRedirect("shipper-console");
+                return;
+            }
+            
+            System.out.println("Debug - About to switch on service: '" + service + "'");
             switch (service) {
                 case "view":
+                    System.out.println("Debug - Entering 'view' case");
                     // Lấy các tham số lọc
                     String statusFilter = request.getParameter("status");
                     String shippingDate = request.getParameter("shippingDate");
@@ -90,12 +109,28 @@ public class DeliveryOrderControl extends HttpServlet {
                     break;
 
                 case "update-status":
-                    int deliveryOrderId = Integer.parseInt(request.getParameter("id"));
+                    System.out.println("Debug - Entering update-status case");
+                    String idParam = request.getParameter("id");
+                    System.out.println("Debug - idParam: " + idParam);
+                    
+                    if (idParam == null || idParam.trim().isEmpty()) {
+                        System.out.println("Debug - idParam is null or empty");
+                        if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
+                            response.setContentType("application/json");
+                            response.getWriter().write("{\"success\":false,\"message\":\"Missing delivery order ID\"}");
+                            return;
+                        }
+                        request.setAttribute("error", "Missing delivery order ID");
+                        request.getRequestDispatcher("ShipperConsole.jsp").forward(request, response);
+                        return;
+                    }
+                    
+                    int deliveryOrderId = Integer.parseInt(idParam);
                     System.out.println("Test DeliveryOrderId: " + deliveryOrderId);
                     
                     String status = request.getParameter("status");
                     if ("completed".equals(status)) status = "UserConfirmed";
-                    if ("cancelled".equals(status)) status = "cancelled";
+                    if ("cancelled".equals(status)) status = "Cancelled";
 
                     DeliveryOrder currentOrder = deliveryOrderDAO.getDeliveryOrderById(deliveryOrderId);
                     if (currentOrder == null) {
@@ -118,14 +153,42 @@ public class DeliveryOrderControl extends HttpServlet {
                         request.getRequestDispatcher("ShipperConsole.jsp").forward(request, response);
                         return;
                     }
-                    boolean success = deliveryOrderDAO.updateDeliveryStatus(deliveryOrderId, status, null);
-                    if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
-                        response.setContentType("application/json");
-                        if (success) {
-                            response.getWriter().write("{\"success\":true,\"message\":\"Cập nhật trạng thái đơn hàng thành công\"}");
-                        } else {
-                            response.getWriter().write("{\"success\":false,\"message\":\"Không thể cập nhật trạng thái đơn hàng\"}");
+                    boolean success;
+                    if ("Cancelled".equals(status)) {
+                        System.out.println("Debug - Processing Cancelled status");
+                        String cancelReason = request.getParameter("cancelReason");
+                        System.out.println("Debug - Cancel request received:");
+                        System.out.println("Debug - deliveryOrderId: " + deliveryOrderId);
+                        System.out.println("Debug - status: " + status);
+                        System.out.println("Debug - cancelReason: " + cancelReason);
+                        
+                        if (cancelReason == null || cancelReason.trim().isEmpty()) {
+                            if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
+                                response.setContentType("application/json");
+                                response.getWriter().write("{\"success\":false,\"message\":\"Vui lòng nhập lý do hủy đơn hàng\"}");
+                                return;
+                            }
+                            request.setAttribute("error", "Vui lòng nhập lý do hủy đơn hàng");
+                            request.getRequestDispatcher("ShipperConsole.jsp").forward(request, response);
+                            return;
                         }
+                        System.out.println("Debug - Calling DAO updateDeliveryStatusWithCancelReason");
+                        success = deliveryOrderDAO.updateDeliveryStatusWithCancelReason(deliveryOrderId, status, cancelReason);
+                        System.out.println("Debug - DAO update result: " + success);
+                    } else {
+                        success = deliveryOrderDAO.updateDeliveryStatus(deliveryOrderId, status, null);
+                    }
+                    if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
+                        System.out.println("Debug - Sending JSON response");
+                        response.setContentType("application/json");
+                        String jsonResponse;
+                        if (success) {
+                            jsonResponse = "{\"success\":true,\"message\":\"Cập nhật trạng thái đơn hàng thành công\"}";
+                        } else {
+                            jsonResponse = "{\"success\":false,\"message\":\"Không thể cập nhật trạng thái đơn hàng\"}";
+                        }
+                        System.out.println("Debug - JSON response: " + jsonResponse);
+                        response.getWriter().write(jsonResponse);
                         return;
                     }
                     if (success) {
@@ -158,12 +221,21 @@ public class DeliveryOrderControl extends HttpServlet {
                     break;
 
                 default:
+                    System.out.println("Debug - Entering default case, service was: '" + service + "'");
                     response.sendRedirect("shipper-console");
                     break;
             }
         } catch (Exception e) {
             System.out.println("Debug - Error occurred: " + e.getMessage());
+            System.out.println("Debug - Exception type: " + e.getClass().getName());
             e.printStackTrace();
+            
+            if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
+                response.setContentType("application/json");
+                response.getWriter().write("{\"success\":false,\"message\":\"Error: " + e.getMessage() + "\"}");
+                return;
+            }
+            
             request.setAttribute("error", "Có lỗi xảy ra: " + e.getMessage());
             request.getRequestDispatcher("ShipperConsole.jsp").forward(request, response);
         }

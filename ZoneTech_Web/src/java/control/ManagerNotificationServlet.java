@@ -107,24 +107,51 @@ public class ManagerNotificationServlet extends HttpServlet {
     }
 
     /**
-     * Đánh dấu thông báo đã được xử lý
+     * Đánh dấu thông báo đã được xử lý và cập nhật trạng thái đơn hàng thành Confirmed
      */
     private void resolveNotification(HttpServletRequest request, HttpServletResponse response) 
             throws IOException {
         String notificationIdStr = request.getParameter("notificationId");
+        String actionNote = request.getParameter("actionNote");
         
         if (notificationIdStr == null || notificationIdStr.trim().isEmpty()) {
             sendErrorResponse(response, "Missing notificationId");
             return;
         }
         
+        if (actionNote == null || actionNote.trim().isEmpty()) {
+            sendErrorResponse(response, "Missing actionNote");
+            return;
+        }
+        
         try {
             int notificationId = Integer.parseInt(notificationIdStr);
-            boolean success = notificationDAO.resolveNotification(notificationId);
+            
+            // Lấy thông tin notification để biết orderId
+            ManagerNotification notification = notificationDAO.getNotificationById(notificationId);
+            if (notification == null) {
+                sendErrorResponse(response, "Notification not found");
+                return;
+            }
+            
+            // Create OrderDao instance
+            OrderDao orderDao = new OrderDao();
+            
+            // Cập nhật trạng thái đơn hàng thành "Confirmed"
+            boolean orderConfirmed = orderDao.updateOrderStatus(notification.getOrderId(), "Confirmed");
+            
+            // Đánh dấu thông báo đã xử lý
+            boolean notificationResolved = notificationDAO.resolveNotification(notificationId, actionNote);
             
             JsonObject result = new JsonObject();
-            result.addProperty("success", success);
-            result.addProperty("message", success ? "Notification resolved" : "Failed to resolve notification");
+            
+            if (orderConfirmed && notificationResolved) {
+                result.addProperty("success", true);
+                result.addProperty("message", "Order confirmed and notification resolved successfully");
+            } else {
+                result.addProperty("success", false);
+                result.addProperty("message", "Failed to confirm order or resolve notification");
+            }
             
             sendJsonResponse(response, result);
             
@@ -222,9 +249,15 @@ public class ManagerNotificationServlet extends HttpServlet {
             throws IOException {
         String orderIdStr = request.getParameter("orderId");
         String notificationIdStr = request.getParameter("notificationId");
+        String actionNote = request.getParameter("actionNote");
         
         if (orderIdStr == null || orderIdStr.trim().isEmpty()) {
             sendErrorResponse(response, "Missing orderId");
+            return;
+        }
+        
+        if (actionNote == null || actionNote.trim().isEmpty()) {
+            sendErrorResponse(response, "Missing actionNote");
             return;
         }
         
@@ -243,7 +276,7 @@ public class ManagerNotificationServlet extends HttpServlet {
             if (orderCancelled) {
                 // Nếu có notificationId, cập nhật thông báo thành cancelled
                 if (notificationId > 0) {
-                    notificationDAO.cancelNotification(notificationId);
+                    notificationDAO.cancelNotification(notificationId, actionNote);
                 }
                 
                 result.addProperty("success", true);

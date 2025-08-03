@@ -45,6 +45,9 @@
 
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 
+        <!-- Chat Widget CSS -->
+        <link type="text/css" rel="stylesheet" href="css/chat-widget.css"/>
+
         <!-- SweetAlert2 -->
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     </head>
@@ -99,6 +102,40 @@
         <jsp:include page="HomePage/Footer.jsp"/>
         <!-- /FOOTER -->
 
+        <!-- Hidden inputs for chat -->
+        <input type="hidden" name="userId" value="${sessionScope.acc.user_id}" />
+        
+        <!-- Chat Widget -->
+        <div id="chat-widget">
+            <!-- Chat Button -->
+            <div id="chat-button">
+                <i class="fa fa-comments"></i>
+            </div>
+            
+            <!-- Chat Popup -->
+            <div id="chat-popup">
+                <!-- Chat Header -->
+                <div class="chat-header">
+                    <div>
+                        <h4>Chat với Sales</h4>
+                        <small>Hỗ trợ trực tuyến</small>
+                    </div>
+                    <button id="close-chat-btn">×</button>
+                </div>
+                
+                <!-- Chat Content -->
+                <div id="chat-content">
+                    <!-- Messages will be loaded here -->
+                </div>
+                
+                <!-- Chat Input -->
+                <form id="chat-form">
+                    <input type="text" id="chat-input" placeholder="Nhập tin nhắn..." required>
+                    <button type="submit">Gửi</button>
+                </form>
+            </div>
+        </div>
+
         <!-- jQuery Plugins -->
         <script src="js/jquery.min.js"></script>
         <script src="js/bootstrap.min.js"></script>
@@ -106,6 +143,7 @@
         <script src="js/nouislider.min.js"></script>
         <script src="js/jquery.zoom.min.js"></script>
         <script src="js/main.js"></script>
+        <script src="js/chat-widget.js"></script>
 
         <script>
             //JS lắng nghe click từ Add to Cart
@@ -405,7 +443,7 @@
             bubble.className = `chat-bubble ${sender}`;
             const avatar = document.createElement("img");
             avatar.className = "chat-avatar";
-            avatar.src = sender === "user" ? "https://cdn-icons-png.flaticon.com/512/1144/1144760.png" : "https://cdn-icons-png.flaticon.com/512/4712/4712107.png";
+            avatar.src = sender === "user" ? "https://www.pikpng.com/pngl/m/243-2439658_customer-service-icon-png-transparent-customer-icon-png.png" : "https://img.freepik.com/free-vector/chatbot-chat-message-vectorart_78370-4104.jpg";
             const msg = document.createElement("div");
             msg.className = "chat-text";
             msg.textContent = text;
@@ -456,119 +494,253 @@
             sendMessage(msg);
             };
             document.querySelectorAll(".quick-questions button").forEach(btn => {
-            btn.onclick = () => sendMessage(btn.dataset.q);
+                btn.onclick = () => sendMessage(btn.dataset.q);
             });
+            // Get current user ID from session - DISABLED: Using chat-widget.js instead
+            /*
+            const currentUserId = ${sessionScope.acc != null ? sessionScope.acc.user_id : 'null'};
+            const adminUserId = 1; // Admin user ID - adjust as needed
+
             async function loadChatHistory() {
-            try {
-            const res = await fetch("chat");
-            console.log("Chat API Response status:", res.status);
-            if (res.status === 401) {
-            document.getElementById('chat-content').innerHTML = "<div style='padding:16px;'>Bạn cần đăng nhập để sử dụng chat!</div>";
-            return;
-            }
-            if (!res.ok) {
-            console.error("Chat API Error:", res.statusText);
-            document.getElementById('chat-content').innerHTML = "<div style='padding:16px;'>Không thể tải lịch sử chat!</div>";
-            return;
-            }
+                try {
+                    if (!currentUserId) {
+                        document.getElementById('chat-content').innerHTML = `
+                            <div class="empty-chat">
+                                <i class="fa fa-lock"></i>
+                                <h3>Bạn cần đăng nhập</h3>
+                                <p>Vui lòng đăng nhập để sử dụng chat</p>
+                            </div>
+                        `;
+                        return;
+                    }
 
-            const messages = await res.json();
-            console.log("Chat messages received:", messages); // Check data format
+                    const res = await fetch(`customer-chat/`);
+                    console.log("Chat API Response status:", res.status);
+                    
+                    if (res.status === 401) {
+                        document.getElementById('chat-content').innerHTML = `
+                            <div class="empty-chat">
+                                <i class="fa fa-lock"></i>
+                                <h3>Bạn cần đăng nhập</h3>
+                                <p>Vui lòng đăng nhập để sử dụng chat</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    if (!res.ok) {
+                        console.error("Chat API Error:", res.statusText);
+                        document.getElementById('chat-content').innerHTML = `
+                            <div class="empty-chat">
+                                <i class="fa fa-exclamation-triangle"></i>
+                                <h3>Lỗi kết nối</h3>
+                                <p>Không thể tải lịch sử chat</p>
+                            </div>
+                        `;
+                        return;
+                    }
 
-            const chatContent = document.getElementById('chat-content');
-            chatContent.innerHTML = "";
-            if (!messages || messages.length === 0) {
-            chatContent.innerHTML = "<div style='padding:16px;'>Chưa có tin nhắn nào</div>";
-            return;
-            }
+                    const messages = await res.json();
+                    console.log("Chat messages received:", messages);
 
-            const currentUserId = ${sessionScope.acc.user_id}; // Lấy ID user từ session
+                    const chatContent = document.getElementById('chat-content');
+                    chatContent.innerHTML = "";
+                    
+                    if (!messages || messages.length === 0) {
+                        chatContent.innerHTML = `
+                            <div class="empty-chat">
+                                <i class="fa fa-comments"></i>
+                                <h3>Chưa có tin nhắn nào</h3>
+                                <p>Bắt đầu cuộc trò chuyện với sales</p>
+                            </div>
+                        `;
+                        return;
+                    }
 
-            messages.forEach(msg => {
-            // Log để debug
-            console.log("Processing message:", msg);
-            const isSale = msg.senderId === currentUserId; // Kiểm tra người gửi có phải là sale không
-            const align = isSale ? "right" : "left";
-            const bubbleColor = isSale ? "#007bff" : "#e9ecef";
-            const color = isSale ? "white" : "black";
-            const timestamp = new Date(msg.sendAt).toLocaleString(); // Thêm thời gian gửi
+                    messages.forEach(msg => {
+                        console.log("Processing message:", msg);
+                        const isCustomer = msg.senderId === currentUserId;
+                        const align = isCustomer ? "right" : "left";
+                        const bubbleColor = isCustomer ? "#007bff" : "#e9ecef";
+                        const color = isCustomer ? "white" : "black";
+                        const timestamp = new Date(msg.sendAt).toLocaleString();
 
-            chatContent.innerHTML += `
-                <div style="text-align: ${align}; margin-bottom: 12px;">
-                    <div style="background: ${bubbleColor}; color: ${color}; border-radius: 8px; padding: 8px 12px; display: inline-block;">
-                        <div>${msg.message}</div>
-                        <div style="font-size: 0.8em; opacity: 0.7; margin-top: 4px;">${timestamp}</div>
-                    </div>
-                </div>
-            `;
-            });
-            chatContent.scrollTop = chatContent.scrollHeight;
-            } catch (error) {
-            console.error("Error loading chat history:", error);
-            document.getElementById('chat-content').innerHTML = "<div style='padding:16px; color: red;'>Lỗi khi tải tin nhắn: " + error.message + "</div>";
-            }
+                        const messageClass = isCustomer ? 'customer' : 'admin';
+                        chatContent.innerHTML += `
+                            <div class="message-bubble ${messageClass}">
+                                <div class="bubble">
+                                    <div>${msg.message}</div>
+                                    <div class="timestamp">${timestamp}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    chatContent.scrollTop = chatContent.scrollHeight;
+                } catch (error) {
+                    console.error("Error loading chat history:", error);
+                    document.getElementById('chat-content').innerHTML = `
+                        <div class="empty-chat">
+                            <i class="fa fa-exclamation-triangle"></i>
+                            <h3>Lỗi hệ thống</h3>
+                            <p>Không thể tải tin nhắn: ${error.message}</p>
+                        </div>
+                    `;
+                }
             }
 
             async function sendChatMessage(message) {
-            const res = await fetch("chat", {
-            method: "POST",
-                    headers: {"Content-Type": "application/x-www-form-urlencoded"},
-                    body: "message=" + encodeURIComponent(message)
+                try {
+                    if (!currentUserId) {
+                        alert('Bạn cần đăng nhập để sử dụng chat!');
+                        return;
+                    }
+
+                    const res = await fetch("customer-chat/", {
+                        method: "POST",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({
+                            message: message
+                        })
+                    });
+                    
+                    if (res.status === 401) {
+                        document.getElementById('chat-content').innerHTML = `
+                            <div class="empty-chat">
+                                <i class="fa fa-lock"></i>
+                                <h3>Bạn cần đăng nhập</h3>
+                                <p>Vui lòng đăng nhập để sử dụng chat</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    if (res.ok) {
+                        const result = await res.json();
+                        if (result.success) {
+                            loadChatHistory();
+                        } else {
+                            alert('Không thể gửi tin nhắn. Vui lòng thử lại.');
+                        }
+                    } else {
+                        alert('Không thể gửi tin nhắn. Vui lòng thử lại.');
+                    }
+                } catch (error) {
+                    console.error("Error sending message:", error);
+                    alert('Không thể gửi tin nhắn. Vui lòng thử lại.');
+                }
+            }
+            */
+
+            // Chat Widget Events - DISABLED: Using chat-widget.js instead
+            /*
+            document.addEventListener('DOMContentLoaded', function() {
+                // Chat button click event
+                const chatButton = document.getElementById('chat-button');
+                const chatPopup = document.getElementById('chat-popup');
+                const closeBtn = document.getElementById('close-chat-btn');
+                const chatForm = document.getElementById('chat-form');
+                const chatInput = document.getElementById('chat-input');
+
+                // Open chat popup
+                chatButton.onclick = function() {
+                    chatPopup.style.display = 'block';
+                    loadChatHistory();
+                    // Start auto-refresh when chat is open
+                    startChatRefresh();
+                };
+
+                // Close chat popup
+                closeBtn.onclick = function() {
+                    chatPopup.style.display = 'none';
+                    stopChatRefresh();
+                };
+
+                // Send message form
+                chatForm.onsubmit = function(e) {
+                    e.preventDefault();
+                    const message = chatInput.value.trim();
+                    if (!message) return;
+                    
+                    chatInput.value = '';
+                    sendChatMessage(message);
+                };
+
+                // Typing indicator
+                let typingTimeout;
+                chatInput.addEventListener('input', function() {
+                    if (typingTimeout) {
+                        clearTimeout(typingTimeout);
+                    }
+                    
+                    // Show typing indicator
+                    showTypingIndicator();
+                    
+                    // Hide typing indicator after 2 seconds of no input
+                    typingTimeout = setTimeout(() => {
+                        hideTypingIndicator();
+                    }, 2000);
+                });
+            */
+
+                /*
+                function showTypingIndicator() {
+                    const chatContent = document.getElementById('chat-content');
+                    let typingDiv = document.getElementById('typing-indicator');
+                    
+                    if (!typingDiv) {
+                        typingDiv = document.createElement('div');
+                        typingDiv.id = 'typing-indicator';
+                        typingDiv.style.cssText = `
+                            text-align: left;
+                            margin-bottom: 12px;
+                        `;
+                        typingDiv.innerHTML = `
+                            <div style="background: #e9ecef; color: #333; border-radius: 8px; padding: 8px 12px; display: inline-block; max-width: 80%;">
+                                <div style="display: flex; align-items: center; gap: 4px;">
+                                    <span style="font-size: 12px; opacity: 0.7;">Sales đang nhập</span>
+                                    <div class="typing-dots">
+                                        <span></span>
+                                        <span></span>
+                                        <span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        chatContent.appendChild(typingDiv);
+                    }
+                    
+                    chatContent.scrollTop = chatContent.scrollHeight;
+                }
+
+                function hideTypingIndicator() {
+                    const typingDiv = document.getElementById('typing-indicator');
+                    if (typingDiv) {
+                        typingDiv.remove();
+                    }
+                }
+
+                // Enter key to send message
+                chatInput.onkeypress = function(e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        chatForm.dispatchEvent(new Event('submit'));
+                    }
+                };
             });
-            if (res.status === 401) {
-            document.getElementById('chat-content').innerHTML = "<div style='padding:16px;'>Bạn cần đăng nhập để sử dụng chat!</div>";
-            return;
-            }
-            loadChatHistory();
-            }
 
-            // Sự kiện mở popup chat
-            const openBtn = document.getElementById('open-chat-btn');
-            if (openBtn) {
-            openBtn.onclick = function () {
-            document.getElementById('chat-popup').style.display = 'block';
-            loadChatHistory();
-            };
-            }
-            // Đóng popup chat
-            const closeBtn = document.getElementById('close-chat-btn');
-            if (closeBtn) {
-            closeBtn.onclick = function () {
-            document.getElementById('chat-popup').style.display = 'none';
-            };
-            }
-            // Thêm form gửi tin nhắn vào chat-popup nếu chưa có
-            const chatPopup = document.getElementById('chat-popup');
-            if (chatPopup && !document.getElementById('chat-popup-form')) {
-            const form = document.createElement('form');
-            form.id = 'chat-popup-form';
-            form.innerHTML = `
-                    <input type="text" id="chat-popup-input" placeholder="Nhập tin nhắn..." style="width:70%;" required />
-                    <button type="submit">Gửi</button>
-                `;
-            chatPopup.appendChild(form);
-            form.onsubmit = function (e) {
-            e.preventDefault();
-            const msg = document.getElementById('chat-popup-input').value.trim();
-            if (!msg)
-                    return;
-            document.getElementById('chat-popup-input').value = "";
-            sendChatMessage(msg);
-            };
-            }
-
-            // Thêm vào cuối file
+            // Auto-refresh functions
             let chatRefreshInterval;
             function startChatRefresh() {
-            // Refresh mỗi 5 giây
-            chatRefreshInterval = setInterval(loadChatHistory, 5000);
+                // Refresh every 5 seconds
+                chatRefreshInterval = setInterval(loadChatHistory, 5000);
             }
 
             function stopChatRefresh() {
-            if (chatRefreshInterval) {
-            clearInterval(chatRefreshInterval);
+                if (chatRefreshInterval) {
+                    clearInterval(chatRefreshInterval);
+                }
             }
-            }
+            */
 
         </script>
 

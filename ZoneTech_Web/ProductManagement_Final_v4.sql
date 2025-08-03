@@ -234,7 +234,9 @@ CREATE TABLE DeliveryOrder (
     shippingDate DATE,
     estimatedDeliveryDate DATE,
     trackingNumber NVARCHAR(100),
-    shippingStatus NVARCHAR(50)
+    shippingStatus NVARCHAR(50),
+    deliveryImage NVARCHAR(500),
+    deliveryTitle NVARCHAR(500)
 );
 
 --Token ForgetPassword
@@ -259,4 +261,9 @@ CREATE TABLE FeedbackWeb (
     visit_frequency NVARCHAR(255),
     submitted_at DATETIME DEFAULT GETDATE()
 );
+
+-- Add delivery confirmation fields to existing DeliveryOrder table
+-- Uncomment these lines if you need to add the columns to an existing database
+-- ALTER TABLE DeliveryOrder ADD deliveryImage NVARCHAR(500);
+-- ALTER TABLE DeliveryOrder ADD deliveryTitle NVARCHAR(500);
 

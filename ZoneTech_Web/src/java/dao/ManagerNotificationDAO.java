@@ -125,14 +125,15 @@ public class ManagerNotificationDAO extends DBContext{
     /**
      * Đánh dấu thông báo đã được xử lý (resolved)
      */
-    public boolean resolveNotification(int notificationId) {
-        String sql = "UPDATE ManagerNotifications SET status = 'resolved', resolved_at = ? WHERE id = ?";
+    public boolean resolveNotification(int notificationId, String actionNote) {
+        String sql = "UPDATE ManagerNotifications SET status = 'resolved', resolved_at = ?, action_note = ? WHERE id = ?";
         
         try (
              PreparedStatement ps = connection.prepareStatement(sql)) {
             
             ps.setTimestamp(1, new Timestamp(new Date().getTime()));
-            ps.setInt(2, notificationId);
+            ps.setString(2, actionNote);
+            ps.setInt(3, notificationId);
             
             return ps.executeUpdate() > 0;
             
@@ -146,14 +147,15 @@ public class ManagerNotificationDAO extends DBContext{
     /**
      * Đánh dấu thông báo đã được hủy (cancelled)
      */
-    public boolean cancelNotification(int notificationId) {
-        String sql = "UPDATE ManagerNotifications SET status = 'cancelled', resolved_at = ? WHERE id = ?";
+    public boolean cancelNotification(int notificationId, String actionNote) {
+        String sql = "UPDATE ManagerNotifications SET status = 'cancelled', resolved_at = ?, action_note = ? WHERE id = ?";
         
         try (
              PreparedStatement ps = connection.prepareStatement(sql)) {
             
             ps.setTimestamp(1, new Timestamp(new Date().getTime()));
-            ps.setInt(2, notificationId);
+            ps.setString(2, actionNote);
+            ps.setInt(3, notificationId);
             
             return ps.executeUpdate() > 0;
             
@@ -163,6 +165,8 @@ public class ManagerNotificationDAO extends DBContext{
             return false;
         }
     }
+    
+
     
     /**
      * Lấy thông báo theo ID với số điện thoại người dùng
@@ -186,6 +190,35 @@ public class ManagerNotificationDAO extends DBContext{
             
         } catch (SQLException e) {
             System.err.println("Error getting notification by ID: " + e.getMessage());
+            e.printStackTrace();
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Lấy thông báo theo Order ID
+     */
+    public ManagerNotification getNotificationByOrderId(int orderId) {
+        String sql = "SELECT mn.*, u.phone as user_phone " +
+                    "FROM ManagerNotifications mn " +
+                    "LEFT JOIN Orders o ON mn.order_id = o.order_id " +
+                    "LEFT JOIN Users u ON o.user_id = u.user_id " +
+                    "WHERE mn.order_id = ? " +
+                    "ORDER BY mn.created_at DESC";
+        
+        try (
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            
+            ps.setInt(1, orderId);
+            ResultSet rs = ps.executeQuery();
+            
+            if (rs.next()) {
+                return mapResultSetToNotification(rs);
+            }
+            
+        } catch (SQLException e) {
+            System.err.println("Error getting notification by Order ID: " + e.getMessage());
             e.printStackTrace();
         }
         
@@ -264,6 +297,12 @@ public class ManagerNotificationDAO extends DBContext{
             notification.setResolvedAt(resolvedAt);
         }
         
+        // Lấy action_note
+        String actionNote = rs.getString("action_note");
+        if (actionNote != null) {
+            notification.setActionNote(actionNote);
+        }
+        
         return notification;
     }
     
@@ -330,7 +369,8 @@ public class ManagerNotificationDAO extends DBContext{
             System.out.println("\n6. Testing resolveNotification:");
             int secondNotificationId = pendingNotifications.size() > 1 ? 
                 pendingNotifications.get(1).getId() : pendingNotifications.get(0).getId();
-            boolean resolved = dao.resolveNotification(secondNotificationId);
+            String actionNote = "Đã xác nhận chờ có hàng thì đóng từ khách hàng";
+            boolean resolved = dao.resolveNotification(secondNotificationId,  actionNote);
             System.out.println("Notification resolved: " + resolved);
         }
         

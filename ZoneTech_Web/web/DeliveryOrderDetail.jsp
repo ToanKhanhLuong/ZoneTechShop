@@ -137,6 +137,30 @@
                 color: white;
                 text-decoration: none;
             }
+            /* Status badges */
+            .status-badge {
+                display: inline-flex;
+                align-items: center;
+                padding: 4px 8px;
+                border-radius: 12px;
+                font-size: 12px;
+                font-weight: 500;
+            }
+            .status-indicator {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                margin-right: 6px;
+            }
+            .status-shipping {
+                background-color: #ffc107;
+            }
+            .status-completed {
+                background-color: #28a745;
+            }
+            .status-cancelled {
+                background-color: #dc3545;
+            }
         </style>
     </head>
     <body>
@@ -197,6 +221,40 @@
                         <div class="info-label">Mã theo dõi:</div>
                         <div class="info-value">${deliveryOrder.trackingNumber}</div>
                     </div>
+                    <div class="info-item">
+                        <div class="info-label">Trạng thái:</div>
+                        <div class="info-value">
+                            <span class="status-badge">
+                                <c:choose>
+                                    <c:when test="${deliveryOrder.shippingStatus eq 'shipping' || deliveryOrder.shippingStatus eq 'Đang giao'}">
+                                        <span class="status-indicator status-shipping"></span>Đang giao
+                                    </c:when>
+                                    <c:when test="${deliveryOrder.shippingStatus eq 'completed' || deliveryOrder.shippingStatus eq 'Hoàn thành' || deliveryOrder.shippingStatus eq 'UserConfirmed'}">
+                                        <span class="status-indicator status-completed"></span>Hoàn thành
+                                    </c:when>
+                                    <c:when test="${deliveryOrder.shippingStatus eq 'cancelled' || deliveryOrder.shippingStatus eq 'Đã hủy'}">
+                                        <span class="status-indicator status-cancelled"></span>Đã hủy
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="status-indicator"></span>${deliveryOrder.shippingStatus}
+                                    </c:otherwise>
+                                </c:choose>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Hiển thị ảnh xác nhận giao hàng nếu đã hoàn thành -->
+                    <c:if test="${deliveryOrder.shippingStatus eq 'UserConfirmed' && not empty deliveryOrder.deliveryImage}">
+                        <div class="info-item">
+                            <div class="info-label">Ảnh xác nhận:</div>
+                            <div class="info-value">
+                                <img src="${deliveryOrder.deliveryImage}" alt="Ảnh xác nhận giao hàng" 
+                                     style="max-width: 300px; max-height: 200px; border: 1px solid #ddd; border-radius: 5px; cursor: pointer;" 
+                                     onclick="openImageModal('${deliveryOrder.deliveryImage}')">
+                                <br><small class="text-muted">Click để xem ảnh full size</small>
+                            </div>
+                        </div>
+                    </c:if>
                 </div>
 
                 <div class="detail-section">
@@ -251,9 +309,33 @@
 
         <jsp:include page="HomePage/Footer.jsp"/>
 
+        <!-- Modal xem ảnh full size -->
+        <div class="modal fade" id="imageModal" tabindex="-1" role="dialog" aria-labelledby="imageModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="imageModalLabel">Ảnh Xác Nhận Giao Hàng</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <img id="modalImage" src="" alt="Ảnh xác nhận giao hàng" style="max-width: 100%; max-height: 500px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- jQuery Plugins -->
         <script type="text/javascript" src="js/jquery.min.js"></script>
         <script type="text/javascript" src="js/bootstrap.min.js"></script>
         <script type="text/javascript" src="js/main.js"></script>
+        
+        <script>
+            function openImageModal(imageSrc) {
+                document.getElementById('modalImage').src = imageSrc;
+                $('#imageModal').modal('show');
+            }
+        </script>
     </body>
 </html> 

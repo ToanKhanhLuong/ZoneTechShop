@@ -29,6 +29,8 @@ public class DeliveryOrder {
     private String district;
     private String province;
     private Double shipcod; // Thêm trường phí ship
+    private String deliveryImage;
+    private String deliveryTitle; // Đường dẫn ảnh xác nhận giao hàng
     
 
 
@@ -165,6 +167,22 @@ public class DeliveryOrder {
     }
     public void setShipcod(Double shipcod) {
         this.shipcod = shipcod;
+    }
+
+    public String getDeliveryImage() {
+        return deliveryImage;
+    }
+
+    public void setDeliveryImage(String deliveryImage) {
+        this.deliveryImage = deliveryImage;
+    }
+
+    public String getDeliveryTitle() {
+        return deliveryTitle;
+    }
+
+    public void setDeliveryTitle(String deliveryTitle) {
+        this.deliveryTitle = deliveryTitle;
     }
    
 }
